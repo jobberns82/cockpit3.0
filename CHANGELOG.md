@@ -1,5 +1,10 @@
 # Wijzigingen in Cockpit
 
+## 3.1.2 (30 november 2026)
+
+- Local heet nu Lokaal.
+- Nieuw in Lokaal: met de knop kiezen vink je aan welke diensten in het overzicht staan, gegroepeerd per stack. Een hele stack verberg je in één keer. De containers blijven gewoon draaien.
+
 ## 3.1.1 (30 november 2026)
 
 - Gate heet nu Toegang en staat in het menu vóór Local.

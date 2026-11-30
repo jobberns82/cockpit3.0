@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Local · Cockpit</title>
+<title>Lokaal · Cockpit</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.1.1">
-<script src="/schil.js?v=3.1.1"></script>
+<link rel="stylesheet" href="/schil.css?v=3.1.2">
+<script src="/schil.js?v=3.1.2"></script>
 <style>
   :root { --bg:#0f1114; --panel:#171a20; --panel2:#1d2128; --fg:#e8eaee; --dim:#7a828e; --line:#262a33; --accent:#d5d8de; --accent2:#eceef1; --onacc:#15171b; --glow:rgba(255,255,255,.05); --btn:#1d2128; --seg-on:#2e343e; --sh:0 6px 22px rgba(0,0,0,.28); --logo:#e8eaee; --url:#8b929d; --port:#f4f5f7; }
   [data-theme=light] { --bg:#f3f4f6; --panel:#ffffff; --panel2:#f7f8fa; --fg:#1c1f24; --dim:#6b7280; --line:#e4e6ea; --accent:#40454d; --accent2:#24282e; --onacc:#ffffff; --glow:transparent; --btn:#ffffff; --seg-on:#e6e8ec; --sh:none; --logo:#111111; --url:#555b66; --port:#000000; }
@@ -126,6 +126,15 @@
   .lh button { text-transform:none; letter-spacing:0; font-size:13px; padding:4px 10px; }
   .row .l .ur { color:var(--url); }
   .edit .top input.u { flex:1 1 200px; min-width:0; }
+  .groep { background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-bottom:14px; }
+  .gkop { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 18px; background:var(--panel2); border-bottom:1px solid var(--line); font-weight:700; }
+  .gkop span { min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:8px; overflow-wrap:anywhere; }
+  .gkop small { font-weight:500; color:var(--dim); }
+  #list.kiest { background:none; border:none; border-radius:0; box-shadow:none; overflow:visible; }
+  #list.kiest > .note { margin-top:0; }
+  .gkop button { flex:0 0 auto; padding:4px 10px; font-size:13px; }
+  label.row { cursor:pointer; }
+  label.row input { flex:0 0 auto; width:18px; height:18px; margin:0; padding:0; accent-color:var(--accent); }
 </style>
 </head>
 <body>
@@ -139,9 +148,10 @@
   <div class="acts"><button id="poff">uitzetten</button><button id="pcl">sluiten</button><button id="plo">vergrendel</button></div></div></div>
 <div class="wrap">
   <header>
-    <h1><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 64 64"><path d="M0 5A5 5 0 0 1 5 0L5 0A5 5 0 0 1 10 5L10 49A5 5 0 0 0 15 54L59 54A5 5 0 0 1 64 59L64 59A5 5 0 0 1 59 64L5 64A5 5 0 0 1 0 59Z" fill="#7f8793"/><path d="M20 5A5 5 0 0 1 25 0L59 0A5 5 0 0 1 64 5L64 39A5 5 0 0 1 59 44L25 44A5 5 0 0 1 20 39Z M30 15A5 5 0 0 1 35 10L49 10A5 5 0 0 1 54 15L54 29A5 5 0 0 1 49 34L35 34A5 5 0 0 1 30 29Z" fill="#2a86ea" fill-rule="evenodd"/></svg><span>Local</span> <small id="cnt"></small></h1>
+    <h1><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 64 64"><path d="M0 5A5 5 0 0 1 5 0L5 0A5 5 0 0 1 10 5L10 49A5 5 0 0 0 15 54L59 54A5 5 0 0 1 64 59L64 59A5 5 0 0 1 59 64L5 64A5 5 0 0 1 0 59Z" fill="#7f8793"/><path d="M20 5A5 5 0 0 1 25 0L59 0A5 5 0 0 1 64 5L64 39A5 5 0 0 1 59 44L25 44A5 5 0 0 1 20 39Z M30 15A5 5 0 0 1 35 10L49 10A5 5 0 0 1 54 15L54 29A5 5 0 0 1 49 34L35 34A5 5 0 0 1 30 29Z" fill="#2a86ea" fill-rule="evenodd"/></svg><span>Lokaal</span> <small id="cnt"></small></h1>
     <button id="lk" title="pincode" aria-label="pincode"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
     <input id="ip" type="text" placeholder="lokaal IP" title="Lokaal IP-adres (leeg = adres van deze pagina)">
+    <button id="pick" title="kiezen welke diensten in het overzicht staan">kiezen</button>
     <button id="add" class="pri">+ dienst</button>
   </header>
   <div id="addbox"></div>
@@ -156,7 +166,7 @@
 
 <script>
 let S = { links:[], order:[], ip:'', manual:[], hidden:[], overrides:{}, logoMap:{}, logos:[], services:[], dockerOk:true };
-let editing = null, showHidden = false;
+let editing = null, showHidden = false, picking = false, busy = false;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const host = () => S.ip || location.hostname;
@@ -248,11 +258,46 @@ function editHtml(s) {
     ${isManual ? '<button data-del>verwijder</button>' : (s.hidden ? '<button data-unhide>toon weer</button>' : '<button data-hide>verberg</button>')}</div></div>`;
 }
 
+// kiezen wat in het overzicht staat, per stack gegroepeerd (een stack met één container telt als los)
+function groups() {
+  const docker = S.services.filter((s) => s.source === 'docker');
+  const n = {};
+  for (const s of docker) if (s.stack) n[s.stack] = (n[s.stack] || 0) + 1;
+  const g = new Map();
+  for (const s of docker) { const k = s.stack && n[s.stack] > 1 ? s.stack : ''; if (!g.has(k)) g.set(k, []); g.get(k).push(s); }
+  return [...g].sort((a, b) => (!a[0]) - (!b[0]) || a[0].localeCompare(b[0]))
+    .map(([stack, list]) => ({ stack, list: list.sort((a, b) => a.name.localeCompare(b.name)) }));
+}
+function pickHtml(f) {
+  const dis = busy ? ' disabled' : '';
+  return groups().map((g) => {
+    const list = g.list.filter((s) => !f || s.name.toLowerCase().includes(f) || g.stack.toLowerCase().includes(f));
+    if (!list.length) return '';
+    const shown = g.list.filter((s) => !s.hidden).length;
+    return `<div class="groep"><div class="gkop"><span>${g.stack ? 'Stack ' + esc(g.stack) : 'Losse diensten'}<small>${shown} van ${g.list.length} zichtbaar</small></span>`
+      + (g.stack ? `<button data-group=${q(g.stack)} data-show="${shown ? '' : '1'}"${dis}>${shown ? 'alles verbergen' : 'alles tonen'}</button>` : '')
+      + `</div><div class="in">${list.map((s) => `<label class="row ${s.hidden ? 'hid' : ''}"><input type="checkbox" data-vis=${q(s.name)}${s.hidden ? '' : ' checked'}${dis}>${logoImg(s.name, 'lg')}<span class="n">${esc(s.name)}</span></label>`).join('')}</div></div>`;
+  }).join('') || '<div class="note">Niets gevonden.</div>';
+}
+async function setHidden(names, hide) {
+  if (busy) return;
+  busy = true;
+  S.hidden = S.hidden.filter((n) => !names.includes(n)).concat(hide ? names : []);
+  for (const s of S.services) if (names.includes(s.name)) s.hidden = hide;
+  render();
+  try { await save(); } finally { busy = false; render(); }
+}
+
 function render() {
   const f = $('q').value.trim().toLowerCase();
+  $('pick').textContent = picking ? 'klaar' : 'kiezen';
+  $('pick').classList.toggle('pri', picking);
+  $('lnk').hidden = $('hid').hidden = picking;
+  $('list').classList.toggle('kiest', picking);
   const vis = S.services.filter((s) => !s.hidden && (!f || s.name.toLowerCase().includes(f)));
   $('list').innerHTML = (vis.length ? '<div class="in">' + vis.map((s) => editing === s.name ? editHtml(s) : rowHtml(s)).join('') + '</div>' : '')
     || '<div class="note">Niets gevonden. Voeg een dienst toe met + dienst.</div>';
+  if (picking) $('list').innerHTML = '<div class="note">Vink uit wat je niet in het overzicht wilt zien. De containers zelf blijven gewoon draaien.</div>' + pickHtml(f);
   const hid = S.services.filter((s) => s.hidden);
   $('hid').innerHTML = hid.length
     ? `<div class="note"><a href="#" id="thid">${showHidden ? 'verberg' : 'toon'} ${hid.length} verborgen</a></div>` +
@@ -277,6 +322,7 @@ async function load() {
 document.addEventListener('click', async (e) => {
   const t = e.target;
   if (t.id === 'thid') { e.preventDefault(); showHidden = !showHidden; return render(); }
+  if (t.dataset.group !== undefined) { const g = groups().find((x) => x.stack === t.dataset.group); return g && setHidden(g.list.map((s) => s.name), !t.dataset.show); }
   if (t.dataset.edit !== undefined) { editing = t.dataset.edit; return render(); }
   if (t.dataset.cancel !== undefined) { editing = null; return render(); }
   if (t.dataset.chip !== undefined) { $('ep').value = t.dataset.chip; document.querySelectorAll('.chips button').forEach((b) => b.classList.toggle('on', b === t)); return; }
@@ -303,7 +349,10 @@ document.addEventListener('click', async (e) => {
   if (t.dataset.addcancel !== undefined) { $('addbox').innerHTML = ''; return render(); }
 });
 
+$('pick').onclick = () => { picking = !picking; editing = null; $('addbox').innerHTML = ''; $('q').value = ''; render(); };
+document.addEventListener('change', (e) => { if (e.target.dataset.vis !== undefined) setHidden([e.target.dataset.vis], !e.target.checked); });
 $('add').onclick = () => {
+  picking = false; render();
   $('addbox').innerHTML = `<div class="edit"><div class="top">
     <input class="nm" id="an" type="text" placeholder="naam">
     <input class="p" id="ap" type="number" placeholder="poort">
@@ -315,7 +364,7 @@ $('q').addEventListener('input', render);
 let ddItems = [], ddSel = 0;
 function renderDd() {
   const f = $('q').value.trim().toLowerCase(), dd = $('dd');
-  if (f.length < 2) { dd.style.display = 'none'; ddItems = []; return; }
+  if (picking || f.length < 2) { dd.style.display = 'none'; ddItems = []; return; }
   ddItems = [];
   for (const s of S.services) {
     if (s.hidden || !s.name.toLowerCase().includes(f)) continue;

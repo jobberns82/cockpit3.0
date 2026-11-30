@@ -10,7 +10,7 @@ const zlib = require('zlib');
 const push = require('./push');
 const { execFile } = require('child_process');
 
-const VERSIE = '3.1.1';
+const VERSIE = '3.1.2';
 const motor = require('../../gemeen/motor');
 const CFG = {
   poort: +process.env.COCKPIT_PORT || 5597,

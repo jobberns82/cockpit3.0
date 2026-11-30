@@ -55,7 +55,8 @@ async function services() {
           else note = 'geen poort gepubliceerd';
         } else note = 'geen poort gepubliceerd';
       }
-      out.push({ name, ports, note, source: 'docker', hidden: cfg.hidden.includes(name) });
+      const stack = (c.Labels && c.Labels['com.docker.compose.project']) || '';
+      out.push({ name, ports, note, stack, source: 'docker', hidden: cfg.hidden.includes(name) });
     }));
   }
   for (const m of cfg.manual) {
