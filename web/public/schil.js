@@ -39,5 +39,22 @@
     nav.querySelector('.c3-uit').addEventListener('click', async () => { try { await echt('/api/uitloggen', { method: 'POST' }); } catch { /* geen verbinding */ } location.replace('/login.html'); });
     zet(lees());
     const aan = nav.querySelector('.c3-tabs a.on'); if (aan) aan.parentElement.scrollLeft = aan.offsetLeft - 40;
+    // rood bolletje bij Containers zolang er een update klaarstaat
+    const tab = nav.querySelector('.c3-tabs a[href="/containers/"]');
+    async function updates() {
+      if (document.hidden) return;
+      try {
+        const r = await fetch('/containers/api/containers?stil=1', { cache: 'no-store' });
+        if (!r.ok) return;
+        const n = ((await r.json()).containers || []).filter((c) => c.update && c.update.status === 'update').length;
+        const tekst = n ? `${n} ${n === 1 ? 'update' : 'updates'} beschikbaar` : '';
+        let stip = tab.querySelector('.c3-stip');
+        if (!n) { if (stip) stip.remove(); tab.removeAttribute('title'); return; }
+        if (!stip) { stip = document.createElement('i'); stip.className = 'c3-stip'; stip.setAttribute('role', 'img'); tab.append(stip); }
+        stip.setAttribute('aria-label', tekst); tab.title = tekst;
+      } catch { /* geen verbinding: laat staan wat er stond */ }
+    }
+    updates(); setInterval(updates, 30000);
+    document.addEventListener('visibilitychange', updates);
   });
 })();

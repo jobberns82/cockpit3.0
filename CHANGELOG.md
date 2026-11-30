@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.1.3 (30 november 2026)
+
+- Nieuw: een rood bolletje bij Containers in het menu zodra er een update klaarstaat.
+
 ## 3.1.2 (30 november 2026)
 
 - Local heet nu Lokaal.

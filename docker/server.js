@@ -342,7 +342,7 @@ const server = http.createServer(async (req, res) => {
     if (!motor.SOCKET && !validToken(cookies(req).dock_session)) return json(res, 401, { error: 'Niet ingelogd' });
 
     if (req.method === 'GET' && p === '/api/containers') {
-      lastView = Date.now();
+      if (!/[?&]stil=1/.test(req.url)) lastView = Date.now(); // het menubolletje start geen metingen
       return json(res, 200, { containers: await listContainers(), meta: U.meta() });
     }
 

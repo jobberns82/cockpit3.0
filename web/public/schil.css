@@ -39,6 +39,7 @@ html.c3.ios-app body::before, html.c3.ios-app::before { display: none; }
 .c3-tabs a:hover { color: var(--text); background: var(--hover); }
 .c3-tabs a.on { color: var(--text); background: var(--seg-on); box-shadow: inset 0 0 0 1px var(--line); }
 .c3-rechts { display: flex; align-items: center; gap: 8px; }
+.c3-menu .c3-tabs a { position: relative; } .c3-menu .c3-stip { position: absolute; top: 4px; right: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
 .c3-menu .c3-thema { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
 .c3-menu .c3-thema button { border: 0; background: transparent; border-radius: 999px; padding: 5px 9px; font: inherit; font-size: .78rem; color: var(--muted); cursor: pointer; }
 .c3-menu .c3-thema button.on { background: var(--seg-on); color: var(--text); }
