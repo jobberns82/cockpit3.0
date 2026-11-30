@@ -626,9 +626,14 @@ async function advanceUp() {
       up.selfStarting = true;
       up.self = { st: 'bezig', text: 'Nieuwe versie ophalen…' };
       renderUp();
+      up.gestart = meta.gestart;
       try { await api('POST', 'api/self-update'); up.selfPosted = true; } catch (err) { up.self = { st: 'bad', text: err.message }; }
     } else if (up.self.st === 'bezig' && up.selfPosted) {
       const su = meta.selfUpdate;
+      if (!up.restarting && meta.gestart !== up.gestart) { // de motor is al herstart voordat we het zagen
+        saveAfterReload(rows);
+        return location.reload();
+      }
       if (su && su.state === 'fout') up.self = { st: 'bad', text: su.msg };
       else if (su && su.state === 'klaar') {
         if (!su.changed) up.self = { st: 'ok', text: 'Reeds de nieuwste versie' };
@@ -685,10 +690,17 @@ function restoreUp() {
 }
 
 function waitForDock() {
+  const vorige = up.gestart, begin = Date.now();
   setTimeout(async function poll() {
-    try { const r = await fetch('api/containers', { headers: { 'X-Dock': '1' } }); if (r.ok || r.status === 401) return location.reload(); } catch (_) { /* nog niet terug */ }
+    try {
+      const r = await fetch('api/containers', { headers: { 'X-Dock': '1' }, cache: 'no-store' });
+      if (r.status === 401) return location.reload();
+      // pas herladen als de nieuwe motor antwoordt, niet zolang de oude nog draait
+      if (r.ok && (await r.json()).meta.gestart !== vorige) return location.reload();
+    } catch (_) { /* nog niet terug */ }
+    if (Date.now() - begin > 90000) return location.reload();
     setTimeout(poll, 2500);
-  }, 8000);
+  }, 3000);
 }
 function selfUpdate() {
   if (up && !up.done && !up.hidden) return;

@@ -6,7 +6,8 @@ const docker = require('./docker').make(process.env.DOCKER_SOCKET || '/var/run/d
 const [, , oldId, ref] = process.argv;
 if (!oldId || !ref) { console.error('Gebruik: node updater.js <container-id> <image>'); process.exit(2); }
 U.useDocker(docker);
-const wait = new Promise((r) => setTimeout(r, 3000)); // even wachten zodat de motor het verzoek nog kan afronden
+// even wachten zodat de pagina (ververst elke 4 s) nog ziet dat het ophalen klaar is
+const wait = new Promise((r) => setTimeout(r, 6000));
 wait.then(() => U.recreate(oldId, ref))
   .then(() => { console.log('De containermotor is bijgewerkt'); process.exit(0); })
   .catch((e) => { console.error(e.message); process.exit(1); });

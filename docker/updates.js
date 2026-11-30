@@ -32,6 +32,7 @@ let persistent = false;
 const jobs = new Map(); // containernaam -> { state: bezig|klaar|fout, msg, at }
 let checking = false;
 let selfJob = null; // voortgang van Dock zichzelf bijwerken: { state: bezig|klaar|fout, changed, msg }
+const GESTART = Date.now(); // verandert als de motor opnieuw is gestart
 let timer = null;
 let nextCheck = null;
 
@@ -717,5 +718,5 @@ module.exports = {
   isAuto: (n) => !!state.auto[n],
   jobFor: (n) => jobs.get(n) || null,
   hasRollback: (n) => !!state.rollback[n],
-  meta: () => ({ selfUpdate: selfJob, checking, lastCheck: state.lastCheck, nextCheck, intervalMin: state.settings.intervalMin, autoWindow: state.settings.autoWindow, notifyUpdates: state.settings.notifyUpdates, persistent }),
+  meta: () => ({ gestart: GESTART, selfUpdate: selfJob, checking, lastCheck: state.lastCheck, nextCheck, intervalMin: state.settings.intervalMin, autoWindow: state.settings.autoWindow, notifyUpdates: state.settings.notifyUpdates, persistent }),
 };

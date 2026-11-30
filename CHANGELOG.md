@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.1.6 (30 november 2026)
+
+- Hersteld: bij "Motor bijwerken" kon het venster blijven hangen terwijl de motor al was bijgewerkt. De pagina merkt de herstart nu op en laadt opnieuw.
+
 ## 3.1.5 (30 november 2026)
 
 - Voller Dashboard dat op een groot scherm in één keer past: CPU, RAM, GPU, netwerk, Disk I/O en containers, daaronder aandachtspunten, grootste verbruikers, schijven, updates, Toegang en snel openen. Wat niet past staat achter "nog … meer".
