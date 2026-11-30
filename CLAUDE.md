@@ -3,7 +3,9 @@
 - Eigenaar: Job. Altijd Nederlands. Rustig, één kleine genummerde stap tegelijk bij handelingen op de server; wacht op "done"/"check".
 - Job werkt zelf niet in deze repository: Claude doet alle wijzigingen, commits en versies.
 - Nooit wachtwoorden, tokens of gebruikersdata in de repository. In `deploy/docker-compose.yml` staan alleen voorbeeldwaarden.
-- Wat het is: Cockpit, Disks, Dock, Local en Gate samengevoegd (tabbladen Dashboard, Gebruik, Schijven, Containers, Toegang, Lokaal; Instellingen sinds 3.1.4 als tandwiel rechtsboven). Local en Gate sinds 3.1.0; Gate heet in het scherm sinds 3.1.1 Toegang (map, adres `/gate/` en containernaam bleven `gate`). Local heet sinds 3.1.2 in het scherm Lokaal (map en adres bleven `local`); met de knop kiezen zet je per stack diensten uit het overzicht.
+- Wat het is: Cockpit, Disks, Dock, Local en Gate samengevoegd (tabbladen Dashboard, Gebruik, Schijven, Containers, Toegang, Lokaal; Instellingen sinds 3.1.4 als tandwiel rechtsboven). Local en Gate sinds 3.1.0; Gate heet in het scherm sinds 3.1.1 Toegang (map, adres `/gate/` en containernaam bleven `gate`). Local heet sinds 3.1.2 in het scherm Lokaal (map en adres bleven `local`); zichtbare diensten kies je per stack bij Instellingen.
+- Instellingen (sinds 3.1.9): alles staat op `web/public/instellingen.html` + `instellingen.js`, op volle breedte met een sectie per onderdeel. Niets wordt direct toegepast: pas na Opslaan. Nieuwe instellingen horen hier, niet op de losse pagina's. Containers heeft nog de knop Beheer (updates, geschiedenis, opruimen).
+- Toegang: diensten standaard uitgeklapt.
 - Dashboard (sinds 3.1.5): zes tegels en zes vakken die op een groot scherm samen in één venster passen, niets scrolt; wat niet past staat achter "nog … meer" (testen met 8 schijven, veel meldingen, updates en diensten, ook 1366×690).
 - Alle pagina's even breed (`--c3-breed` in `schil.css`), zelfde lettertype en de titel op dezelfde plek. Zo houden.
 - Tot 960 px breed (sinds 3.1.7): hamburgermenu rechtsboven.

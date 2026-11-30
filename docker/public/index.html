@@ -12,9 +12,9 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="style.css?v=3.1.8">
-<link rel="stylesheet" href="/schil.css?v=3.1.8">
-<script src="/schil.js?v=3.1.8"></script>
+<link rel="stylesheet" href="style.css?v=3.1.9">
+<link rel="stylesheet" href="/schil.css?v=3.1.9">
+<script src="/schil.js?v=3.1.9"></script>
 </head>
 <body>
 
@@ -35,7 +35,7 @@
     <div class="titel"><img src="logo.svg" alt=""><h1>Containers</h1><button id="reloadBtn" class="icoknop" title="Pagina verversen" aria-label="Pagina verversen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></div>
     <div class="kopknoppen">
       <input id="search" class="search" type="search" placeholder="Zoeken op naam of image">
-      <button id="setBtn" class="knop ikoon" title="Instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button id="setBtn" class="knop" title="Updates, geschiedenis en opruimen">Beheer</button>
       <button id="checkBtn" class="knop primair" title="Zoeken naar nieuwere versies van de images">Updates zoeken</button>
     </div>
   </div>
@@ -50,7 +50,7 @@
 
     <section id="view-settings" class="hidden">
       <div class="card pad">
-        <h2>Automatisch bijwerken</h2>
+        <h2>Updates per container</h2>
         <p class="muted" id="updInfo"></p>
         <div id="updList" class="updbox"></div>
       </div>
@@ -58,7 +58,7 @@
         <h2>Geschiedenis</h2>
         <div id="histList" class="muted">Laden…</div>
       </div>
-      <div class="card pad">
+      <div class="card pad c3-weg">
         <h2>Automatisch controleren op updates</h2>
         <p class="muted">Cockpit controleert periodiek op nieuwere versies. Bijwerken gebeurt handmatig, tenzij Auto is ingeschakeld voor een container (hieronder).</p>
         <label class="field">Zoeken naar updates
@@ -82,7 +82,7 @@
         <p id="setWarn" class="warn hidden">Er is geen map gekoppeld voor opslag. Instellingen en terugzetinformatie gaan verloren bij een herstart van de containermotor. Koppel <code>/data</code> in de compose-configuratie.</p>
       </div>
 
-      <div class="card pad" style="margin-top:20px">
+      <div class="card pad c3-weg">
         <h2>Meldingen</h2>
         <p class="muted">Cockpit meldt uitsluitend belangrijke gebeurtenissen: een onverwacht gestopte of ongezonde container, een mislukte update en een voltooide automatische update.</p>
         <label class="field">Nieuwe updates melden
@@ -99,7 +99,7 @@
         <p id="pushInfo" class="muted"></p>
       </div>
 
-      <div class="card pad" style="margin-top:20px">
+      <div class="card pad c3-weg">
         <h2>Herstellen bij ongezond</h2>
         <p class="muted">Cockpit herstart een container die ook na 90 seconden nog ongezond is, hooguit 3 keer per uur, en meldt dat. Alleen voor containers met een gezondheidscontrole.</p>
         <div id="healList" class="muted">Laden…</div>
@@ -145,7 +145,7 @@
       <div class="modal-acts"><button id="infoClose" class="knop klein">Sluiten</button></div>
     </div>
   </div>
-  <div class="voet"><span id="checkInfo" class="checkinfo"></span><span id="dockVer">Containers 3.1.8</span>
+  <div class="voet"><span id="checkInfo" class="checkinfo"></span><span id="dockVer">Containers 3.1.9</span>
     <div class="thema" id="thema"><button data-t="auto" title="Volgt de systeeminstelling">Auto</button><button data-t="light" title="Licht">☀︎</button><button data-t="dark" title="Donker">☾</button></div></div>
   </div>
 </div>
@@ -165,6 +165,6 @@
   <pre id="logBody" class="logs-body"></pre>
 </div>
 
-<script src="app.js?v=3.1.8"></script>
+<script src="app.js?v=3.1.9"></script>
 </body>
 </html>

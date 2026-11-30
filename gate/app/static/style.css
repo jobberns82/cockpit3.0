@@ -50,7 +50,7 @@ h4 { margin:0 0 4px; font-size:17px; }
 .filters button.on { background:var(--accent); color:var(--onaccent); font-weight:600; }
 .services { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
 .service { margin:0; padding:8px 10px 8px 14px; } .service.bad, .service.warn { border-left:4px solid var(--c); padding-left:11px; }
-.service-head { display:flex; align-items:center; gap:8px; min-height:34px; } .service h4 { flex:1; min-width:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-transform:capitalize; }
+.service-head { display:flex; align-items:center; gap:8px; min-height:34px; } .service h4 { flex:1; min-width:0; margin:0; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-transform:capitalize; }
 .service .toggle { flex:1; min-width:0; display:flex; align-items:center; gap:10px; padding:4px 0; font:inherit; text-align:left; color:inherit; background:none; border:0; border-radius:8px; cursor:pointer; }
 .icons { display:flex; flex:none; gap:4px; }
 .details { padding:4px 0; }

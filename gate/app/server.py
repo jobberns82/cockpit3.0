@@ -42,6 +42,7 @@ class App:
 
 class UnixServer(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
     daemon_threads = True
+    request_queue_size = 128  # de standaard van 5 is te krap als een pagina meerdere dingen tegelijk vraagt
 
 
 def make_handler(app):

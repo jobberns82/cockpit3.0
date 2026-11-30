@@ -324,7 +324,7 @@ function renderUpdates() {
     const checkable = c.update && ['update', 'actueel', 'fout', 'overgeslagen'].includes(c.update.status);
     const auto = c.self || !checkable
       ? ''
-      : `<label class="auto" title="Automatisch bijwerken zodra een update beschikbaar is"><input type="checkbox" data-auto="${esc(c.name)}" ${c.auto ? 'checked' : ''}> Auto</label>`;
+      : (c.auto ? '<a class="auto" href="/instellingen#containers" title="Automatisch bijwerken staat aan; wijzigen bij Instellingen">Auto aan</a>' : '');
     const skipBtn = hasUpdate(c) && !jobBusy(c)
       ? `<button class="knop klein" data-a="skip" data-name="${esc(c.name)}" title="Deze versie overslaan. Bij een nieuwere versie komt de update vanzelf terug.">Overslaan</button>`
       : (c.update && c.update.status === 'overgeslagen' ? `<button class="knop klein" data-a="unskip" data-name="${esc(c.name)}" title="De overgeslagen versie alsnog beschikbaar maken">Toch bijwerken</button>` : '');
@@ -410,7 +410,8 @@ function showView(v) {
   const sb = $('setBtn');
   if (!sb.dataset.gear) sb.dataset.gear = sb.innerHTML;
   sb.innerHTML = view === 'settings' ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>' : sb.dataset.gear;
-  sb.title = sb.ariaLabel = view === 'settings' ? 'Terug' : 'Instellingen';
+  sb.title = sb.ariaLabel = view === 'settings' ? 'Terug' : 'Beheer';
+  sb.classList.toggle('ikoon', view === 'settings');
   $('search').classList.toggle('hidden', view === 'settings');
   render();
   if (view === 'settings') { loadImages(); pushState(); loadHistory(); }
@@ -443,11 +444,6 @@ async function updateAll() {
 }
 
 async function onAction(e) {
-  const cb = e.target.closest('input[data-auto]');
-  if (cb) {
-    try { await api('POST', 'api/auto', { name: cb.dataset.auto, enabled: cb.checked }); } catch (err) { toast(err.message, true); cb.checked = !cb.checked; }
-    return;
-  }
   const b = e.target.closest('button');
   if (!b) return;
   if (b.id === 'updAll2') return updateAll();

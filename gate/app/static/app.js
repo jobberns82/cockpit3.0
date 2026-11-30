@@ -34,7 +34,7 @@ function hero() {
   const bad = data.attention.filter((a) => a.level === "bad").length, warn = data.attention.length - bad;
   const down = data.tunnels.length && data.tunnels.every((t) => t.state === "bad");
   let color = "green", title = "Alles operationeel", text = "Tunnel verbonden, geen meldingen.";
-  if (data.missing.length) { color = "grey"; title = "Configuratie vereist"; text = `Ontbreekt bij Instellingen: ${data.missing.join(", ")}.`; }
+  if (data.missing.length) { color = "grey"; title = "Configuratie vereist"; text = `Ontbreekt: ${data.missing.join(", ")}. Vul dit in bij Instellingen (tandwiel rechtsboven).`; }
   else if (data.stopped) { color = "orange"; title = "Noodstop actief"; text = `${data.stopped === 1 ? "1 naam is" : `${data.stopped} namen zijn`} extern gestopt.`; }
   else if (down) { color = "red"; title = "Tunnel niet verbonden"; text = "Diensten zijn extern niet bereikbaar."; }
   else if (bad) { color = "red"; title = "Actie vereist"; text = `${bad === 1 ? "1 kritieke melding" : `${bad} kritieke meldingen`}${warn ? ` en ${warn === 1 ? "1 waarschuwing" : `${warn} waarschuwingen`}` : ""}.`; }
@@ -362,7 +362,7 @@ function renderServices() {
     : [empty(query || filter !== "all" ? "Niets gevonden." : "Nog geen diensten.")]));
 }
 
-const opened = new Set(); // opengeklapte diensten blijven open na verversen
+const closed = new Set(); // diensten staan uitgeklapt; wat je dichtklapt blijft dicht na verversen
 
 function serviceCard(s) {
   const level = s.problems.some((p) => p.level === "bad") ? "bad" : s.problems.length ? "warn" : "ok";
@@ -378,11 +378,11 @@ function serviceCard(s) {
     ...(s.websockets ? [el("p", "meta", "Websockets aan")] : []),
     ...(wrong ? [] : [chips]), ...[actionsFor(s)].filter(Boolean));
   const toggle = button("", "toggle", () => {
-    if (!opened.delete(s.host)) opened.add(s.host);
+    if (!closed.delete(s.host)) closed.add(s.host);
     show();
   });
   toggle.append(el("h4", "", s.label), el("span", `where ${place(s)}`, WHERE[place(s)]));
-  const show = () => { details.hidden = !opened.has(s.host); toggle.setAttribute("aria-expanded", String(!details.hidden)); };
+  const show = () => { details.hidden = details.children.length < 2 || closed.has(s.host); toggle.setAttribute("aria-expanded", String(!details.hidden)); };
   show();
   // Smal scherm: tweede regel. Breed scherm: kolommen naast de naam.
   const summary = el("p", "summary", el("span", "address", link.cloneNode(true)),
@@ -459,7 +459,6 @@ async function start() {
   const settings = await api("api/settings");
   fill(settings);
   await load(false);
-  if (data && data.missing.length) show("settings");
   timer = setInterval(() => { if (!document.hidden) load(false); }, 60000);
 }
 

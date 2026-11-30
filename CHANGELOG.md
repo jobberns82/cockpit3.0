@@ -1,5 +1,13 @@
 # Wijzigingen in Cockpit
 
+## 3.1.9 (30 november 2026)
+
+- Alle instellingen staan nu bij elkaar onder het tandwiel, op de volle breedte, met een eigen sectie voor Schijven, Containers, Toegang en Lokaal.
+- Er verandert pas iets als je op Opslaan klikt. Met Ongedaan maken zet je een sectie terug.
+- De losse instellingen op Schijven, Toegang en Lokaal zijn weg. Op Containers heet de knop nu Beheer, met de updates, de geschiedenis en opruimen.
+- Toegang: de namen van de diensten zijn minder dik en de diensten staan standaard uitgeklapt.
+- Hersteld: Toegang kon heel af en toe "even niet bereikbaar" melden als er meerdere verzoeken tegelijk kwamen.
+
 ## 3.1.8 (30 november 2026)
 
 - Nieuw logo: de C met hartslijn is dikker, de hartslijn staat verticaal precies in het midden en in de app volgen de kleuren licht en donker.

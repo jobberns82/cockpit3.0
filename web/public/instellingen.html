@@ -9,63 +9,54 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.1.8">
-<script src="/schil.js?v=3.1.8"></script>
-<style> .twee { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; } @media (max-width: 900px) { .twee { grid-template-columns: minmax(0, 1fr); } } .acties { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } p { margin: 0 0 8px; } .c3-kaart a { color: var(--accent); } </style>
+<link rel="stylesheet" href="/schil.css?v=3.1.9">
+<script src="/schil.js?v=3.1.9"></script>
+<style>
+  .spring { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+  .spring a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: .9rem; padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; }
+  .spring a:hover { color: var(--text); background: var(--hover); }
+  .c3-kaart { scroll-margin-top: 76px; }
+  .c3-kaart p { margin: 0 0 8px; } .c3-kaart a { color: var(--accent); }
+  h3 { font-size: .95rem; margin: 20px 0 8px; }
+  .velden { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px 16px; align-items: end; }
+  .veld { display: block; font-size: .85rem; color: var(--muted); }
+  .veld :is(input, select) { display: block; width: 100%; box-sizing: border-box; margin-top: 5px; background: var(--field); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 16px; min-height: 42px; }
+  .veld small { display: block; margin-top: 4px; }
+  :is(input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .vink { display: flex; align-items: center; gap: 10px; min-height: 34px; cursor: pointer; overflow-wrap: anywhere; }
+  .vink input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--accent); }
+  .vinken { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 2px 16px; margin-top: 8px; }
+  .tabel { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); column-gap: 28px; }
+  .regel { display: grid; grid-template-columns: minmax(0, 1fr) 90px 100px; gap: 8px; align-items: center; border-top: 1px solid var(--line); }
+  .regel > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .regel .vink { font-size: .85rem; gap: 7px; }
+  .groepkop { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .groepkop b { flex: 1; }
+  .voet { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .voet .staat { flex: 1; min-width: 180px; margin: 0; font-size: .88rem; color: var(--muted); }
+  .voet .staat.open { color: var(--warn); font-weight: 600; } .voet .staat.goed { color: var(--ok); } .voet .staat.fout { color: var(--bad); }
+  .acties { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .klein { padding: 6px 12px; font-size: .84rem; }
+  @media (max-width: 500px) { .regel { grid-template-columns: minmax(0, 1fr) 62px 96px; } .regel > span:first-child { white-space: normal; overflow-wrap: anywhere; } }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+</style>
 </head>
 <body>
 <main class="c3-pagina">
   <div class="c3-kop"><h1>Instellingen</h1><p class="c3-sub" id="versie">&nbsp;</p></div>
-  <div class="twee">
-  <section class="c3-kaart"><h2>Meldingen op dit apparaat</h2>
-    <p>Eén schakelaar voor alle onderdelen: processor en geheugen, schijven, containers en Toegang.</p>
+  <nav class="spring" aria-label="Secties"><a href="#algemeen">Algemeen</a><a href="#schijven">Schijven</a><a href="#containers">Containers</a><a href="#toegang">Toegang</a><a href="#lokaal">Lokaal</a></nav>
+
+  <section class="c3-kaart" id="algemeen"><h2>Meldingen op dit apparaat</h2>
+    <p>Eén schakelaar voor alle onderdelen: processor en geheugen, schijven, containers en Toegang. Welke meldingen je krijgt, kies je hieronder per onderdeel.</p>
     <p class="c3-sub" id="uitleg" style="margin:0"></p>
     <div class="acties"><button class="c3-knop prim" id="aanuit" disabled>Meldingen aanzetten</button><button class="c3-knop" id="test" hidden>Testmelding sturen</button></div>
+    <p class="c3-sub" style="margin:14px 0 0">Gebruikersnaam en wachtwoord wijzig je in de compose.</p>
   </section>
-  <section class="c3-kaart"><h2>Per onderdeel</h2>
-    <p><a href="/schijven/">Schijven</a>: controlefrequentie, namen en geschiedenis via het schuifjesicoon.</p>
-    <p><a href="/containers/">Containers</a>: automatisch bijwerken, herstellen, meldingen over updates en opruimen via het tandwiel.</p>
-    <p><a href="/gate/">Toegang</a>: Cloudflare-token, NPM-account en de keuze van meldingen bij het tabje Instellingen.</p>
-    <p><a href="/local/">Lokaal</a>: IP-adres, welke diensten je ziet (knop kiezen), logo's en eigen links op de pagina zelf.</p>
-    <p>Gebruikersnaam en wachtwoord wijzig je in de compose.</p>
-  </section>
-  </div>
+  <section class="c3-kaart" id="schijven"><h2>Schijven</h2></section>
+  <section class="c3-kaart" id="containers"><h2>Containers</h2></section>
+  <section class="c3-kaart" id="toegang"><h2>Toegang</h2></section>
+  <section class="c3-kaart" id="lokaal"><h2>Lokaal</h2></section>
 </main>
-<script>
-  const $ = (i) => document.getElementById(i);
-  fetch('/api/versie').then((r) => r.json()).then((j) => { $('versie').textContent = 'Cockpit ' + j.versie; }).catch(() => {});
-  const kan = window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-  let publiek = null, sub = null, tekst = '';
-  async function api(pad, inhoud) {
-    const r = await fetch('/api/' + pad, inhoud === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(inhoud) });
-    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.fout || 'Er ging iets mis'); return j;
-  }
-  async function toon() {
-    if (!kan) { $('uitleg').textContent = !window.isSecureContext ? 'Meldingen werken alleen via https. Open Cockpit via je eigen interne domeinnaam in plaats van via het IP-adres.' : 'Deze browser ondersteunt hier geen meldingen. Op een iPhone: zet Cockpit eerst op het beginscherm en open hem daar.'; return; }
-    const j = await api('push'); publiek = j.publiek;
-    const reg = await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
-    sub = await reg.pushManager.getSubscription();
-    // na een herinstallatie hoort een oude aanmelding bij een andere sleutel
-    if (sub && sub.options.applicationServerKey && btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') !== publiek) { await sub.unsubscribe(); sub = null; }
-    $('aanuit').disabled = false; $('aanuit').textContent = sub ? 'Meldingen uitzetten' : 'Meldingen aanzetten'; $('test').hidden = !sub;
-    $('uitleg').textContent = tekst || `${sub ? 'Aan op dit apparaat.' : 'Uit op dit apparaat.'} Aangemelde apparaten: ${j.abonnees}.`;
-  }
-  $('aanuit').addEventListener('click', async () => {
-    $('aanuit').disabled = true; tekst = '';
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      if (sub) { const e = sub.endpoint; await sub.unsubscribe(); await api('push/uit', { endpoint: e }); }
-      else {
-        if ((await Notification.requestPermission()) !== 'granted') throw new Error('Meldingen zijn niet toegestaan. Zet ze aan in de instellingen van je browser of telefoon.');
-        const key = Uint8Array.from(atob(publiek.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - publiek.length % 4) % 4)), (c) => c.charCodeAt(0));
-        const nieuw = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-        await api('push/aan', { abonnement: nieuw.toJSON() });
-      }
-    } catch (e) { tekst = e.message; }
-    toon().catch((e) => { $('uitleg').textContent = e.message; });
-  });
-  $('test').addEventListener('click', async () => { try { await api('push/test', { endpoint: sub.endpoint }); tekst = 'Testmelding verstuurd.'; } catch (e) { tekst = e.message; } toon(); });
-  toon().catch((e) => { $('uitleg').textContent = e.message; });
-</script>
+<script src="/instellingen.js?v=3.1.9"></script>
 </body>
 </html>
