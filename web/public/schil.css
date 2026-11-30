@@ -48,10 +48,24 @@ html.c3.ios-app body::before, html.c3.ios-app::before { display: none; }
 .c3-menu .c3-rechts .c3-uit { margin-right: -9px; }
 .c3-menu .c3-uit { width: 34px; height: 34px; display: grid; place-items: center; background: transparent; border: 0; border-radius: 10px; color: var(--muted); cursor: pointer; padding: 0; }
 .c3-menu .c3-uit:hover { color: var(--text); background: var(--hover); } .c3-menu .c3-uit svg { width: 19px; height: 19px; }
+.c3-menu .c3-ham, .c3-menu .c3-label { display: none; }
+/* smal scherm: alles achter de menuknop */
 @media (max-width: 960px) {
-  .c3-in { flex-wrap: wrap; gap: 8px; padding: 8px 0; min-height: 0; }
-  .c3-merk { flex: 1; } .c3-tabs { order: 3; flex-basis: 100%; }
-  .c3-tabs a { padding: 7px 8px; }
+  .c3-in { flex-wrap: wrap; gap: 0; min-height: 56px; justify-content: space-between; }
+  .c3-menu .c3-ham { display: grid; place-items: center; position: relative; width: 40px; height: 40px; margin-right: -9px; padding: 0; background: transparent; border: 0; border-radius: 10px; color: var(--text); cursor: pointer; }
+  .c3-menu .c3-ham svg { width: 24px; height: 24px; } .c3-menu .c3-ham .open, .c3-menu.open .c3-ham .dicht { display: none; } .c3-menu.open .c3-ham .open { display: inline; }
+  .c3-menu.c3-heeft-update:not(.open) .c3-ham::after { content: ""; position: absolute; top: 7px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
+  .c3-menu .c3-tabs, .c3-menu .c3-rechts { display: none; }
+  .c3-menu.open { box-shadow: var(--schaduw); }
+  .c3-menu.open .c3-tabs { display: flex; flex-direction: column; flex-basis: 100%; gap: 2px; overflow: visible; padding: 4px 0 8px; border-top: 1px solid var(--line); }
+  .c3-menu.open .c3-tabs a { padding: 12px; font-size: 1rem; }
+  .c3-menu .c3-tabs .c3-stip { top: 50%; right: 14px; margin-top: -4px; }
+  .c3-menu.open .c3-rechts { display: flex; flex-direction: column; align-items: stretch; flex-basis: 100%; gap: 2px; padding: 8px 0 12px; border-top: 1px solid var(--line); }
+  .c3-menu .c3-tand, .c3-menu .c3-uit, .c3-menu .c3-rechts .c3-uit { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; height: auto; margin: 0; padding: 12px; font: inherit; font-size: 1rem; font-weight: 600; text-decoration: none; }
+  .c3-menu .c3-label { display: inline; }
+  .c3-menu .c3-tand { order: 1; } .c3-menu .c3-uit { order: 2; }
+  .c3-menu .c3-thema { order: 3; align-self: flex-start; margin: 8px 0 0 6px; } .c3-menu .c3-thema button { padding: 7px 14px; font-size: .85rem; }
+  html.ios-app .c3-menu.open, .c3-menu.open { max-height: 100vh; max-height: 100dvh; overflow-y: auto; }
 }
 
 /* Gebruik: eigen logo, themaknop, bel en uitloggen staan nu in de menubalk of bij Instellingen */
@@ -91,4 +105,3 @@ a.c3-kaart:hover { border-color: var(--accent); }
 .c3-knop { font: inherit; font-size: .9rem; border: 1px solid var(--line); background: var(--btn); color: var(--text); border-radius: 10px; padding: 9px 16px; cursor: pointer; }
 .c3-knop.prim { background: var(--accent); border-color: transparent; color: #fff; }
 .c3-knop:disabled { opacity: .5; cursor: default; }
-@media (max-width: 379px) { html.c3 .c3-menu .c3-thema button { padding: 5px 6px; } html.c3 .c3-menu .c3-tand, html.c3 .c3-menu .c3-uit { width: 28px; } html.c3 .c3-menu .c3-merk img { width: 24px; height: 24px; margin: 0 -4px; } html.c3 .c3-menu .c3-rechts .c3-uit { margin-right: -6px; } html.c3 .c3-menu .c3-merk span { font-size: .95rem; } html.c3 .c3-menu .c3-merk { gap: 10px; } }

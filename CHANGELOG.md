@@ -1,5 +1,10 @@
 # Wijzigingen in Cockpit
 
+## 3.1.7 (30 november 2026)
+
+- Op een telefoon (en elk smal scherm) staat het menu nu achter een menuknop rechtsboven, met Instellingen, Uitloggen en de dag/nachtkeuze erin.
+- Op een telefoon past het netwerkcijfer op het Dashboard weer ruim in zijn tegel.
+
 ## 3.1.6 (30 november 2026)
 
 - Hersteld: bij "Motor bijwerken" kon het venster blijven hangen terwijl de motor al was bijgewerkt. De pagina merkt de herstart nu op en laadt opnieuw.
