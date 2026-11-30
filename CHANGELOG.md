@@ -1,5 +1,10 @@
 # Wijzigingen in Cockpit
 
+## 3.1.8 (30 november 2026)
+
+- Nieuw logo: de C met hartslijn is dikker, de hartslijn staat verticaal precies in het midden en in de app volgen de kleuren licht en donker.
+- Het tabbladicoon, app-icoon (ook op de iPhone) en het logo in Lokaal zijn nu doorzichtig, zonder achtergrond.
+
 ## 3.1.7 (30 november 2026)
 
 - Op een telefoon (en elk smal scherm) staat het menu nu achter een menuknop rechtsboven, met Instellingen, Uitloggen en de dag/nachtkeuze erin.

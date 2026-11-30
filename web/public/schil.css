@@ -32,7 +32,7 @@ html.c3.ios-app .c3-menu { padding-top: max(env(safe-area-inset-top, 0px), 47px)
 html.c3.ios-app body::before, html.c3.ios-app::before { display: none; }
 .c3-in { display: flex; align-items: center; gap: 22px; min-height: 58px; max-width: var(--c3-breed); margin: 0 auto; }
 .c3-merk { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-size: 1.15rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.c3-merk img { width: 30px; height: 30px; margin: 0 -5px; } /* de witruimte in het logo telt niet mee bij het uitlijnen */ .c3-merk b { color: var(--accent); }
+.c3-merk svg { width: 30px; height: 30px; margin: 0 -3px; } /* de witruimte in het logo telt niet mee bij het uitlijnen */ .c3-merk b { color: var(--accent); }
 .c3-tabs { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; position: relative; }
 .c3-tabs::-webkit-scrollbar { display: none; }
 .c3-tabs a { color: var(--muted); text-decoration: none; padding: 8px 13px; border-radius: 10px; font-weight: 600; white-space: nowrap; }
