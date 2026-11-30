@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Meldingen · Cockpit</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cockpit">
+<link rel="stylesheet" href="/schil.css?v=3.1.12">
+<script src="/schil.js?v=3.1.12"></script>
+<style>
+  .c3-kop { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  h2 { margin-top: 4px; }
+  .melding { display: grid; grid-template-columns: 8px 52px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); color: var(--text); text-decoration: none; }
+  h2 + .melding { border-top: 0; }
+  a.melding:hover { background: var(--hover); }
+  .melding i { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); margin-top: 7px; }
+  .melding.goed i { background: var(--ok); }
+  .melding time { color: var(--muted); font-size: .88rem; padding-top: 1px; font-variant-numeric: tabular-nums; }
+  .melding b { display: block; font-weight: 600; } .melding.nieuw b::after { content: "nieuw"; margin-left: 8px; font-size: .7rem; font-weight: 600; color: var(--accent); }
+  .melding span { display: block; color: var(--muted); font-size: .9rem; white-space: pre-line; overflow-wrap: anywhere; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="c3-pagina">
+  <div class="c3-kop"><div><h1>Meldingen</h1><p class="c3-sub" id="sub">&nbsp;</p></div><button type="button" class="c3-knop" id="wis" hidden>Geschiedenis wissen</button></div>
+  <div id="lijst"></div>
+</main>
+<script src="/meldingen.js?v=3.1.12"></script>
+</body>
+</html>

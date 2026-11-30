@@ -54,12 +54,14 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' $B/api/overzicht)" = 401
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Forwarded-For: 8.8.8.8' $B/)" = 403
           curl -sf -c /tmp/k -H 'Content-Type: application/json' -d '{"gebruiker":"test","wachtwoord":"alleen-voor-de-test"}' $B/api/login
-          for p in / /instellingen /gebruik/ /schijven/ /containers/ /gebruik/api/nu /schijven/api/status /containers/api/containers /local/ /local/api/services /gate/ /gate/api/session /gate/api/overview; do
+          for p in / /instellingen /meldingen /api/meldingen /gebruik/ /schijven/ /containers/ /gebruik/api/nu /schijven/api/status /containers/api/containers /local/ /local/api/services /gate/ /gate/api/session /gate/api/overview; do
             echo "$p"; curl -sf -b /tmp/k -o /dev/null $B$p
           done
           curl -sf -b /tmp/k $B/api/overzicht | tee /tmp/o.json | head -c 800; echo
           grep -q '"versie":"${{ steps.v.outputs.versie }}"' /tmp/o.json
           ! grep -q 'niet bereikbaar' /tmp/o.json
+          docker exec cockpit3-docker node -e "require('/app/gemeen/motor').meld({titel:'Proef',tekst:'uit de test'}).then((ok)=>process.exit(ok?0:1))"
+          curl -sf -b /tmp/k $B/api/meldingen | grep -q '"titel":"Proef"'
           curl -sf -b /tmp/k $B/local/api/services | grep -q '"dockerOk":true'
           curl -sf -b /tmp/k -H 'Origin: http://127.0.0.1:5599' -H 'Content-Type: application/json' -d '{"demo":true}' $B/gate/api/settings >/dev/null
           test "$(curl -s -b /tmp/k -o /dev/null -w '%{http_code}' -H 'Origin: https://elders.example' -H 'Content-Type: application/json' -d '{"demo":false}' $B/gate/api/settings)" = 403

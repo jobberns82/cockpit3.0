@@ -195,9 +195,127 @@
   }
   addEventListener('beforeunload', (e) => { if (open.size) { e.preventDefault(); e.returnValue = ''; } });
 
-  const alle = [sectie('schijven', schijven), sectie('containers', containers), sectie('toegang', toegang), sectie('lokaal', lokaal)];
+  const DEF = { schijven, containers, toegang, lokaal };
+  const alle = Object.entries(DEF).map(([id, def]) => sectie(id, def));
   // pas na het laden staat de gevraagde sectie op haar uiteindelijke plek
   Promise.allSettled(alle).then(() => { const doel = location.hash && $(location.hash.slice(1)); if (doel) doel.scrollIntoView(); });
+
+  /* ---------- back-up: downloaden en terugzetten, zonder wachtwoorden en tokens ---------- */
+  const NAMEN = { schijven: 'Schijven', containers: 'Containers', toegang: 'Toegang', lokaal: 'Lokaal' };
+  const GATE = ['domain', 'npm_url', 'npm_email'];
+  const eigenLogo = (f) => /^up-[a-z0-9-]+\.png$/.test(f);
+  const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const aantal = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
+  const alsData = (blob) => new Promise((ok, mis) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => mis(r.error); r.readAsDataURL(blob); });
+  const lees = {
+    async schijven() { const i = (await vraag('/schijven/api/status')).instellingen; return { frequentie: i.frequentie, bewaren: i.bewaren, nietWekken: i.nietWekken, namen: i.namen }; },
+    async containers() {
+      const { containers: l, meta } = await vraag('/containers/api/containers?stil=1');
+      const per = (k) => Object.fromEntries(l.filter((c) => !c.self).map((c) => [c.name, !!c[k]]));
+      return { interval: meta.intervalMin, melden: meta.notifyUpdates, venster: meta.autoWindow, auto: per('auto'), herstellen: per('heal') };
+    },
+    async toegang() {
+      const s = await vraag('/gate/api/settings'), p = await vraag('/gate/api/push');
+      return { ...Object.fromEntries(GATE.map((k) => [k, s[k]])), demo: s.demo, meldingen: p.types };
+    },
+    async lokaal() {
+      const s = await vraag('/local/api/services');
+      if (s.dockerOk === false) throw new Error('Docker is niet bereikbaar');
+      const logos = {};
+      for (const f of new Set([...Object.values(s.logoMap || {}), ...(s.links || []).map((x) => x.logo)].filter(eigenLogo))) {
+        const r = await fetch('/local/logo/' + f); if (r.ok) logos[f] = await alsData(await r.blob());
+      }
+      return { ip: s.ip, manual: s.manual, hidden: s.hidden, overrides: s.overrides, logoMap: s.logoMap, order: s.order, links: s.links, logos };
+    },
+  };
+  const omschrijf = {
+    schijven: (d) => `uitleesschema en ${aantal(Object.keys(d.namen || {}).length, 'eigen naam', 'eigen namen')}`,
+    containers: (d) => `updates, ${Object.values(d.auto || {}).filter(Boolean).length}× Auto en ${Object.values(d.herstellen || {}).filter(Boolean).length}× Herstellen`,
+    toegang: (d) => `${d.domain || 'geen domein'} en meldingskeuzes`,
+    lokaal: (d) => `${aantal((d.links || []).length, 'eigen link', 'eigen links')}, ${aantal((d.hidden || []).length, 'verborgen dienst', 'verborgen diensten')}, poorten, logo's en volgorde`,
+  };
+  // elke functie geeft eventueel een opmerking terug
+  const zet = {
+    schijven: async (d) => { await vraag('/schijven/api/instellingen', { frequentie: d.frequentie, bewaren: d.bewaren, nietWekken: d.nietWekken, namen: d.namen || {} }); },
+    async containers(d) {
+      const algemeen = {};
+      if (d.interval != null) algemeen.intervalMin = d.interval;
+      if (d.melden) algemeen.notifyUpdates = d.melden;
+      if (d.venster) algemeen.autoWindow = d.venster;
+      await vraag('/containers/api/settings', algemeen);
+      const l = (await vraag('/containers/api/containers?stil=1')).containers, weg = new Set();
+      for (const [soort, pad, veld] of [['auto', 'auto', 'auto'], ['herstellen', 'heal', 'heal']]) {
+        for (const [naam, wil] of Object.entries(d[soort] || {})) {
+          const c = l.find((x) => x.name === naam);
+          if (!c) { if (wil) weg.add(naam); continue; }
+          if (!c.self && !!c[veld] !== !!wil) await vraag('/containers/api/' + pad, { name: naam, enabled: !!wil });
+        }
+      }
+      return weg.size ? `niet gevonden en overgeslagen: ${[...weg].join(', ')}` : '';
+    },
+    async toegang(d) {
+      const s = { demo: d.demo === true };
+      for (const k of GATE) if (d[k]) s[k] = d[k];
+      const na = await vraag('/gate/api/settings', s);
+      if (d.meldingen) await vraag('/gate/api/push/types', { types: d.meldingen });
+      const mist = [!na.cf_token_set && 'het Cloudflare-token', !na.npm_password_set && 'het NPM-wachtwoord'].filter(Boolean);
+      return mist.length ? `vul nog ${mist.join(' en ')} in` : '';
+    },
+    async lokaal(d) {
+      for (const [f, data] of Object.entries(d.logos || {})) if (eigenLogo(f)) await vraag('/local/api/logo', { name: f.slice(3, -4), data });
+      await vraag('/local/api/config', { ip: d.ip || '', manual: d.manual || [], hidden: d.hidden || [], overrides: d.overrides || {}, logoMap: d.logoMap || {}, order: d.order || [], links: d.links || [] });
+    },
+  };
+  const bzeg = (t, kleur = '') => { $('bstaat').textContent = t; $('bstaat').style.color = kleur; };
+  $('exporteer').addEventListener('click', async () => {
+    $('exporteer').disabled = true; bzeg('Instellingen verzamelen…');
+    const uit = { soort: 'cockpit-instellingen', formaat: 1, gemaakt: new Date().toISOString() }, mist = [];
+    for (const id of Object.keys(NAMEN)) { try { uit[id] = await lees[id](); } catch { mist.push(NAMEN[id]); } }
+    $('exporteer').disabled = false;
+    if (mist.length === Object.keys(NAMEN).length) return bzeg('Downloaden is niet gelukt: geen enkel onderdeel is bereikbaar.', 'var(--bad)');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(uit, null, 2)], { type: 'application/json' }));
+    a.download = `cockpit-instellingen-${new Date().toLocaleDateString('sv-SE')}.json`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    bzeg(mist.length ? `Gedownload, maar zonder: ${mist.join(', ')} (niet bereikbaar).` : 'Gedownload.', mist.length ? 'var(--warn)' : 'var(--ok)');
+  });
+  $('kies').addEventListener('click', () => $('bestand').click());
+  $('bestand').addEventListener('change', async () => {
+    const f = $('bestand').files[0]; $('bestand').value = '';
+    if (!f) return;
+    const vak = $('terug'); vak.hidden = true; bzeg('');
+    let d, delen;
+    try {
+      if (f.size > 5e6) throw new Error('te groot');
+      d = JSON.parse(await f.text());
+      if (!isObj(d) || d.soort !== 'cockpit-instellingen' || d.formaat !== 1) throw new Error('onbekend');
+      delen = Object.keys(NAMEN).filter((id) => isObj(d[id])).map((id) => [id, omschrijf[id](d[id])]);
+      if (!delen.length) throw new Error('leeg');
+    } catch { return bzeg('Dit is geen bruikbaar back-upbestand van Cockpit.', 'var(--bad)'); }
+    const gemaakt = new Date(d.gemaakt);
+    vak.innerHTML = `<h3>Wat wil je terugzetten?</h3><p class="c3-sub">${esc(f.name)}${isNaN(gemaakt) ? '' : ', gemaakt op ' + gemaakt.toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' })}</p>
+      ${delen.map(([id, t]) => vink('terug:' + id, true, `<b>${NAMEN[id]}</b>: ${esc(t)}`, `data-deel="${id}"`)).join('')}
+      <div class="acties"><button type="button" class="c3-knop" id="annuleer">Annuleren</button><button type="button" class="c3-knop prim" id="doe">Terugzetten</button></div>`;
+    vak.hidden = false;
+    const kozen = () => [...vak.querySelectorAll('[data-deel]:checked')].map((x) => x.dataset.deel);
+    vak.onchange = () => { $('doe').disabled = !kozen().length; };
+    $('annuleer').onclick = () => { vak.hidden = true; };
+    $('doe').onclick = async () => {
+      const lijst = kozen();
+      if (!confirm(`De huidige instellingen van ${lijst.map((id) => NAMEN[id]).join(', ')} worden overschreven${lijst.some((id) => open.has(id)) ? ', ook wat je nog niet had opgeslagen' : ''}. Doorgaan?`)) return;
+      vak.hidden = true; $('kies').disabled = true; bzeg('Terugzetten…');
+      const goed = [], mis = [];
+      for (const id of lijst) {
+        // terugzetten kan veilig twee keer: een korte hapering van een onderdeel vangen we zo op
+        const keer = () => zet[id](d[id]).catch(async () => { await new Promise((r) => setTimeout(r, 1500)); return zet[id](d[id]); });
+        try { const opm = await keer(); goed.push(NAMEN[id] + (opm ? ` (${opm})` : '')); }
+        catch (e) { mis.push(`${NAMEN[id]}: ${e.message.replace(/\.$/, '')}`); }
+        await sectie(id, DEF[id]);
+      }
+      $('kies').disabled = false;
+      bzeg([goed.length ? `Teruggezet: ${goed.join(', ')}.` : '', mis.length ? `Niet (helemaal) gelukt: ${mis.join('; ')}.` : ''].join(' '), mis.length ? 'var(--bad)' : 'var(--ok)');
+    };
+  });
 
   /* ---------- meldingen op dit apparaat ---------- */
   fetch('/api/versie').then((r) => r.json()).then((j) => { $('versie').textContent = 'Cockpit ' + j.versie; }).catch(() => {});

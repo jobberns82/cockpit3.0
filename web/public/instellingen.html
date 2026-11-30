@@ -9,8 +9,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.1.11">
-<script src="/schil.js?v=3.1.11"></script>
+<link rel="stylesheet" href="/schil.css?v=3.1.12">
+<script src="/schil.js?v=3.1.12"></script>
 <style>
   .spring { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
   .spring a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: .9rem; padding: 7px 14px; border: 1px solid var(--line); border-radius: 6px; }
@@ -44,7 +44,7 @@
 <body>
 <main class="c3-pagina">
   <div class="c3-kop"><h1>Instellingen</h1><p class="c3-sub" id="versie">&nbsp;</p></div>
-  <nav class="spring" aria-label="Secties"><a href="#algemeen">Algemeen</a><a href="#schijven">Schijven</a><a href="#containers">Containers</a><a href="#toegang">Toegang</a><a href="#lokaal">Lokaal</a></nav>
+  <nav class="spring" aria-label="Secties"><a href="#algemeen">Algemeen</a><a href="#schijven">Schijven</a><a href="#containers">Containers</a><a href="#toegang">Toegang</a><a href="#lokaal">Lokaal</a><a href="#backup">Back-up</a></nav>
 
   <section class="c3-kaart" id="algemeen"><h2>Meldingen op dit apparaat</h2>
     <p>Eén schakelaar voor alle onderdelen: processor en geheugen, schijven, containers en Toegang. Welke meldingen je krijgt, kies je hieronder per onderdeel.</p>
@@ -56,7 +56,13 @@
   <section class="c3-kaart" id="containers"><h2>Containers</h2></section>
   <section class="c3-kaart" id="toegang"><h2>Toegang</h2></section>
   <section class="c3-kaart" id="lokaal"><h2>Lokaal</h2></section>
+  <section class="c3-kaart" id="backup"><h2>Back-up van instellingen</h2>
+    <p>Bewaar je keuzes in één bestand en zet ze later terug. <b>Wachtwoorden en tokens zitten er niet in</b>; die vul je zo nodig opnieuw in. Je domein, e-mailadres en IP-adressen staan er wel in, dus bewaar het bestand veilig.</p>
+    <div class="acties"><button type="button" class="c3-knop prim" id="exporteer">Instellingen downloaden</button><button type="button" class="c3-knop" id="kies">Bestand terugzetten…</button><input type="file" id="bestand" accept=".json,application/json" hidden></div>
+    <div id="terug" hidden></div>
+    <p class="c3-sub" id="bstaat" role="status" style="margin:12px 0 0"></p>
+  </section>
 </main>
-<script src="/instellingen.js?v=3.1.11"></script>
+<script src="/instellingen.js?v=3.1.12"></script>
 </body>
 </html>

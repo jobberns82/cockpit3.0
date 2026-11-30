@@ -19,7 +19,7 @@
   }
   zet(lees());
   const pad = location.pathname;
-  const deel = ['gebruik', 'schijven', 'containers', 'local', 'gate', 'instellingen', 'login'].find((d) => pad === '/' + d || pad.startsWith('/' + d + '/') || pad.startsWith('/' + d + '.')) || 'dashboard';
+  const deel = ['gebruik', 'schijven', 'containers', 'local', 'gate', 'instellingen', 'meldingen', 'login'].find((d) => pad === '/' + d || pad.startsWith('/' + d + '/') || pad.startsWith('/' + d + '.')) || 'dashboard';
   doc.classList.add('c3', 'c3-' + deel);
   const naarLogin = () => { if (deel !== 'login') location.replace('/login.html?naar=' + encodeURIComponent(location.pathname)); };
   const echt = window.fetch.bind(window);
@@ -34,6 +34,7 @@
       <button type="button" class="c3-ham" aria-label="Menu" aria-expanded="false" aria-controls="c3-tabs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="dicht" d="M4 7h16M4 12h16M4 17h16"/><path class="open" d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div class="c3-tabs" id="c3-tabs">${items.map(([id, url, naam]) => `<a href="${url}"${id === deel ? ' class="on" aria-current="page"' : ''}>${naam}</a>`).join('')}</div>
       <div class="c3-rechts"><div class="c3-thema" role="group" aria-label="Dag- en nachtmodus"><button type="button" data-t="auto" title="Volgt je apparaat">Auto</button><button type="button" data-t="light" title="Dagmodus">☀︎</button><button type="button" data-t="dark" title="Nachtmodus">☾</button></div>
+      <a class="c3-tand c3-bel${deel === 'meldingen' ? ' on" aria-current="page' : ''}" href="/meldingen" title="Meldingen" aria-label="Meldingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="c3-label">Meldingen</span></a>
       <a class="c3-tand${deel === 'instellingen' ? ' on" aria-current="page' : ''}" href="/instellingen" title="Instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="c3-label">Instellingen</span></a>
       <button type="button" class="c3-uit" title="Uitloggen" aria-label="Uitloggen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3"/><path d="M16 16l4-4-4-4M20 12H10"/></svg><span class="c3-label">Uitloggen</span></button></div></div>`;
     document.body.prepend(nav);
@@ -65,5 +66,21 @@
     }
     updates(); setInterval(updates, 30000);
     document.addEventListener('visibilitychange', updates);
+    // rood bolletje bij het belletje zolang er een melding is die je nog niet hebt bekeken
+    const bel = nav.querySelector('.c3-bel');
+    async function meldingen() {
+      if (document.hidden) return;
+      try {
+        const r = await fetch('/api/meldingen/nieuw', { cache: 'no-store' });
+        if (!r.ok) return;
+        const n = (await r.json()).aantal;
+        const tekst = n ? `Meldingen, ${n} nieuw` : 'Meldingen';
+        bel.classList.toggle('nieuw', n > 0); nav.classList.toggle('c3-heeft-melding', n > 0);
+        bel.title = tekst; bel.setAttribute('aria-label', tekst);
+      } catch { /* geen verbinding */ }
+    }
+    meldingen(); setInterval(meldingen, 30000);
+    document.addEventListener('visibilitychange', meldingen);
+    addEventListener('c3-meldingen-gezien', meldingen);
   });
 })();

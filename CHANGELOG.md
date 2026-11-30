@@ -1,5 +1,10 @@
 # Wijzigingen in Cockpit
 
+## 3.1.12 (30 november 2026)
+
+- Meldingen: nieuw belletje rechtsboven met de laatste 200 meldingen. Een rood bolletje laat zien dat er iets nieuws is.
+- Instellingen: back-up downloaden en terugzetten, per onderdeel te kiezen. Wachtwoorden en tokens zitten niet in het bestand.
+
 ## 3.1.11 (30 november 2026)
 
 - Zakelijkere stijl: lichte modus met een lichtere, neutrale achtergrond; donkere modus zwartgrijs in plaats van nachtblauw.

@@ -23,6 +23,8 @@ Meldingen zet je aan bij Instellingen. Dat werkt alleen via https (bijvoorbeeld 
 
 Gegevens van de losse apps worden niet automatisch overgenomen. Gate en Local kun je meenemen door de bestanden uit `/DATA/AppData/gate` naar `/DATA/AppData/cockpit3/gate` te kopiëren, en `config.json` plus `logos` uit `/DATA/AppData/local/data` naar `/DATA/AppData/cockpit3/metingen/local`. Herstart daarna de betreffende containers. Laat niet tegelijk Dock en Cockpit 3.0 automatisch bijwerken of herstellen.
 
+Bij Instellingen download je een back-up van je keuzes en zet je die later terug. Wachtwoorden en tokens zitten er niet in. De laatste 200 meldingen staan achter het belletje rechtsboven.
+
 ## Testen
 
 `node test/push.test.js` en in `gate/`: `python3 -m unittest discover -s tests`. De GitHub-workflow bouwt het image en test de vier containers samen.

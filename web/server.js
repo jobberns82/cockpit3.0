@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const net = require('net');
 const push = require('./push');
 
-const VERSIE = '3.1.11';
+const VERSIE = '3.1.12';
 const CFG = {
   poort: +process.env.C3_PORT || 5598,
   data: process.env.C3_DATA || '/data',
@@ -105,7 +105,7 @@ function doorgeven(req, res, motor, pad) {
     res.writeHead(a.statusCode, k); res.flushHeaders();
     a.pipe(res); a.on('error', () => res.destroy());
   });
-  uit.on('error', () => {
+  uit.on('error', (e) => { log('Onderdeel niet bereikbaar:', motor, req.method, pad.split('?')[0], e.code || e.message);
     if (res.headersSent) return res.destroy();
     if (req.method === 'GET' && pad === '/') return bestand(res, 'onbereikbaar.html');
     json(res, 502, { fout: 'Dit onderdeel is even niet bereikbaar.', error: 'Dit onderdeel is even niet bereikbaar.' });
@@ -214,6 +214,16 @@ async function overzicht() {
   return uit;
 }
 
+/* ---------- geschiedenis van de meldingen: de laatste 200, ook als geen apparaat is aangemeld ---------- */
+const MAX_MELDINGEN = 200;
+const geschiedenis = { volgende: 1, gezien: 0, lijst: [], ...lees('meldingen.json', {}) };
+function onthoud(m) {
+  geschiedenis.lijst.unshift({ id: geschiedenis.volgende++, tijd: Date.now(), ...m });
+  geschiedenis.lijst.length = Math.min(geschiedenis.lijst.length, MAX_MELDINGEN);
+  schrijf('meldingen.json', geschiedenis);
+}
+const ongelezen = () => geschiedenis.lijst.filter((m) => m.id > geschiedenis.gezien).length;
+
 /* ---------- meldingen (web push), voor alle onderdelen samen ---------- */
 const vapid = push.laadSleutels(path.join(CFG.data, 'vapid.json'));
 let abonnementen = lees('push-abonnementen.json', []);
@@ -237,7 +247,9 @@ const meldServer = http.createServer(async (req, res) => {
     const kort = (v, n) => String(v || '').slice(0, n);
     const url = /^\/(gebruik|schijven|containers|local|gate)\//.test(b.url || '') ? kort(b.url, 200) : '/';
     log('Melding:', kort(b.titel, 100), '-', kort(b.tekst, 300));
-    stuurAllen({ titel: kort(b.titel, 100) || 'Cockpit', tekst: kort(b.tekst, 500), tag: kort(b.tag, 100) || 'cockpit', url }, null, b.urgent ? 'high' : 'normal').catch((e) => log('Melding mislukt:', e.message));
+    const bericht = { titel: kort(b.titel, 100) || 'Cockpit', tekst: kort(b.tekst, 500), url };
+    onthoud(bericht);
+    stuurAllen({ ...bericht, tag: kort(b.tag, 100) || 'cockpit' }, null, b.urgent ? 'high' : 'normal').catch((e) => log('Melding mislukt:', e.message));
     json(res, 200, { ok: true });
   } catch (e) { json(res, e.status || 500, { fout: e.message }); }
 });
@@ -284,6 +296,18 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/uitloggen' && req.method === 'POST') { sessies.delete(sessie); bewaarSessies(); res.setHeader('Set-Cookie', cookie(req, '', 0)); return json(res, 200, { ok: true }); }
     if (p === '/api/overzicht') return json(res, 200, await overzicht());
+    if (p === '/api/meldingen' && req.method === 'GET') return json(res, 200, { meldingen: geschiedenis.lijst, gezien: geschiedenis.gezien, maximum: MAX_MELDINGEN });
+    if (p === '/api/meldingen/nieuw' && req.method === 'GET') return json(res, 200, { aantal: ongelezen() });
+    if (p === '/api/meldingen/gezien' && req.method === 'POST') {
+      const tot = Number((await body(req)).tot);
+      if (!Number.isInteger(tot) || tot < 0) throw fout(400, 'Ongeldige gegevens');
+      geschiedenis.gezien = Math.max(geschiedenis.gezien, Math.min(tot, geschiedenis.volgende - 1)); schrijf('meldingen.json', geschiedenis);
+      return json(res, 200, { ok: true });
+    }
+    if (p === '/api/meldingen/wissen' && req.method === 'POST') {
+      geschiedenis.lijst = []; geschiedenis.gezien = geschiedenis.volgende - 1; schrijf('meldingen.json', geschiedenis);
+      return json(res, 200, { ok: true });
+    }
     if (p === '/api/push' && req.method === 'GET') return json(res, 200, { publiek: vapid.publiek, abonnees: abonnementen.length });
     if (p === '/api/push/aan' && req.method === 'POST') {
       const a = (await body(req)).abonnement || {}, k = a.keys || {};
@@ -317,6 +341,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'GET') throw fout(404, 'Onbekend verzoek');
     if (p === '/') return bestand(res, 'index.html');
     if (p === '/instellingen') return bestand(res, 'instellingen.html');
+    if (p === '/meldingen') return bestand(res, 'meldingen.html');
     return bestand(res, p.slice(1));
   } catch (e) {
     if (!res.headersSent) json(res, e.status || 500, { fout: e.status ? e.message : 'Er ging iets mis op de server.', error: e.status ? e.message : 'Er ging iets mis op de server.' });

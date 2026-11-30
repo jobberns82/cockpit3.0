@@ -46,15 +46,19 @@ html.c3.ios-app body::before, html.c3.ios-app::before { display: none; }
 .c3-menu .c3-tand { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 6px; color: var(--muted); }
 .c3-menu .c3-tand:hover, .c3-menu .c3-tand.on { color: var(--text); background: var(--hover); } .c3-menu .c3-tand svg { width: 19px; height: 19px; }
 .c3-menu .c3-rechts .c3-uit { margin-right: -9px; }
+.c3-menu .c3-bel { position: relative; margin-right: -4px; }
+.c3-menu .c3-bel.nieuw::after { content: ""; position: absolute; top: 6px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
 .c3-menu .c3-uit { width: 34px; height: 34px; display: grid; place-items: center; background: transparent; border: 0; border-radius: 6px; color: var(--muted); cursor: pointer; padding: 0; }
 .c3-menu .c3-uit:hover { color: var(--text); background: var(--hover); } .c3-menu .c3-uit svg { width: 19px; height: 19px; }
 .c3-menu .c3-ham, .c3-menu .c3-label { display: none; }
+/* net boven het hamburgermenu: iets dichter op elkaar, zodat alle tabbladen passen */
+@media (min-width: 961px) and (max-width: 1100px) { .c3-in { gap: 12px; } .c3-tabs { gap: 2px; } .c3-tabs a { padding-left: 9px; padding-right: 9px; } }
 /* smal scherm: alles achter de menuknop */
 @media (max-width: 960px) {
   .c3-in { flex-wrap: wrap; gap: 0; min-height: 56px; justify-content: space-between; }
   .c3-menu .c3-ham { display: grid; place-items: center; position: relative; width: 40px; height: 40px; margin-right: -9px; padding: 0; background: transparent; border: 0; border-radius: 6px; color: var(--text); cursor: pointer; }
   .c3-menu .c3-ham svg { width: 24px; height: 24px; } .c3-menu .c3-ham .open, .c3-menu.open .c3-ham .dicht { display: none; } .c3-menu.open .c3-ham .open { display: inline; }
-  .c3-menu.c3-heeft-update:not(.open) .c3-ham::after { content: ""; position: absolute; top: 7px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
+  .c3-menu:is(.c3-heeft-update, .c3-heeft-melding):not(.open) .c3-ham::after { content: ""; position: absolute; top: 7px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
   .c3-menu .c3-tabs, .c3-menu .c3-rechts { display: none; }
   .c3-menu.open { box-shadow: var(--schaduw); }
   .c3-menu.open .c3-tabs { display: flex; flex-direction: column; flex-basis: 100%; gap: 2px; overflow: visible; padding: 4px 0 8px; border-top: 1px solid var(--line); }
@@ -63,6 +67,7 @@ html.c3.ios-app body::before, html.c3.ios-app::before { display: none; }
   .c3-menu.open .c3-rechts { display: flex; flex-direction: column; align-items: stretch; flex-basis: 100%; gap: 2px; padding: 8px 0 12px; border-top: 1px solid var(--line); }
   .c3-menu .c3-tand, .c3-menu .c3-uit, .c3-menu .c3-rechts .c3-uit { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; height: auto; margin: 0; padding: 12px; font: inherit; font-size: 1rem; font-weight: 600; text-decoration: none; }
   .c3-menu .c3-label { display: inline; }
+  .c3-menu .c3-bel.nieuw::after { top: 50%; right: 14px; margin-top: -4px; }
   .c3-menu .c3-tand { order: 1; } .c3-menu .c3-uit { order: 2; }
   .c3-menu .c3-thema { order: 3; align-self: flex-start; margin: 8px 0 0 6px; } .c3-menu .c3-thema button { padding: 7px 14px; font-size: .85rem; }
   html.ios-app .c3-menu.open, .c3-menu.open { max-height: 100vh; max-height: 100dvh; overflow-y: auto; }
