@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.1.13 (30 november 2026)
+
+- Donkere modus: heel donker blauwgrijs in plaats van zwartgrijs.
+
 ## 3.1.12 (30 november 2026)
 
 - Meldingen: nieuw belletje rechtsboven met de laatste 200 meldingen. Een rood bolletje laat zien dat er iets nieuws is.

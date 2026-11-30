@@ -187,7 +187,7 @@ main { margin-top: 20px; }
 .toast.bad { background: var(--bad); }
 
 .logs { position: fixed; inset: 0; z-index: 20; background: #0f1b2e; display: flex; flex-direction: column; }
-.logs-bar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 10px 14px; background: #222428; color: #fff; }
+.logs-bar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 10px 14px; background: #1b2332; color: #fff; }
 .logs-bar strong { margin-right: 4px; }
 .logs-body { flex: 1; margin: 0; overflow: auto; padding: 12px 14px; color: #d6deea; font: 12.5px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .logs-body .lerr { color: #ff9c8f; }

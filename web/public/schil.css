@@ -1,8 +1,8 @@
-/* Eén stijl voor alle pagina's: zakelijk zwartgrijs en lichtgrijs, de menubalk, en wat per onderdeel dubbel was verborgen. */
+/* Eén stijl voor alle pagina's: zakelijk donker blauwgrijs en lichtgrijs, de menubalk, en wat per onderdeel dubbel was verborgen. */
 html.c3.c3 { color-scheme: dark;
-  --bg: #0e0f11; --card: #17181b; --text: #e8e9eb; --muted: #8f949c; --line: rgba(255,255,255,.09); --accent: #6b95dc; --accent2: #b3c8ec;
-  --ok: #7fc4a0; --warn: #ffb547; --bad: #ff6b7e; --track: #2a2c31; --hover: rgba(255,255,255,.05); --seg-on: #2a2c31; --schaduw: 0 12px 32px rgba(0,0,0,.5);
-  --field: #202226; --btn: #222428; --zebra: rgba(255,255,255,.025); --balk: #6b95dc; --chip: rgba(107,149,220,.16); --grp: rgba(255,255,255,.03); --pillbg: rgba(255,255,255,.08); --navy-2: #6b95dc; }
+  --bg: #0a0e15; --card: #121824; --text: #e6eaf2; --muted: #8a94a8; --line: rgba(150,175,220,.11); --accent: #6b95dc; --accent2: #b3c8ec;
+  --ok: #7fc4a0; --warn: #ffb547; --bad: #ff6b7e; --track: #232c3d; --hover: rgba(150,175,220,.06); --seg-on: #222c40; --schaduw: 0 12px 32px rgba(0,0,0,.5);
+  --field: #19212f; --btn: #1b2332; --zebra: rgba(150,175,220,.03); --balk: #6b95dc; --chip: rgba(107,149,220,.16); --grp: rgba(150,175,220,.04); --pillbg: rgba(150,175,220,.1); --navy-2: #6b95dc; }
 @media (prefers-color-scheme: light) { html.c3.c3:not([data-theme="dark"]) { color-scheme: light;
   --bg: #f7f8fa; --card: #fff; --text: #16191e; --muted: #5f6772; --line: rgba(16,24,40,.11); --accent: #2757ad; --accent2: #6f93d1;
   --ok: #4f9a72; --warn: #a15c00; --bad: #c8304a; --track: #e3e6ea; --hover: rgba(16,24,40,.04); --seg-on: #fff; --schaduw: 0 12px 32px rgba(16,24,40,.1);
@@ -87,7 +87,7 @@ html.c3.c3-local { --panel: var(--card); --panel2: var(--hover); --fg: var(--tex
 html.c3-local h1 small { text-transform: none; letter-spacing: 0; font-size: .85rem; font-weight: 500; }
 html.c3-local .c3-menu a:hover { text-decoration: none; }
 /* Gate: eigen tabjes onder de menubalk, in dezelfde kleuren */
-html.c3.c3-gate { --soft: var(--muted); --field: #202226; --onaccent: #fff; --green: var(--ok); --orange: var(--warn); --red: var(--bad); --grey: var(--muted); --shadow: none; }
+html.c3.c3-gate { --soft: var(--muted); --field: #19212f; --onaccent: #fff; --green: var(--ok); --orange: var(--warn); --red: var(--bad); --grey: var(--muted); --shadow: none; }
 html.c3.c3.c3-gate[data-theme="light"] { --field: #f2f3f5; }
 @media (prefers-color-scheme: light) { html.c3.c3.c3-gate:not([data-theme="dark"]) { --field: #f2f3f5; } }
 html.c3.c3.c3-gate body > header { max-width: var(--c3-breed); margin: 0 auto 16px !important; }

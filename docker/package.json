@@ -1,6 +1,6 @@
 {
   "name": "cockpit-containers",
-  "version": "3.1.12",
+  "version": "3.1.13",
   "description": "Lichte Docker-beheer-UI voor de thuisserver",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
