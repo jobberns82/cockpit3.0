@@ -9,23 +9,27 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.0.1">
-<script src="/schil.js?v=3.0.1"></script>
-<style> .c3-pagina { max-width: 760px; } .acties { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } p { margin: 0 0 8px; } .c3-kaart a { color: var(--accent); } </style>
+<link rel="stylesheet" href="/schil.css?v=3.1.0">
+<script src="/schil.js?v=3.1.0"></script>
+<style> .twee { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; } @media (max-width: 900px) { .twee { grid-template-columns: minmax(0, 1fr); } } .acties { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } p { margin: 0 0 8px; } .c3-kaart a { color: var(--accent); } </style>
 </head>
 <body>
 <main class="c3-pagina">
-  <h1>Instellingen</h1><p class="c3-sub" id="versie">&nbsp;</p>
+  <div class="c3-kop"><h1>Instellingen</h1><p class="c3-sub" id="versie">&nbsp;</p></div>
+  <div class="twee">
   <section class="c3-kaart"><h2>Meldingen op dit apparaat</h2>
-    <p>Eén schakelaar voor alle onderdelen: processor en geheugen, schijven en containers.</p>
+    <p>Eén schakelaar voor alle onderdelen: processor en geheugen, schijven, containers en Gate.</p>
     <p class="c3-sub" id="uitleg" style="margin:0"></p>
     <div class="acties"><button class="c3-knop prim" id="aanuit" disabled>Meldingen aanzetten</button><button class="c3-knop" id="test" hidden>Testmelding sturen</button></div>
   </section>
   <section class="c3-kaart"><h2>Per onderdeel</h2>
     <p><a href="/schijven/">Schijven</a>: controlefrequentie, namen en geschiedenis via het schuifjesicoon.</p>
     <p><a href="/containers/">Containers</a>: automatisch bijwerken, herstellen, meldingen over updates en opruimen via het tandwiel.</p>
+    <p><a href="/local/">Local</a>: IP-adres, diensten, logo's en eigen links op de pagina zelf.</p>
+    <p><a href="/gate/">Gate</a>: Cloudflare-token, NPM-account en de keuze van meldingen bij het tabje Instellingen.</p>
     <p>Gebruikersnaam en wachtwoord wijzig je in de compose.</p>
   </section>
+  </div>
 </main>
 <script>
   const $ = (i) => document.getElementById(i);

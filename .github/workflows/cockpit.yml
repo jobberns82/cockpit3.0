@@ -1,4 +1,4 @@
-# Bouwt het image, test de drie containers samen, zet het op ghcr.io/jobberns82/cockpit3 en maakt de release.
+# Bouwt het image, test de vier containers samen, zet het op ghcr.io/jobberns82/cockpit3 en maakt de release.
 name: Cockpit bouwen
 
 on:
@@ -38,6 +38,8 @@ jobs:
             BOUWDATUM=${{ steps.v.outputs.datum }}
             VERSIE=${{ steps.v.outputs.versie }}
           tags: ${{ env.IMAGE }}:latest
+      - name: Gate testen (in het gebouwde image)
+        run: docker run --rm -v "$PWD/gate/tests:/app/gate/tests:ro" -w /app/gate ${{ env.IMAGE }}:latest python3 -m unittest discover -s tests
       - name: Testen met de compose
         run: |
           set -e
@@ -46,18 +48,21 @@ jobs:
           docker compose -f /tmp/compose.yml up -d --pull never
           B=http://127.0.0.1:5599
           for i in $(seq 1 60); do
-            test "$(docker ps --filter health=healthy --format '{{.Names}}' | grep -c '^cockpit3')" = 3 && break; sleep 2
+            test "$(docker ps --filter health=healthy --format '{{.Names}}' | grep -c '^cockpit3')" = 4 && break; sleep 2
           done
-          test "$(docker ps --filter health=healthy --format '{{.Names}}' | grep -c '^cockpit3')" = 3
+          test "$(docker ps --filter health=healthy --format '{{.Names}}' | grep -c '^cockpit3')" = 4
           test "$(curl -s -o /dev/null -w '%{http_code}' $B/api/overzicht)" = 401
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Forwarded-For: 8.8.8.8' $B/)" = 403
           curl -sf -c /tmp/k -H 'Content-Type: application/json' -d '{"gebruiker":"test","wachtwoord":"alleen-voor-de-test"}' $B/api/login
-          for p in / /instellingen /gebruik/ /schijven/ /containers/ /gebruik/api/nu /schijven/api/status /containers/api/containers; do
+          for p in / /instellingen /gebruik/ /schijven/ /containers/ /gebruik/api/nu /schijven/api/status /containers/api/containers /local/ /local/api/services /gate/ /gate/api/session /gate/api/overview; do
             echo "$p"; curl -sf -b /tmp/k -o /dev/null $B$p
           done
           curl -sf -b /tmp/k $B/api/overzicht | tee /tmp/o.json | head -c 800; echo
           grep -q '"versie":"${{ steps.v.outputs.versie }}"' /tmp/o.json
           ! grep -q 'niet bereikbaar' /tmp/o.json
+          curl -sf -b /tmp/k $B/local/api/services | grep -q '"dockerOk":true'
+          curl -sf -b /tmp/k -H 'Origin: http://127.0.0.1:5599' -H 'Content-Type: application/json' -d '{"demo":true}' $B/gate/api/settings >/dev/null
+          test "$(curl -s -b /tmp/k -o /dev/null -w '%{http_code}' -H 'Origin: https://elders.example' -H 'Content-Type: application/json' -d '{"demo":false}' $B/gate/api/settings)" = 403
           # het dashboard zelf mag niet gestopt kunnen worden
           ID=$(docker inspect -f '{{.Id}}' cockpit3)
           CODE=$(curl -s -b /tmp/k -o /tmp/stop.json -w '%{http_code}' -X POST -H 'X-Dock: 1' -H 'Content-Type: application/json' -d '{}' "$B/containers/api/containers/$ID/stop"); cat /tmp/stop.json; echo
@@ -67,7 +72,7 @@ jobs:
           echo "TEST OK"
       - name: Log bij een fout
         if: failure()
-        run: for c in cockpit3 cockpit3-metingen cockpit3-docker; do echo "== $c"; docker logs --tail 80 $c || true; done
+        run: for c in cockpit3 cockpit3-metingen cockpit3-docker cockpit3-gate; do echo "== $c"; docker logs --tail 80 $c || true; done
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io

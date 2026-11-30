@@ -12,20 +12,23 @@
       localStorage.setItem('cockpit_thema', JSON.stringify(t === 'auto' ? null : t));
       localStorage.setItem('disks_thema', JSON.stringify(t));
       localStorage.setItem('dock_thema', t);
+      localStorage.setItem('theme', t);
+      localStorage.setItem('gate_thema', t);
     } catch { /* geen opslag */ }
     document.querySelectorAll('.c3-thema button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
   }
   zet(lees());
   const pad = location.pathname;
-  const deel = pad.startsWith('/gebruik') ? 'gebruik' : pad.startsWith('/schijven') ? 'schijven' : pad.startsWith('/containers') ? 'containers' : pad.startsWith('/instellingen') ? 'instellingen' : pad.startsWith('/login') ? 'login' : 'dashboard';
+  const deel = ['gebruik', 'schijven', 'containers', 'local', 'gate', 'instellingen', 'login'].find((d) => pad === '/' + d || pad.startsWith('/' + d + '/') || pad.startsWith('/' + d + '.')) || 'dashboard';
   doc.classList.add('c3', 'c3-' + deel);
   const naarLogin = () => { if (deel !== 'login') location.replace('/login.html?naar=' + encodeURIComponent(location.pathname)); };
   const echt = window.fetch.bind(window);
   window.fetch = async (...a) => { const r = await echt(...a); if (r.status === 401 && deel !== 'login') naarLogin(); return r; };
   if (deel === 'login') return;
   addEventListener('DOMContentLoaded', () => {
-    const items = [['dashboard', '/', 'Dashboard'], ['gebruik', '/gebruik/', 'Gebruik'], ['schijven', '/schijven/', 'Schijven'], ['containers', '/containers/', 'Containers'], ['instellingen', '/instellingen', 'Instellingen']];
-    const nav = document.createElement('nav');
+    const items = [['dashboard', '/', 'Dashboard'], ['gebruik', '/gebruik/', 'Gebruik'], ['schijven', '/schijven/', 'Schijven'], ['containers', '/containers/', 'Containers'], ['local', '/local/', 'Local'], ['gate', '/gate/', 'Gate'], ['instellingen', '/instellingen', 'Instellingen']];
+    const nav = document.createElement('div');   // geen <nav>: Gate heeft eigen stijlen en knoppen daarop
+    nav.setAttribute('role', 'navigation');
     nav.className = 'c3-menu'; nav.setAttribute('aria-label', 'Hoofdmenu');
     nav.innerHTML = `<div class="c3-in"><a class="c3-merk" href="/"><img src="/icon.svg" alt=""><span>Cock<b>pit</b></span></a>
       <div class="c3-tabs">${items.map(([id, url, naam]) => `<a href="${url}"${id === deel ? ' class="on" aria-current="page"' : ''}>${naam}</a>`).join('')}</div>

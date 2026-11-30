@@ -1,5 +1,12 @@
 # Wijzigingen in Cockpit
 
+## 3.1.0 (30 november 2026)
+
+- Nieuw: tabblad Local met links naar je diensten.
+- Nieuw: tabblad Gate (Cloudflare-tunnel en Nginx Proxy Manager), met een eigen container zonder netwerkpoort. Meldingen van Gate lopen via Cockpit en wat aandacht vraagt staat op het Dashboard.
+- Alle pagina's zijn even breed, met hetzelfde lettertype en de titel op dezelfde plek.
+- Bijwerken: de compose is veranderd (nieuwe container `cockpit3-gate`), dus die moet opnieuw in ZimaOS worden gezet.
+
 ## 3.0.1 (30 november 2026)
 
 - Op de server draait Cockpit nu op poort 5599, omdat 5598 al in gebruik is.

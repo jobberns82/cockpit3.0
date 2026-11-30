@@ -19,7 +19,7 @@ services:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5598/gezond"]
       interval: 30s
 
-  # Leest de hardware uit (CPU, RAM, GPU, netwerk, schijven). Geen netwerkpoort: alleen een socket.
+  # Leest de hardware uit (CPU, RAM, GPU, netwerk, schijven) en draait Local. Geen netwerkpoort: alleen een socket.
   metingen:
     image: ghcr.io/jobberns82/cockpit3:latest
     container_name: cockpit3-metingen
@@ -31,6 +31,8 @@ services:
     privileged: true
     environment:
       TZ: "Europe/Amsterdam"
+      # Local: optioneel een eigen webadres met extra logo's, bijvoorbeeld https://voorbeeld.nl/logo/
+      LOGO_BASE: ""
     volumes:
       - /DATA/AppData/cockpit3/metingen:/data
       - /DATA/AppData/cockpit3/run:/run/c3
@@ -38,7 +40,7 @@ services:
       - /media:/media:ro,rslave
       - /DATA:/DATA:ro
     healthcheck:
-      test: ["CMD", "node", "/app/gemeen/gezond.js", "cockpit", "schijven"]
+      test: ["CMD", "node", "/app/gemeen/gezond.js", "cockpit", "schijven", "local"]
       interval: 30s
       start_period: 20s
 
@@ -51,7 +53,7 @@ services:
     environment:
       DOCK_SELF: "cockpit3-docker"
       # volgorde: wat achteraan staat wordt het eerst bijgewerkt, het dashboard als laatste
-      DOCK_PROTECT: "cockpit3,cockpit3-metingen"
+      DOCK_PROTECT: "cockpit3,cockpit3-metingen,cockpit3-gate"
       TZ: "Europe/Amsterdam"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -59,6 +61,22 @@ services:
       - /DATA/AppData/cockpit3/run:/run/c3
     healthcheck:
       test: ["CMD", "node", "/app/gemeen/gezond.js", "docker"]
+      interval: 30s
+  # Gate: Cloudflare-tunnel en Nginx Proxy Manager. Geen netwerkpoort: alleen een socket.
+  gate:
+    image: ghcr.io/jobberns82/cockpit3:latest
+    container_name: cockpit3-gate
+    restart: unless-stopped
+    working_dir: /app/gate
+    command: ["python3", "-m", "app.server"]
+    environment:
+      TZ: "Europe/Amsterdam"
+      DATA_DIR: "/data"
+    volumes:
+      - /DATA/AppData/cockpit3/gate:/data
+      - /DATA/AppData/cockpit3/run:/run/c3
+    healthcheck:
+      test: ["CMD", "node", "/app/gemeen/gezond.js", "gate"]
       interval: 30s
 x-casaos:
   main: cockpit3
