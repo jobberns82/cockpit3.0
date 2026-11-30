@@ -4,6 +4,7 @@
 - Job werkt zelf niet in deze repository: Claude doet alle wijzigingen, commits en versies.
 - Nooit wachtwoorden, tokens of gebruikersdata in de repository. In `deploy/docker-compose.yml` staan alleen voorbeeldwaarden.
 - Wat het is: Cockpit, Disks, Dock, Local en Gate samengevoegd (tabbladen Dashboard, Gebruik, Schijven, Containers, Toegang, Lokaal; Instellingen sinds 3.1.4 als tandwiel rechtsboven). Local en Gate sinds 3.1.0; Gate heet in het scherm sinds 3.1.1 Toegang (map, adres `/gate/` en containernaam bleven `gate`). Local heet sinds 3.1.2 in het scherm Lokaal (map en adres bleven `local`); met de knop kiezen zet je per stack diensten uit het overzicht.
+- Dashboard (sinds 3.1.5): zes tegels en zes vakken die op een groot scherm samen in één venster passen, niets scrolt; wat niet past staat achter "nog … meer" (testen met 8 schijven, veel meldingen, updates en diensten, ook 1366×690).
 - Alle pagina's even breed (`--c3-breed` in `schil.css`), zelfde lettertype en de titel op dezelfde plek. Zo houden.
 - Alleen lokaal: de controle op privé-adressen en Cloudflare-headers in `web/server.js` blijft.
 - Opbouw: `web/` (hub, enige poort, 5598 in de container, geen rechten), `metingen/cockpit`, `metingen/schijven` en `metingen/local`, `docker/`, `gate/` (Python, enige uitzondering op Node; tests in `gate/tests`), `gemeen/` (sockets). Motoren krijgen nooit een netwerkpoort in de compose.

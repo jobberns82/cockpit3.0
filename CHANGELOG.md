@@ -1,5 +1,11 @@
 # Wijzigingen in Cockpit
 
+## 3.1.5 (30 november 2026)
+
+- Voller Dashboard dat op een groot scherm in één keer past: CPU, RAM, GPU, netwerk, Disk I/O en containers, daaronder aandachtspunten, grootste verbruikers, schijven, updates, Toegang en snel openen. Wat niet past staat achter "nog … meer".
+- Het logo en de knoppen rechtsboven lijnen uit met de titel en de kolommen.
+- Nieuwe aandachtspunten: een app die minstens 30 seconden veel CPU gebruikt (vanaf 50%) of veel geheugen gebruikt (vanaf 25%). Dit zie je op het Dashboard, het stuurt geen pushmelding.
+
 ## 3.1.4 (30 november 2026)
 
 - Instellingen is nu een tandwiel rechtsboven in plaats van een tabblad.
