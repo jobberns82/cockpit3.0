@@ -1,5 +1,11 @@
 # Wijzigingen in Cockpit
 
+## 3.1.11 (30 november 2026)
+
+- Zakelijkere stijl: lichte modus met een lichtere, neutrale achtergrond; donkere modus zwartgrijs in plaats van nachtblauw.
+- Hoeken minder afgerond, geen pilvormige knoppen en tabjes meer.
+- Paginatitels zonder hoofdletters, rustiger blauw, zachtere schaduwen en vlakke knoppen.
+
 ## 3.1.10 (30 november 2026)
 
 - Toegang: bij een dienst staat nu een kleine melding als een actieve proxy host of tunnelroute naar een poort of adres wijst dat niet reageert.

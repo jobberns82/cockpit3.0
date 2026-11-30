@@ -44,11 +44,11 @@
   .titel svg { width: 34px; height: 34px; color: var(--text); }
   h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; white-space: nowrap; }
   .kopknoppen { display: flex; gap: 2px; align-items: center; }
-  .icoknop { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 11px; border: 1px solid transparent; background: transparent; color: var(--muted); }
+  .icoknop { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--muted); }
   .icoknop:hover:not(:disabled) { color: var(--text); background: var(--hover); }
   .icoknop:disabled { opacity: 0.5; cursor: default; }
   .icoknop svg { width: 21px; height: 21px; }
-  .knop { display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; padding: 10px 16px; border: 1px solid var(--line); background: var(--btn); font-size: 0.92rem; font-weight: 500; white-space: nowrap; }
+  .knop { display: inline-flex; align-items: center; gap: 8px; border-radius: 6px; padding: 10px 16px; border: 1px solid var(--line); background: var(--btn); font-size: 0.92rem; font-weight: 500; white-space: nowrap; }
   .knop:hover:not(:disabled) { border-color: var(--accent); }
   .knop.primair { background: var(--text); border-color: transparent; color: var(--bg); font-weight: 600; }
   .knop.primair:hover:not(:disabled) { filter: brightness(1.08); }
@@ -59,11 +59,11 @@
   .bezig svg { animation: puls 1s ease-in-out infinite; }
   @keyframes puls { 50% { opacity: 0.3; } }
 
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin-top: 18px; }
   .card h2 { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   .kaartkop { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
   .leeg { color: var(--muted); font-size: 0.9rem; padding: 14px 2px; }
-  .melding { margin-top: 16px; padding: 12px 14px; border-radius: 11px; font-size: 0.88rem; line-height: 1.45; border: 1px solid; }
+  .melding { margin-top: 16px; padding: 12px 14px; border-radius: 6px; font-size: 0.88rem; line-height: 1.45; border: 1px solid; }
   .melding.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); background: color-mix(in srgb, var(--bad) 8%, transparent); }
   .label { display: block; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -82,11 +82,11 @@
   .som b small { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
 
   .schijven { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
-  .schijf { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; cursor: pointer; transition: border-color .2s; display: flex; flex-direction: column; gap: 16px; text-align: left; }
+  .schijf { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px; cursor: pointer; transition: border-color .2s; display: flex; flex-direction: column; gap: 16px; text-align: left; }
   .schijf:hover { border-color: color-mix(in srgb, var(--text) 30%, transparent); }
   .schijf .boven { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
   .schijf .nm { display: flex; align-items: center; gap: 11px; min-width: 0; }
-  .schijf .ico { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--track); color: var(--text); flex: none; }
+  .schijf .ico { width: 38px; height: 38px; border-radius: 6px; display: grid; place-items: center; background: var(--track); color: var(--text); flex: none; }
   .schijf .ico svg { width: 21px; height: 21px; }
   .schijf h3 { font-size: 1.05rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .schijf .model { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
@@ -106,7 +106,7 @@
   .seg i.aan { background: var(--balk); }
 
   /* meldingen (alleen op de detailpagina): wijzigingen die de schijf zelf meldt */
-  .meldingen { margin-top: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
+  .meldingen { margin-top: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); overflow: hidden; }
   .meldingen .mkop { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
   .meldingen .mkop h2 { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   .melding-r { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 2px 12px; align-items: start; padding: 11px 10px 11px 16px; border-top: 1px solid var(--line); }
@@ -146,9 +146,9 @@
   .partitie .pk small { color: var(--muted); font-weight: 400; font-size: 0.78rem; }
 
   .testknoppen { display: flex; flex-wrap: wrap; gap: 8px; }
-  .testlive { margin-top: 0; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--zebra); display: grid; gap: 6px; }
-  .voortgang { height: 5px; border-radius: 9px; background: var(--track); overflow: hidden; margin-top: 6px; }
-  .voortgang i { display: block; height: 100%; background: var(--text); border-radius: 9px; transition: width .4s; }
+  .testlive { margin-top: 0; border: 1px solid var(--line); border-radius: 7px; padding: 14px 16px; background: var(--zebra); display: grid; gap: 6px; }
+  .voortgang { height: 5px; border-radius: 5px; background: var(--track); overflow: hidden; margin-top: 6px; }
+  .voortgang i { display: block; height: 100%; background: var(--text); border-radius: 5px; transition: width .4s; }
   .hint { font-size: 0.8rem; color: var(--muted); margin-top: 10px; line-height: 1.45; }
 
   .tabel { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
@@ -164,26 +164,26 @@
   details.ruw summary .pijl { transition: transform .2s; color: var(--muted); }
   details.ruw[open] summary .pijl { transform: rotate(180deg); }
   details.ruw[open] summary { margin-bottom: 12px; }
-  details.ruw pre { font-size: 0.74rem; line-height: 1.5; overflow: auto; max-height: 520px; padding: 12px; border-radius: 10px; background: var(--zebra); border: 1px solid var(--line); color: var(--text); }
+  details.ruw pre { font-size: 0.74rem; line-height: 1.5; overflow: auto; max-height: 520px; padding: 12px; border-radius: 6px; background: var(--zebra); border: 1px solid var(--line); color: var(--text); }
 
   /* instellingen */
   .venster { position: fixed; inset: 0; z-index: 90; overscroll-behavior: contain; display: flex; align-items: center; justify-content: center; padding: 16px; box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, 0.55); }
-  .doos { width: 100%; max-width: 600px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; box-shadow: var(--schaduw); }
+  .doos { width: 100%; max-width: 600px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 22px; box-shadow: var(--schaduw); }
   .doos h3 { font-size: 1.15rem; margin-bottom: 4px; }
   .groep { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
   .groep h4 { font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
   .rij { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   label.veld { display: block; font-size: 0.84rem; color: var(--muted); }
-  label.veld input, label.veld select { display: block; width: 100%; margin-top: 6px; background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 16px; }
+  label.veld input, label.veld select { display: block; width: 100%; margin-top: 6px; background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: 16px; }
   label.veld input:focus, label.veld select:focus { outline: none; border-color: var(--accent); }
   .eenhvak { position: relative; }
   .eenhvak span { position: absolute; right: 12px; bottom: 11px; color: var(--muted); font-size: 0.86rem; pointer-events: none; }
   .vink { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; cursor: pointer; }
   .vink input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
-  .schijflijst { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .schijflijst { border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
   .schijflijst > div { padding: 10px 12px; border-top: 1px solid var(--line); }
   .schijflijst > div:first-child { border-top: none; }
-  .schijflijst input[type=text] { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; font-size: 16px; }
+  .schijflijst input[type=text] { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 5px; padding: 8px 10px; font-size: 16px; }
   .schijflijst small { display: block; color: var(--muted); font-size: 0.74rem; margin-top: 4px; }
   .knoppen { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
 
@@ -195,16 +195,16 @@
   .loginversie { margin-top: 16px; text-align: center; font-size: 0.78rem; color: var(--muted); opacity: .8; font-variant-numeric: tabular-nums; }
   .login .titel { justify-content: center; margin-bottom: 8px; }
   .login form { display: grid; gap: 12px; margin-top: 18px; }
-  .login input { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 14px; font-size: 16px; }
+  .login input { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 14px; font-size: 16px; }
   .login input:focus { outline: none; border-color: var(--accent); }
   .login p { text-align: center; color: var(--muted); font-size: 0.9rem; }
 
   .voet { display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-top: 22px; font-size: 0.8rem; color: var(--muted); }
-  .thema { display: flex; background: var(--btn); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
-  .thema button { border: none; background: transparent; border-radius: 999px; padding: 5px 10px; font-size: 0.78rem; color: var(--muted); }
+  .thema { display: flex; background: var(--btn); border: 1px solid var(--line); border-radius: 6px; padding: 3px; }
+  .thema button { border: none; background: transparent; border-radius: 6px; padding: 5px 10px; font-size: 0.78rem; color: var(--muted); }
   .thema button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
   body.vast { overflow: hidden; }
-  .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 0.88rem; z-index: 99; box-shadow: var(--schaduw); max-width: calc(100vw - 32px); }
+  .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 6px; font-size: 0.88rem; z-index: 99; box-shadow: var(--schaduw); max-width: calc(100vw - 32px); }
 
   @media (max-width: 1100px) { .schijven { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 960px) {
@@ -216,7 +216,7 @@
   @media (max-width: 640px) {
     body { padding-left: 12px; padding-right: 12px; }
     h1 { font-size: 1.2rem; } .titel svg { width: 30px; height: 30px; }
-    .card { padding: 16px; border-radius: 14px; }
+    .card { padding: 16px; border-radius: 8px; }
     .som { grid-template-columns: 1fr 1fr; }
     .som b { font-size: 1.12rem; }
     .waarden.groot b { font-size: 1.05rem; }
@@ -230,8 +230,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.1.10">
-<script src="/schil.js?v=3.1.10"></script>
+<link rel="stylesheet" href="/schil.css?v=3.1.11">
+<script src="/schil.js?v=3.1.11"></script>
 </head>
 <body>
 <div class="wrap">
@@ -294,7 +294,7 @@
 
 <script>
 'use strict';
-const VERSIE = '3.1.10';
+const VERSIE = '3.1.11';
 { const lv = document.getElementById('loginVersie'); if (lv) lv.textContent = 'Cockpit ' + VERSIE; }
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

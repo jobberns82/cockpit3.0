@@ -11,7 +11,7 @@
 - Tot 960 px breed (sinds 3.1.7): hamburgermenu rechtsboven.
 - Alleen lokaal: de controle op privé-adressen en Cloudflare-headers in `web/server.js` blijft.
 - Opbouw: `web/` (hub, enige poort, 5598 in de container, geen rechten), `metingen/cockpit`, `metingen/schijven` en `metingen/local`, `docker/`, `gate/` (Python, enige uitzondering op Node; tests in `gate/tests`), `gemeen/` (sockets). Motoren krijgen nooit een netwerkpoort in de compose.
-- Eén menu en stijl via `web/public/schil.js` en `schil.css` (nachtblauw van Cockpit, licht en donker). Geen iframes.
+- Eén menu en stijl via `web/public/schil.js` en `schil.css` (sinds 3.1.11 zakelijk: lichtgrijs in licht, zwartgrijs in donker, kleine hoeken van 4 tot 10 px, geen pilvormen of kleurverloop op knoppen). Geen iframes.
 - Meldingen lopen allemaal via de hub (`meldingen.sock`).
 - Schijven: alleen lezen, nooit iets op de schijven schrijven, slapende schijven niet wekken.
 - Node zonder extra pakketten. Gate: Python met alleen `cryptography`.

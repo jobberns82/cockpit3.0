@@ -55,24 +55,24 @@
   @media (prefers-reduced-motion: reduce) { .live i { animation: none; } * { transition: none !important; } }
   @keyframes puls { 0% { box-shadow: 0 0 0 0 rgba(127, 196, 160, 0.5); } 70% { box-shadow: 0 0 0 8px rgba(127, 196, 160, 0); } 100% { box-shadow: 0 0 0 0 rgba(127, 196, 160, 0); } }
   /* dag/nacht en uitloggen: zelfde vorm als bij File Duo, Faster en Disks */
-  .thema { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
-  .thema button { border: none; background: transparent; border-radius: 999px; padding: 6px 10px; font-size: 0.8rem; color: var(--muted); }
+  .thema { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 3px; }
+  .thema button { border: none; background: transparent; border-radius: 6px; padding: 6px 10px; font-size: 0.8rem; color: var(--muted); }
   .thema button.on { background: var(--seg-on); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
   .thema button:hover { color: var(--text); }
-  .icoknop { flex-shrink: 0; width: 34px; height: 34px; padding: 0; border-radius: 10px; display: grid; place-items: center; color: var(--muted); background: transparent; border: 1px solid transparent; }
+  .icoknop { flex-shrink: 0; width: 34px; height: 34px; padding: 0; border-radius: 6px; display: grid; place-items: center; color: var(--muted); background: transparent; border: 1px solid transparent; }
   .icoknop:hover { color: var(--text); background: var(--hover); }
   .icoknop svg { width: 19px; height: 19px; }
   .icoknop.aan { color: var(--accent); }
-  .knop { border: 1px solid var(--line); background: transparent; border-radius: 10px; padding: 8px 14px; font-size: 0.86rem; }
+  .knop { border: 1px solid var(--line); background: transparent; border-radius: 6px; padding: 8px 14px; font-size: 0.86rem; }
   .knop:hover { background: var(--hover); } .knop[disabled] { opacity: 0.5; cursor: default; }
   .knop.prim { background: var(--accent); color: #fff; border-color: transparent; } .knop.prim:hover { filter: brightness(1.08); background: var(--accent); }
   .acties { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .venster ul.lijstje { margin: 8px 0 0 18px; font-size: 0.84rem; line-height: 1.6; color: var(--muted); }
-  .venster .melding { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--hover); font-size: 0.82rem; line-height: 1.5; }
+  .venster .melding { margin-top: 12px; padding: 10px 12px; border-radius: 6px; background: var(--hover); font-size: 0.82rem; line-height: 1.5; }
   .venster .melding.bad { color: var(--bad); }
   button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
   .ck { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   h2 { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 
@@ -107,7 +107,7 @@
   .kkern { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 9px; } .kkern .seg { gap: 2px; }
   .kt .gblok { margin: 0; }
   .kf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
-  .kf > div { border: 1px solid var(--line); border-radius: 9px; padding: 3px 8px 4px; background: color-mix(in srgb, var(--bg) 45%, transparent); min-width: 0; }
+  .kf > div { border: 1px solid var(--line); border-radius: 5px; padding: 3px 8px 4px; background: color-mix(in srgb, var(--bg) 45%, transparent); min-width: 0; }
   .kf dt { font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kf dd { font-size: 0.86rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* schijven in kolommen: één regel per schijf; ruimte en meer staat in het venster en in Onder elkaar */
@@ -149,7 +149,7 @@
   .spec span { display: block; font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .spec b { display: block; font-size: 0.92rem; font-weight: 600; overflow-wrap: anywhere; }
 
-  .schakel { display: flex; align-items: center; gap: 7px; font-size: 0.78rem; color: var(--muted); border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 4px 11px; white-space: nowrap; }
+  .schakel { display: flex; align-items: center; gap: 7px; font-size: 0.78rem; color: var(--muted); border: 1px solid var(--line); background: transparent; border-radius: 6px; padding: 4px 11px; white-space: nowrap; }
   .schakel:hover { color: var(--text); }
   .schakel i { width: 8px; height: 8px; border-radius: 50%; background: var(--track); }
   .schakel.on { color: var(--text); } .schakel.on i { background: var(--ok); }
@@ -185,7 +185,7 @@
   .chip.bad { color: var(--bad); } .chip.bad i { background: var(--bad); }
   .schijfstaat { margin: -6px 0 6px; font-size: 0.9rem; }
   .venster .gezond { margin-top: 14px; }
-  .gezond { margin: 8px 0 2px; padding: 11px 13px; border-radius: 10px; background: var(--hover); font-size: 0.82rem; }
+  .gezond { margin: 8px 0 2px; padding: 11px 13px; border-radius: 6px; background: var(--hover); font-size: 0.82rem; }
   .gezond .meta { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 0.76rem; margin-bottom: 8px; }
   .gezond .meta b { color: var(--text); font-weight: 600; }
   .ctl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px 9px; align-items: baseline; }
@@ -200,7 +200,7 @@
 
   /* venster met details */
   .achter { position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 16, 0.6); display: grid; place-items: center; padding: 18px; }
-  .venster { width: min(640px, 100%); max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px); overflow: auto; overscroll-behavior: contain; outline: none; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; box-shadow: var(--schaduw); }
+  .venster { width: min(640px, 100%); max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px); overflow: auto; overscroll-behavior: contain; outline: none; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 20px 22px; box-shadow: var(--schaduw); }
   .venster .ck { margin-bottom: 14px; }
   .venster h3 { font-size: 1.1rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .venster dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 18px; font-size: 0.88rem; margin-top: 14px; }
@@ -209,8 +209,8 @@
   .spw { display: flex; align-items: center; gap: 8px; }
   .spw svg.sp { flex: 1; min-width: 0; }
   .spw .pk { font-size: 0.68rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .bereik { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 9px; margin: 0 0 4px; }
-  .bereik button { border: none; background: transparent; color: var(--muted); font: inherit; font-size: 0.76rem; padding: 3px 11px; border-radius: 7px; cursor: pointer; }
+  .bereik { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 5px; margin: 0 0 4px; }
+  .bereik button { border: none; background: transparent; color: var(--muted); font: inherit; font-size: 0.76rem; padding: 3px 11px; border-radius: 4px; cursor: pointer; }
   .bereik button.aan { background: var(--hover); color: var(--text); }
   .gblok { margin-top: 14px; }
   .gblok .gk { font-size: 0.74rem; color: var(--muted); letter-spacing: 0.04em; }
@@ -229,7 +229,7 @@
   svg.gr .a0 { fill: var(--accent); opacity: 0.13; } svg.gr .a1 { fill: var(--lijn2); opacity: 0.12; }
   svg.gr .c0 { fill: var(--accent); stroke: var(--card); stroke-width: 1.5; } svg.gr .c1 { fill: var(--lijn2); stroke: var(--card); stroke-width: 1.5; }
   svg.gr .kruis { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
-  .gtip { position: absolute; top: 2px; z-index: 3; pointer-events: none; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; box-shadow: var(--schaduw); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .gtip { position: absolute; top: 2px; z-index: 3; pointer-events: none; background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 6px 10px; font-size: 0.78rem; box-shadow: var(--schaduw); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .venster .uitleg { font-size: 0.8rem; color: var(--muted); margin-top: 14px; line-height: 1.5; }
 
   @media (max-width: 1250px) { .kgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }   /* smaller dan dit passen vier vakken niet naast elkaar */
@@ -258,7 +258,7 @@
   #weergave svg { width: 14px; height: 14px; }
   @media (max-width: 1100px) { #weergave span { display: none; } }
   #stapel { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
-  .boven { position: fixed; right: max(22px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 30; display: flex; align-items: center; gap: 7px; font: inherit; font-size: 0.84rem; font-weight: 600; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px 10px 13px; box-shadow: var(--schaduw); cursor: pointer; }
+  .boven { position: fixed; right: max(22px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 30; display: flex; align-items: center; gap: 7px; font: inherit; font-size: 0.84rem; font-weight: 600; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 10px 16px 10px 13px; box-shadow: var(--schaduw); cursor: pointer; }
   .boven[hidden] { display: none; }
   .boven svg { width: 16px; height: 16px; color: var(--accent); }
   .boven:hover { border-color: var(--accent); }
@@ -268,7 +268,7 @@
   .sbalk .bereik { margin: 0; background: var(--card); } .sbalk .bereik button { font-size: 0.82rem; padding: 5px 14px; }
   .sbalk .bereik button.aan { background: var(--accent); color: #fff; }
   .sec { overflow: visible; }
-  .seck { display: flex; align-items: center; gap: 14px; width: 100%; padding: 15px 20px; border: none; background: transparent; text-align: left; border-radius: 14px; }
+  .seck { display: flex; align-items: center; gap: 14px; width: 100%; padding: 15px 20px; border: none; background: transparent; text-align: left; border-radius: 8px; }
   .seck h2 { font-size: 0.95rem; font-weight: 800; color: var(--text); }
   .seck[aria-expanded="true"] h2 { color: var(--accent); }
   .seck:hover h2 { color: var(--accent); }
@@ -278,14 +278,14 @@
   .seck[aria-expanded="false"] .chev { transform: rotate(-90deg); }
   .secb { padding: 0 20px 18px; border-top: 1px solid var(--line); }
   .gg { display: grid; grid-template-columns: repeat(var(--kol, 2), minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
-  .gg > div { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 8px; background: color-mix(in srgb, var(--bg) 45%, transparent); }   /* elke grafiek een eigen vak: links en rechts duidelijk gescheiden */
+  .gg > div { border: 1px solid var(--line); border-radius: 7px; padding: 12px 14px 8px; background: color-mix(in srgb, var(--bg) 45%, transparent); }   /* elke grafiek een eigen vak: links en rechts duidelijk gescheiden */
   .gg .gblok { min-width: 0; margin-top: 0; }
   .secb .gk { font-size: 0.95rem; font-weight: 700; letter-spacing: 0; color: var(--text); padding-bottom: 2px; }
   .sh { font-size: 0.98rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); font-weight: 800; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; }
   .sh small { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 0.8rem; color: var(--muted); }
   .kernen.gg { gap: 10px; } .kernen.gg > div { padding: 9px 10px 4px; } .secb .kernen .gk { font-size: 0.84rem; } .kernen .gk { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kernen .gsam { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
   .nugrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; padding-top: 14px; }
-  .nu { text-align: left; border: 1px solid var(--line); background: transparent; border-radius: 12px; padding: 11px 14px; min-width: 0; display: grid; gap: 4px; align-content: start; }
+  .nu { text-align: left; border: 1px solid var(--line); background: transparent; border-radius: 7px; padding: 11px 14px; min-width: 0; display: grid; gap: 4px; align-content: start; }
   .nu:hover { border-color: var(--accent); }
   .nu > span { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   .nu b { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -311,22 +311,22 @@
   /* inloggen */
   /* loginvenster: ruimer, iets boven het midden van het scherm, met de versie eronder */
   .wrap:has(#inlog:not([hidden])) { min-height: calc(100vh - 60px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 12vh; }
-  .inlog { width: 100%; max-width: 460px; margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 38px 34px; box-shadow: var(--schaduw); }
+  .inlog { width: 100%; max-width: 460px; margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 38px 34px; box-shadow: var(--schaduw); }
   .inlogversie { margin-top: 16px; font-size: 0.78rem; color: var(--muted); opacity: 0.75; font-variant-numeric: tabular-nums; text-align: center; }
   #inlog[hidden] + .inlogversie { display: none; }
   .inlog .titel { justify-content: center; margin-bottom: 22px; }
   .inlog label { display: block; font-size: 0.8rem; color: var(--muted); margin: 14px 0 6px; }
-  .inlog input { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 13px 14px; }
+  .inlog input { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 13px 14px; }
   .inlog input:focus { outline: none; border-color: var(--accent); }
-  .inlog .go { width: 100%; margin-top: 20px; background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 11px; font-weight: 600; }
+  .inlog .go { width: 100%; margin-top: 20px; background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 11px; font-weight: 600; }
   .inlog .fout { color: var(--bad); font-size: 0.84rem; margin-top: 12px; min-height: 1.2em; }
 </style>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.1.10">
-<script src="/schil.js?v=3.1.10"></script>
+<link rel="stylesheet" href="/schil.css?v=3.1.11">
+<script src="/schil.js?v=3.1.11"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -801,7 +801,7 @@ zetThema(thema());
 
 addEventListener('DOMContentLoaded', () => fetch('api/ik', { cache: 'no-store' }).then(r => { r.clone().json().then(j => { if (j && j.versie) $('inlogVersie').textContent = 'Cockpit ' + j.versie; }).catch(() => {}); return r.ok ? start() : toonInlog(); }).catch(toonInlog));   // pas nadat stapel.js geladen is
 </script>
-<script src="kolommen.js?v=3.1.10"></script>
-<script src="stapel.js?v=3.1.10"></script>
+<script src="kolommen.js?v=3.1.11"></script>
+<script src="stapel.js?v=3.1.11"></script>
 </body>
 </html>
