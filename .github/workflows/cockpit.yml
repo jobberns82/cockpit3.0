@@ -39,7 +39,7 @@ jobs:
             VERSIE=${{ steps.v.outputs.versie }}
           tags: ${{ env.IMAGE }}:latest
       - name: Gate testen (in het gebouwde image)
-        run: docker run --rm -v "$PWD/gate/tests:/app/gate/tests:ro" -w /app/gate ${{ env.IMAGE }}:latest python3 -m unittest discover -s tests
+        run: docker run --rm -e C3_SOCKET_DIR= -v "$PWD/gate/tests:/app/gate/tests:ro" -w /app/gate ${{ env.IMAGE }}:latest python3 -m unittest discover -s tests
       - name: Testen met de compose
         run: |
           set -e
