@@ -31,4 +31,5 @@ def data():
                                       ({"hours": 9}, "onbekend@example.com", "files", False),
                                       ({"days": 2}, "jij@voorbeeld.nl", "films", True))]
     return {"domain": DOMAIN, "npm_address": NPM, "tunnels": tunnels, "dns": dns, "apps": apps, "policies": policies,
-            "hosts": hosts, "certs": certs, "logins": log}
+            "hosts": hosts, "certs": certs, "logins": log,
+            "dead": {(NPM, 8090): "closed"}}

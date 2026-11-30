@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.1.10 (30 november 2026)
+
+- Toegang: bij een dienst staat nu een kleine melding als een actieve proxy host of tunnelroute naar een poort of adres wijst dat niet reageert.
+
 ## 3.1.9 (30 november 2026)
 
 - Alle instellingen staan nu bij elkaar onder het tandwiel, op de volle breedte, met een eigen sectie voor Schijven, Containers, Toegang en Lokaal.

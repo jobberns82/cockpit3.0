@@ -1,4 +1,5 @@
 import copy, json, os, tempfile, threading, unittest, urllib.error, urllib.request
+from unittest import mock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
@@ -14,6 +15,18 @@ FRESH = copy.deepcopy(D)
 FAIL = set()  # (methode, deel van het pad) dat mislukt
 SEEN = []  # (methode, pad) van alles wat Gate opvraagt
 DENY = set()
+
+
+# De nagebootste adressen bestaan niet: niet echt op het netwerk proberen (zie test_probe.py).
+NO_PROBE = mock.patch("app.probe.dead", return_value={})
+
+
+def setUpModule():
+    NO_PROBE.start()
+
+
+def tearDownModule():
+    NO_PROBE.stop()
 
 
 class Fake(BaseHTTPRequestHandler):

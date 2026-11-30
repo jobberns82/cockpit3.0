@@ -365,7 +365,7 @@ function renderServices() {
 const closed = new Set(); // diensten staan uitgeklapt; wat je dichtklapt blijft dicht na verversen
 
 function serviceCard(s) {
-  const level = s.problems.some((p) => p.level === "bad") ? "bad" : s.problems.length ? "warn" : "ok";
+  const level = s.problems.some((p) => p.level === "bad") ? "bad" : s.problems.some((p) => p.level !== "soft") ? "warn" : "ok";
   const link = el("a", "", s.host);
   if (!s.host.includes("*")) { link.href = `https://${encodeURI(s.host)}`; link.target = "_blank"; link.rel = "noopener noreferrer"; }
   const chips = el("div", "chips", ...["npm", "tunnel", "dns"].map((key) => {

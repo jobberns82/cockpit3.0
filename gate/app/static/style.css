@@ -66,6 +66,7 @@ h4 { margin:0 0 4px; font-size:17px; }
 .chip.bad { color:var(--red); font-weight:600; background:color-mix(in srgb, var(--red) 13%, transparent); } .chip.bad::before { content:"✕ "; } .chip.unknown::before { content:"? "; }
 .meta { margin:3px 0 0; font-size:13px; color:var(--soft); overflow-wrap:anywhere; }
 .problem { margin:8px 0 0; font-size:14px; color:var(--c); }
+.problem.soft { font-size:13px; color:var(--soft); } .problem.soft::before { content:""; display:inline-block; width:7px; height:7px; margin-right:7px; border-radius:50%; background:var(--orange); }
 .help { color:var(--soft); font-size:14px; margin:4px 0 12px; }
 label { display:block; margin-top:12px; font-size:15px; }
 textarea { display:block; width:100%; margin-top:4px; padding:11px; font:inherit; color:var(--text); background:var(--field); border:1px solid var(--line); border-radius:10px; resize:vertical; }

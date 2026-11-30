@@ -3,7 +3,7 @@ import logging, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlsplit
 
-from . import demo, overview
+from . import demo, overview, probe
 from .clients import ApiError, Cloudflare, Npm
 
 log = logging.getLogger("gate")
@@ -90,10 +90,14 @@ class Collector:
                 if npm and npm.result():
                     data["hosts"], data["certs"] = npm.result()
 
+        # In de demo wordt niets op het netwerk geprobeerd.
+        dead = data.get("dead") if cfg["demo"] else attempt(lambda: probe.dead(overview.targets(
+            data["domain"], data["tunnels"], data["hosts"], data["npm_address"]))) if data["domain"] else None
+
         def process():
             tunnels, services = overview.build(data["domain"], data["tunnels"], data["dns"], data["apps"],
                                                data["hosts"], data["npm_address"],
-                                               () if cfg["demo"] else self.paused.names() | self.stops.names()) \
+                                               () if cfg["demo"] else self.paused.names() | self.stops.names(), dead) \
                 if data["domain"] else ([], [])
             certs = overview.certificates(data["certs"], data["hosts"], data["domain"])
             return {"tunnels": tunnels, "services": services, "certificates": certs,

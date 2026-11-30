@@ -123,7 +123,50 @@ def login_info(name, apps):
     return info
 
 
-def build(domain, tunnels, dns, apps, hosts, npm_address, paused=()):
+PORTS = {"http": 80, "https": 443, "ssh": 22, "rdp": 3389, "smb": 445}
+
+
+def target_of(host, port):
+    try:
+        host, port = str(host or "").strip().lower().strip("[]"), int(port)
+    except (TypeError, ValueError):
+        return None
+    return (host, port) if host and 0 < port < 65536 else None
+
+
+def route_target(service, npm_address):
+    """Waar een tunnelroute zelf naartoe wijst; None voor NPM (dat loopt via de proxy host) en bijzondere routes."""
+    url = urlsplit(service or "")
+    try:
+        port = url.port or PORTS.get(url.scheme)
+    except ValueError:
+        return None
+    if url.scheme not in (*PORTS, "tcp") or (npm_address and url.hostname == npm_address and port in (80, 443)):
+        return None
+    return target_of(url.hostname, port)
+
+
+def targets(domain, tunnels, hosts, npm_address):
+    """Alle adressen waar een actieve proxy host of tunnelroute van dit domein naartoe wijst."""
+    found = {target_of(h.get("forward_host"), h.get("forward_port")) for h in hosts or []
+             if h.get("enabled") and any(in_domain(n.lower(), domain) for n in h.get("domain_names") or [])}
+    found |= {route_target(r.get("service"), npm_address) for t in tunnels or [] for r in t.get("ingress") or []
+              if in_domain((r.get("hostname") or "").lower(), domain)}
+    return found - {None}
+
+
+def gone(proxy, route, npm_address, dead):
+    """Meldingen voor doelen waar niets meer reageert."""
+    found = []
+    if proxy is not None and proxy.get("enabled"):
+        found.append(target_of(proxy.get("forward_host"), proxy.get("forward_port")))
+    if route:
+        found.append(route_target(route["service"], npm_address))
+    return [("soft", f"Poort {t[1]} reageert niet." if dead[t] == "closed" else f"{t[0]} geeft geen antwoord.")
+            for t in dict.fromkeys(found) if t in dead]
+
+
+def build(domain, tunnels, dns, apps, hosts, npm_address, paused=(), dead=None):
     """Elk onderdeel mag None zijn als het niet uitgelezen kon worden."""
     routes, tunnel_cards = {}, []
     for tunnel in tunnels or []:
@@ -219,6 +262,7 @@ def build(domain, tunnels, dns, apps, hosts, npm_address, paused=()):
             elif lock == "partly":
                 problems.append(("warn", "Heeft een uitzondering op de toegangscontrole."))
 
+        problems += gone(proxy, route, npm_address, dead or {})
         where = "outside" if outside else "off" if off else "home" if routes_known and proxy is not None else \
             "orphan" if routes_known else "unknown"
         forward = f"{proxy.get('forward_host')}:{proxy.get('forward_port')}" if proxy else \
@@ -271,7 +315,7 @@ def attention(tunnels, services, certs):
     items += [{"level": "warn", "title": f"Tunnel {t['name']}",
                "text": "Routes zijn niet uit te lezen (tunnel met eigen configuratiebestand)."}
               for t in tunnels if not t["readable"]]
-    items += [{"level": p["level"], "title": s["host"], "text": p["text"]} for s in services for p in s["problems"]]
+    items += [{"level": "warn" if p["level"] == "soft" else p["level"], "title": s["host"], "text": p["text"]} for s in services for p in s["problems"]]
     items += [{"level": c["state"], "title": f"Certificaat {c['name']}",
                "text": "Is verlopen." if c["days"] < 0 else f"Verloopt over {c['days']} dagen."}
               for c in certs if c["state"] != "ok" and c["in_use"]]
