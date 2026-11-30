@@ -1,0 +1,70 @@
+name: cockpit3
+services:
+  # Het dashboard: het enige onderdeel met een poort. Geen rechten op schijven of Docker.
+  cockpit3:
+    image: ghcr.io/jobberns82/cockpit3:latest
+    container_name: cockpit3
+    restart: unless-stopped
+    command: ["node", "/app/web/server.js"]
+    environment:
+      C3_USER: "JOUW-GEBRUIKERSNAAM"
+      C3_PASS: "VERANDER-DIT-WACHTWOORD"
+      TZ: "Europe/Amsterdam"
+    ports:
+      - "5598:5598"
+    volumes:
+      - /DATA/AppData/cockpit3/web:/data
+      - /DATA/AppData/cockpit3/run:/run/c3
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5598/gezond"]
+      interval: 30s
+
+  # Leest de hardware uit (CPU, RAM, GPU, netwerk, schijven). Geen netwerkpoort: alleen een socket.
+  metingen:
+    image: ghcr.io/jobberns82/cockpit3:latest
+    container_name: cockpit3-metingen
+    restart: unless-stopped
+    command: ["node", "/app/metingen/start.js"]
+    # host-netwerk: om het echte netwerkverkeer van de server te zien
+    network_mode: host
+    # privileged: om SMART te lezen en zelftests te starten; er wordt niets naar de schijven geschreven
+    privileged: true
+    environment:
+      TZ: "Europe/Amsterdam"
+    volumes:
+      - /DATA/AppData/cockpit3/metingen:/data
+      - /DATA/AppData/cockpit3/run:/run/c3
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /media:/media:ro,rslave
+      - /DATA:/DATA:ro
+    healthcheck:
+      test: ["CMD", "node", "/app/gemeen/gezond.js", "cockpit", "schijven"]
+      interval: 30s
+      start_period: 20s
+
+  # Containerbeheer en updates. Geen netwerkpoort: alleen een socket.
+  docker:
+    image: ghcr.io/jobberns82/cockpit3:latest
+    container_name: cockpit3-docker
+    restart: unless-stopped
+    command: ["node", "/app/docker/server.js"]
+    environment:
+      DOCK_SELF: "cockpit3-docker"
+      # volgorde: wat achteraan staat wordt het eerst bijgewerkt, het dashboard als laatste
+      DOCK_PROTECT: "cockpit3,cockpit3-metingen"
+      TZ: "Europe/Amsterdam"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /DATA/AppData/cockpit3/docker:/data
+      - /DATA/AppData/cockpit3/run:/run/c3
+    healthcheck:
+      test: ["CMD", "node", "/app/gemeen/gezond.js", "docker"]
+      interval: 30s
+x-casaos:
+  main: cockpit3
+  title:
+    custom: Cockpit
+  index: /
+  port_map: "5598"
+  scheme: http
+  icon: https://raw.githubusercontent.com/jobberns82/cockpit3.0/main/web/public/icon-512.png

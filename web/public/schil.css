@@ -1,0 +1,56 @@
+/* Eén stijl voor alle pagina's: de nachtblauwe kleuren van Cockpit, de menubalk, en wat per onderdeel dubbel was verborgen. */
+html.c3.c3 { color-scheme: dark;
+  --bg: #060b18; --card: #0c1426; --text: #e6ecf8; --muted: #7f8fb0; --line: rgba(120,160,255,.11); --accent: #6c9cff; --accent2: #b4ccff;
+  --ok: #7fc4a0; --warn: #ffb547; --bad: #ff6b7e; --track: #17223d; --hover: rgba(120,160,255,.07); --seg-on: #1b2a4d; --schaduw: 0 20px 60px rgba(0,0,0,.55);
+  --field: #111c34; --btn: #111c34; --zebra: rgba(120,160,255,.03); --balk: #6c9cff; --chip: rgba(108,156,255,.16); --grp: rgba(120,160,255,.05); --pillbg: rgba(120,160,255,.12); --navy-2: #6c9cff; }
+@media (prefers-color-scheme: light) { html.c3.c3:not([data-theme="dark"]) { color-scheme: light;
+  --bg: #eef3fb; --card: #fff; --text: #0b1630; --muted: #5b6b8c; --line: rgba(20,50,110,.12); --accent: #2b5fd9; --accent2: #6e93ec;
+  --ok: #4f9a72; --warn: #a15c00; --bad: #c8304a; --track: #dbe4f3; --hover: rgba(20,50,110,.05); --seg-on: #fff; --schaduw: 0 20px 60px rgba(20,50,110,.12);
+  --field: #eef3fb; --btn: #e4ebf7; --zebra: rgba(20,50,110,.025); --balk: #2b5fd9; --chip: #e3ecfb; --grp: #f5f8fd; --pillbg: #e8eef8; --navy-2: #1d4580; } }
+html.c3.c3[data-theme="light"] { color-scheme: light;
+  --bg: #eef3fb; --card: #fff; --text: #0b1630; --muted: #5b6b8c; --line: rgba(20,50,110,.12); --accent: #2b5fd9; --accent2: #6e93ec;
+  --ok: #4f9a72; --warn: #a15c00; --bad: #c8304a; --track: #dbe4f3; --hover: rgba(20,50,110,.05); --seg-on: #fff; --schaduw: 0 20px 60px rgba(20,50,110,.12);
+  --field: #eef3fb; --btn: #e4ebf7; --zebra: rgba(20,50,110,.025); --balk: #2b5fd9; --chip: #e3ecfb; --grp: #f5f8fd; --pillbg: #e8eef8; --navy-2: #1d4580; }
+
+html.c3 body { background: var(--bg); color: var(--text); margin: 0; padding: 0 max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.c3-menu { position: sticky; top: 0; z-index: 30; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left))) 18px; padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); background: var(--bg); border-bottom: 1px solid var(--line); font: 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
+html.c3.ios-app .c3-menu { padding-top: max(env(safe-area-inset-top, 0px), 47px); }
+html.c3.ios-app body::before, html.c3.ios-app::before { display: none; }
+.c3-in { display: flex; align-items: center; gap: 22px; min-height: 58px; max-width: 1760px; margin: 0 auto; }
+.c3-merk { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-size: 1.15rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.c3-merk img { width: 30px; height: 30px; } .c3-merk b { color: var(--accent); }
+.c3-tabs { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; position: relative; }
+.c3-tabs::-webkit-scrollbar { display: none; }
+.c3-tabs a { color: var(--muted); text-decoration: none; padding: 8px 13px; border-radius: 10px; font-weight: 600; white-space: nowrap; }
+.c3-tabs a:hover { color: var(--text); background: var(--hover); }
+.c3-tabs a.on { color: var(--text); background: var(--seg-on); box-shadow: inset 0 0 0 1px var(--line); }
+.c3-rechts { display: flex; align-items: center; gap: 8px; }
+.c3-menu .c3-thema { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.c3-menu .c3-thema button { border: 0; background: transparent; border-radius: 999px; padding: 5px 9px; font: inherit; font-size: .78rem; color: var(--muted); cursor: pointer; }
+.c3-menu .c3-thema button.on { background: var(--seg-on); color: var(--text); }
+.c3-menu .c3-uit { width: 34px; height: 34px; display: grid; place-items: center; background: transparent; border: 0; border-radius: 10px; color: var(--muted); cursor: pointer; padding: 0; }
+.c3-menu .c3-uit:hover { color: var(--text); background: var(--hover); } .c3-menu .c3-uit svg { width: 19px; height: 19px; }
+@media (max-width: 760px) {
+  .c3-in { flex-wrap: wrap; gap: 8px; padding: 8px 0; min-height: 0; }
+  .c3-merk { flex: 1; } .c3-tabs { order: 3; flex-basis: 100%; }
+  .c3-tabs a { padding: 7px 10px; }
+}
+
+/* Gebruik: eigen logo, themaknop, bel en uitloggen staan nu in de menubalk of bij Instellingen */
+html.c3-gebruik #app .kop .logo, html.c3-gebruik #app .kop #thema, html.c3-gebruik #bel, html.c3-gebruik #uitloggen, html.c3-gebruik #inlog, html.c3-gebruik #inlogVersie { display: none !important; }
+/* Schijven */
+html.c3-schijven #loginView, html.c3-schijven #logo2, html.c3-schijven #uitlogKnop, html.c3-schijven .voet #thema, html.c3-schijven .groep:has(#pushAan) { display: none !important; }
+/* Containers */
+html.c3-containers #login, html.c3-containers .kop .titel img, html.c3-containers .voet #thema, html.c3-containers .card:has(#logout), html.c3-containers #pushBtn, html.c3-containers #pushTest, html.c3-containers #pushInfo { display: none !important; }
+html.c3-containers .logs { z-index: 60; }
+
+/* eigen pagina's van het dashboard */
+.c3-pagina { max-width: 1200px; margin: 0 auto; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.c3-pagina h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 2px; }
+.c3-pagina h2 { font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.c3-sub { color: var(--muted); font-size: .85rem; margin: 0 0 16px; }
+.c3-kaart { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin-bottom: 14px; color: var(--text); text-decoration: none; min-width: 0; }
+a.c3-kaart:hover { border-color: var(--accent); }
+.c3-knop { font: inherit; font-size: .9rem; border: 1px solid var(--line); background: var(--btn); color: var(--text); border-radius: 10px; padding: 9px 16px; cursor: pointer; }
+.c3-knop.prim { background: var(--accent); border-color: transparent; color: #fff; }
+.c3-knop:disabled { opacity: .5; cursor: default; }

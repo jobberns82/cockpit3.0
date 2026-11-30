@@ -1,0 +1,98 @@
+# Bouwt het image, test de drie containers samen, zet het op ghcr.io/jobberns82/cockpit3 en maakt de release.
+name: Cockpit bouwen
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', 'CLAUDE.md']
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 1 * *'   # elke 1e van de maand: onderhoudsbouw
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  bouwen:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/jobberns82/cockpit3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versie lezen
+        id: v
+        run: |
+          echo "versie=$(tr -d ' \n' < VERSIE)" >> "$GITHUB_OUTPUT"
+          echo "datum=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+      - name: Meldingen testen
+        run: node test/push.test.js
+      - uses: docker/setup-buildx-action@v3
+      - name: Bouwen (lokaal, om te testen)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          pull: true
+          build-args: |
+            BOUWDATUM=${{ steps.v.outputs.datum }}
+            VERSIE=${{ steps.v.outputs.versie }}
+          tags: ${{ env.IMAGE }}:latest
+      - name: Testen met de compose
+        run: |
+          set -e
+          sudo mkdir -p /DATA /media
+          sed 's/JOUW-GEBRUIKERSNAAM/test/; s/VERANDER-DIT-WACHTWOORD/alleen-voor-de-test/' deploy/docker-compose.yml > /tmp/compose.yml
+          docker compose -f /tmp/compose.yml up -d --pull never
+          B=http://127.0.0.1:5598
+          for i in $(seq 1 60); do
+            test "$(docker ps --filter health=healthy --format '{{.Names}}' | grep -c '^cockpit3')" = 3 && break; sleep 2
+          done
+          test "$(docker ps --filter health=healthy --format '{{.Names}}' | grep -c '^cockpit3')" = 3
+          test "$(curl -s -o /dev/null -w '%{http_code}' $B/api/overzicht)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Forwarded-For: 8.8.8.8' $B/)" = 403
+          curl -sf -c /tmp/k -H 'Content-Type: application/json' -d '{"gebruiker":"test","wachtwoord":"alleen-voor-de-test"}' $B/api/login
+          for p in / /instellingen /gebruik/ /schijven/ /containers/ /gebruik/api/nu /schijven/api/status /containers/api/containers; do
+            echo "$p"; curl -sf -b /tmp/k -o /dev/null $B$p
+          done
+          curl -sf -b /tmp/k $B/api/overzicht | tee /tmp/o.json | head -c 800; echo
+          grep -q '"versie":"${{ steps.v.outputs.versie }}"' /tmp/o.json
+          ! grep -q 'niet bereikbaar' /tmp/o.json
+          # het dashboard zelf mag niet gestopt kunnen worden
+          ID=$(docker inspect -f '{{.Id}}' cockpit3)
+          CODE=$(curl -s -b /tmp/k -o /tmp/stop.json -w '%{http_code}' -X POST -H 'X-Dock: 1' -H 'Content-Type: application/json' -d '{}' "$B/containers/api/containers/$ID/stop"); cat /tmp/stop.json; echo
+          test "$CODE" = 400
+          grep -q 'kan niet worden gestopt' /tmp/stop.json
+          start=$(date +%s); docker compose -f /tmp/compose.yml stop; echo "stoppen duurde $(( $(date +%s) - start )) s"
+          echo "TEST OK"
+      - name: Log bij een fout
+        if: failure()
+        run: for c in cockpit3 cockpit3-metingen cockpit3-docker; do echo "== $c"; docker logs --tail 80 $c || true; done
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publiceren
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          pull: true
+          platforms: linux/amd64
+          build-args: |
+            BOUWDATUM=${{ steps.v.outputs.datum }}
+            VERSIE=${{ steps.v.outputs.versie }}
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ steps.v.outputs.versie }}
+      - name: Release aanmaken
+        if: github.event_name != 'schedule'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSIE: ${{ steps.v.outputs.versie }}
+        run: |
+          if gh release view "v$VERSIE" >/dev/null 2>&1; then echo "Release v$VERSIE bestaat al"; exit 0; fi
+          awk -v v="$VERSIE" '/^## /{ if (bezig) exit; if (index($0, "## " v " ") == 1) { bezig=1; next } } bezig' CHANGELOG.md > /tmp/notes.md
+          printf '\nImage: `ghcr.io/jobberns82/cockpit3:%s`\n' "$VERSIE" >> /tmp/notes.md
+          gh release create "v$VERSIE" --target "$GITHUB_SHA" --title "Cockpit $VERSIE" --notes-file /tmp/notes.md

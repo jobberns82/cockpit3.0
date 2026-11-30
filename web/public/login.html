@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Inloggen · Cockpit</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cockpit">
+<link rel="stylesheet" href="/schil.css?v=3.0.0">
+<script src="/schil.js?v=3.0.0"></script>
+<style>
+  main { min-height: 85vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font: 15px/1.4 system-ui, sans-serif; }
+  form { width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 34px 30px; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; }
+  img { width: 56px; height: 56px; margin: 0 auto; } h1 { text-align: center; margin: 0 0 6px; font-size: 1.4rem; letter-spacing: .08em; text-transform: uppercase; } h1 b { color: var(--accent); }
+  input { font: inherit; font-size: 16px; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  #fout { color: var(--bad); min-height: 1.4em; margin: 0; text-align: center; font-size: .9rem; } small { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <form id="f">
+    <img src="/icon.svg" alt=""><h1>Cock<b>pit</b></h1>
+    <input id="g" placeholder="Gebruikersnaam" aria-label="Gebruikersnaam" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <input id="w" type="password" placeholder="Wachtwoord" aria-label="Wachtwoord" autocomplete="current-password" required>
+    <button class="c3-knop prim" type="submit">Inloggen</button>
+    <p id="fout" role="alert"></p>
+  </form>
+  <small id="v"></small>
+</main>
+<script>
+  const $ = (i) => document.getElementById(i);
+  fetch('/api/versie').then((r) => r.json()).then((j) => { $('v').textContent = 'Cockpit ' + j.versie; }).catch(() => {});
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('fout').textContent = '';
+    try {
+      const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ gebruiker: $('g').value, wachtwoord: $('w').value }) });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).fout || 'Inloggen is niet gelukt');
+      // alleen terug naar een bekende pagina van Cockpit zelf
+      const n = new URLSearchParams(location.search).get('naar') || '/';
+      location.replace(/^\/(gebruik\/|schijven\/|containers\/|instellingen)?$/.test(n) ? n || '/' : '/');
+    } catch (er) { $('fout').textContent = er.message; }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Schijven · Cockpit</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>try{var t=JSON.parse(localStorage.getItem('disks_thema'));if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0d0c; --card: #141816; --text: #ededee; --muted: #8d968f; --line: rgba(200, 255, 220, 0.085);
+    --accent: #c9c9ce; --ok: #34c77b; --bad: #ff6b6b;
+    --balk: #8fb39d; --field: #1b201d; --btn: #1b201d; --track: #252b27; --hover: rgba(200, 255, 220, 0.055); --zebra: rgba(200, 255, 220, 0.022);
+    --schaduw: 0 20px 60px rgba(0, 0, 0, 0.6);
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) { color-scheme: light;
+      --bg: #f1f4f2; --card: #ffffff; --text: #16201b; --muted: #627068; --line: rgba(30, 60, 45, 0.12);
+      --accent: #52525b; --ok: #15803d; --bad: #c8304a;
+      --balk: #6c8f7a; --field: #f1f4f2; --btn: #e8ece9; --track: #dfe5e1; --hover: rgba(30, 60, 45, 0.05); --zebra: rgba(30, 60, 45, 0.025);
+      --schaduw: 0 20px 60px rgba(0, 0, 0, 0.12); }
+  }
+  :root[data-theme="light"] { color-scheme: light;
+    --bg: #f1f4f2; --card: #ffffff; --text: #16201b; --muted: #627068; --line: rgba(30, 60, 45, 0.12);
+    --accent: #52525b; --ok: #15803d; --bad: #c8304a;
+    --balk: #6c8f7a; --field: #f1f4f2; --btn: #e8ece9; --track: #dfe5e1; --hover: rgba(30, 60, 45, 0.05); --zebra: rgba(30, 60, 45, 0.025);
+    --schaduw: 0 20px 60px rgba(0, 0, 0, 0.12); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh;
+    padding: calc(28px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); -webkit-font-smoothing: antialiased; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  input, select { font: inherit; color: var(--text); }
+  a { color: var(--accent); text-decoration: none; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* kop */
+  .kop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .titel { display: flex; align-items: center; gap: 12px; }
+  .titel svg { width: 34px; height: 34px; color: var(--text); }
+  h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; white-space: nowrap; }
+  .kopknoppen { display: flex; gap: 2px; align-items: center; }
+  .icoknop { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 11px; border: 1px solid transparent; background: transparent; color: var(--muted); }
+  .icoknop:hover:not(:disabled) { color: var(--text); background: var(--hover); }
+  .icoknop:disabled { opacity: 0.5; cursor: default; }
+  .icoknop svg { width: 21px; height: 21px; }
+  .knop { display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; padding: 10px 16px; border: 1px solid var(--line); background: var(--btn); font-size: 0.92rem; font-weight: 500; white-space: nowrap; }
+  .knop:hover:not(:disabled) { border-color: var(--accent); }
+  .knop.primair { background: var(--text); border-color: transparent; color: var(--bg); font-weight: 600; }
+  .knop.primair:hover:not(:disabled) { filter: brightness(1.08); }
+  .knop:disabled { opacity: 0.5; cursor: default; }
+  .knop.klein { padding: 7px 12px; font-size: 0.84rem; }
+  .draai svg { animation: draai 1s linear infinite; }
+  @keyframes draai { to { transform: rotate(360deg); } }
+  .bezig svg { animation: puls 1s ease-in-out infinite; }
+  @keyframes puls { 50% { opacity: 0.3; } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-top: 18px; }
+  .card h2 { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .kaartkop { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .leeg { color: var(--muted); font-size: 0.9rem; padding: 14px 2px; }
+  .melding { margin-top: 16px; padding: 12px 14px; border-radius: 11px; font-size: 0.88rem; line-height: 1.45; border: 1px solid; }
+  .melding.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); background: color-mix(in srgb, var(--bad) 8%, transparent); }
+  .label { display: block; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* oordeel van de schijf zelf (S.M.A.R.T.): alleen een mislukt oordeel krijgt kleur */
+  .oordeel { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .oordeel.mis { color: var(--bad); }
+  .oordeel { display: inline-flex; align-items: center; gap: 7px; }
+  .oordeel .vink { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ok); color: var(--bg); flex: none; }
+  .oordeel .vink svg { width: 11px; height: 11px; }
+  .oordeel.mis .vink { background: var(--bad); }
+
+  /* overzicht: strook met totalen */
+  .som { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin-top: 26px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .som > div { min-width: 0; padding-right: 12px; }
+  .som b { display: block; font-size: 1.3rem; margin-top: 5px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .som b small { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+
+  .schijven { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  .schijf { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; cursor: pointer; transition: border-color .2s; display: flex; flex-direction: column; gap: 16px; text-align: left; }
+  .schijf:hover { border-color: color-mix(in srgb, var(--text) 30%, transparent); }
+  .schijf .boven { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .schijf .nm { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .schijf .ico { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--track); color: var(--text); flex: none; }
+  .schijf .ico svg { width: 21px; height: 21px; }
+  .schijf h3 { font-size: 1.05rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .schijf .model { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .waarden { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+  .waarden > div { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .waarden .label { white-space: normal; line-height: 1.3; }
+  .waarden b { display: block; margin-top: 4px; font-weight: 600; font-size: 0.92rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .waarden.groot b { font-size: 1.2rem; font-weight: 650; letter-spacing: -0.01em; }
+  .waarden.groot b small { font-size: 0.74rem; color: var(--muted); font-weight: 500; }
+  .schijf .scheid { border-top: 1px solid var(--line); margin: 0 -2px; }
+  .ruimte .rtk { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; gap: 8px; }
+  .ruimte .rtk b { color: var(--text); font-weight: 600; }
+  .gemeten { font-size: 0.74rem; color: var(--muted); }
+  /* balk uit losse streepjes met afgeronde hoeken */
+  .seg { display: flex; gap: 3px; height: 8px; }
+  .seg i { flex: 1; min-width: 0; border-radius: 3px; background: var(--track); }
+  .seg i.aan { background: var(--balk); }
+
+  /* meldingen (alleen op de detailpagina): wijzigingen die de schijf zelf meldt */
+  .meldingen { margin-top: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
+  .meldingen .mkop { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .meldingen .mkop h2 { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .melding-r { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 2px 12px; align-items: start; padding: 11px 10px 11px 16px; border-top: 1px solid var(--line); }
+  .melding-r:first-of-type { border-top: none; }
+  .melding-r .st { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; margin-top: 2px; background: var(--track); color: var(--muted); }
+  .melding-r .st.fout { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+  .melding-r .st svg { width: 12px; height: 12px; }
+  .melding-r .mt { font-size: 0.9rem; line-height: 1.4; }
+  .melding-r .mw { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+  .melding-r .icoknop { width: 32px; height: 32px; }
+  .melding-r .icoknop svg { width: 16px; height: 16px; }
+
+  /* detail */
+  .terug { display: inline-flex; align-items: center; gap: 6px; margin-top: 22px; color: var(--muted); font-size: 0.9rem; background: none; border: none; }
+  .terug:hover { color: var(--text); }
+  .terug svg { width: 17px; height: 17px; }
+  .dkop { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .dkop h2.groot { font-size: 1.5rem; letter-spacing: 0; text-transform: none; color: var(--text); font-weight: 750; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .kv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 18px; margin-top: 16px; }
+  .kv div { min-width: 0; }
+  .kv b { display: block; margin-top: 4px; font-weight: 600; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .twee { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .twee > .card, .twee > div > .card:first-child { margin-top: 18px; }
+  .regels > div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 0.88rem; }
+  .regels > div:first-child { border-top: none; padding-top: 0; }
+  .regels span { color: var(--muted); }
+  .regels b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .regels b.mis { color: var(--bad); }
+  .grafiek svg { width: 100%; height: 150px; display: block; overflow: visible; }
+  .grafiek .as { fill: var(--muted); font-size: 10.5px; }
+  .legenda { display: flex; gap: 18px; font-size: 0.8rem; color: var(--muted); margin-top: 10px; flex-wrap: wrap; }
+  .legenda i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .legenda b { color: var(--text); font-weight: 600; }
+  .partitie { margin-top: 14px; }
+  .partitie:first-child { margin-top: 0; }
+  .partitie .pk { font-size: 0.88rem; font-weight: 600; margin-bottom: 8px; }
+  .partitie .pk small { color: var(--muted); font-weight: 400; font-size: 0.78rem; }
+
+  .testknoppen { display: flex; flex-wrap: wrap; gap: 8px; }
+  .testlive { margin-top: 0; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--zebra); display: grid; gap: 6px; }
+  .voortgang { height: 5px; border-radius: 9px; background: var(--track); overflow: hidden; margin-top: 6px; }
+  .voortgang i { display: block; height: 100%; background: var(--text); border-radius: 9px; transition: width .4s; }
+  .hint { font-size: 0.8rem; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+
+  .tabel { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  .tabel th { text-align: left; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 0 10px 9px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .tabel td { padding: 9px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .tabel tr:last-child td { border-bottom: none; }
+  .tabel .r { text-align: right; }
+  .tabel .m { color: var(--muted); }
+  .tabel tr.foutrij td { color: var(--bad); }
+  .tabelvak { overflow-x: auto; margin-top: 4px; }
+  details.ruw summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  details.ruw summary::-webkit-details-marker { display: none; }
+  details.ruw summary .pijl { transition: transform .2s; color: var(--muted); }
+  details.ruw[open] summary .pijl { transform: rotate(180deg); }
+  details.ruw[open] summary { margin-bottom: 12px; }
+  details.ruw pre { font-size: 0.74rem; line-height: 1.5; overflow: auto; max-height: 520px; padding: 12px; border-radius: 10px; background: var(--zebra); border: 1px solid var(--line); color: var(--text); }
+
+  /* instellingen */
+  .venster { position: fixed; inset: 0; z-index: 90; overscroll-behavior: contain; display: flex; align-items: center; justify-content: center; padding: 16px; box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, 0.55); }
+  .doos { width: 100%; max-width: 600px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; box-shadow: var(--schaduw); }
+  .doos h3 { font-size: 1.15rem; margin-bottom: 4px; }
+  .groep { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .groep h4 { font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
+  .rij { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label.veld { display: block; font-size: 0.84rem; color: var(--muted); }
+  label.veld input, label.veld select { display: block; width: 100%; margin-top: 6px; background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 16px; }
+  label.veld input:focus, label.veld select:focus { outline: none; border-color: var(--accent); }
+  .eenhvak { position: relative; }
+  .eenhvak span { position: absolute; right: 12px; bottom: 11px; color: var(--muted); font-size: 0.86rem; pointer-events: none; }
+  .vink { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; cursor: pointer; }
+  .vink input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+  .schijflijst { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .schijflijst > div { padding: 10px 12px; border-top: 1px solid var(--line); }
+  .schijflijst > div:first-child { border-top: none; }
+  .schijflijst input[type=text] { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; font-size: 16px; }
+  .schijflijst small { display: block; color: var(--muted); font-size: 0.74rem; margin-top: 4px; }
+  .knoppen { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+
+  /* inloggen */
+  /* loginvenster: ruimer, iets boven het midden van het scherm, met de versie eronder */
+  .wrap:has(#loginView:not([hidden])) { min-height: calc(100vh - 60px); display: flex; flex-direction: column; justify-content: center; padding-bottom: 12vh; }
+  .login { width: 100%; max-width: 460px; margin: 0 auto; }
+  .login .card { padding: 38px 34px; }
+  .loginversie { margin-top: 16px; text-align: center; font-size: 0.78rem; color: var(--muted); opacity: .8; font-variant-numeric: tabular-nums; }
+  .login .titel { justify-content: center; margin-bottom: 8px; }
+  .login form { display: grid; gap: 12px; margin-top: 18px; }
+  .login input { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 14px; font-size: 16px; }
+  .login input:focus { outline: none; border-color: var(--accent); }
+  .login p { text-align: center; color: var(--muted); font-size: 0.9rem; }
+
+  .voet { display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-top: 22px; font-size: 0.8rem; color: var(--muted); }
+  .thema { display: flex; background: var(--btn); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .thema button { border: none; background: transparent; border-radius: 999px; padding: 5px 10px; font-size: 0.78rem; color: var(--muted); }
+  .thema button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  body.vast { overflow: hidden; }
+  .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 0.88rem; z-index: 99; box-shadow: var(--schaduw); max-width: calc(100vw - 32px); }
+
+  @media (max-width: 1100px) { .schijven { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 960px) {
+    .som { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 0; }
+    .twee { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .kv { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 700px) { .schijven { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) {
+    body { padding-left: 12px; padding-right: 12px; }
+    h1 { font-size: 1.2rem; } .titel svg { width: 30px; height: 30px; }
+    .card { padding: 16px; border-radius: 14px; }
+    .som { grid-template-columns: 1fr 1fr; }
+    .som b { font-size: 1.12rem; }
+    .waarden.groot b { font-size: 1.05rem; }
+    .kv { grid-template-columns: 1fr 1fr; }
+    .rij { grid-template-columns: 1fr; }
+    .tabel .verberg { display: none; }
+    .testknoppen .knop { flex: 1 1 auto; justify-content: center; }
+  }
+</style>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Cockpit">
+<link rel="stylesheet" href="/schil.css?v=3.0.0">
+<script src="/schil.js?v=3.0.0"></script>
+</head>
+<body>
+<div class="wrap">
+  <!-- inloggen -->
+  <div class="login" id="loginView" hidden>
+    <div class="card">
+      <div class="titel"><span id="logo1"></span><h1>Schijven</h1></div>
+      <p>Log in om verder te gaan.</p>
+      <form id="loginForm">
+        <input id="gebruiker" autocomplete="username" placeholder="Gebruikersnaam" required>
+        <input id="wachtwoord" type="password" autocomplete="current-password" placeholder="Wachtwoord" required>
+        <button class="knop primair" type="submit" style="justify-content:center">Inloggen</button>
+        <p id="loginFout" style="color:var(--bad)"></p>
+      </form>
+    </div>
+    <div class="loginversie" id="loginVersie"></div>
+  </div>
+
+  <div id="appView" hidden>
+    <div class="kop">
+      <a class="titel" href="#/" style="color:inherit"><span id="logo2"></span><h1>Schijven</h1></a>
+      <div class="kopknoppen">
+        <button class="icoknop" id="controleKnop" title="Alle schijven nu uitlezen" aria-label="Alle schijven nu uitlezen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></button>
+        <button class="icoknop" id="instKnop" title="Instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+        <button class="icoknop" id="verversKnop" title="Pagina vernieuwen" aria-label="Pagina vernieuwen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 0 1 14.5-4.5M20 4v4h-4"/><path d="M20 13a8 8 0 0 1-14.5 4.5M4 20v-4h4"/></svg></button>
+        <button class="icoknop" id="uitlogKnop" title="Uitloggen" aria-label="Uitloggen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H10"/></svg></button>
+      </div>
+    </div>
+    <main id="inhoud"></main>
+    <div class="voet"><span id="versie"></span>
+      <div class="thema" id="thema"><button data-t="auto" title="Volgt de systeeminstelling">Auto</button><button data-t="light" title="Licht">☀︎</button><button data-t="dark" title="Donker">☾</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- instellingen -->
+<div class="venster" id="instVenster" hidden>
+  <form class="doos" id="instForm">
+    <h3>Instellingen</h3>
+    <div class="groep"><h4>Uitlezen</h4>
+      <div class="rij">
+        <label class="veld">S.M.A.R.T. automatisch uitlezen
+          <select id="iFreq"><option value="0">Alleen handmatig</option><option value="1">Elke minuut</option><option value="5">Elke 5 minuten</option><option value="15">Elk kwartier</option><option value="30">Elk halfuur</option><option value="60">Elk uur</option><option value="120">Elke 2 uur</option><option value="360">Elke 6 uur</option><option value="720">Elke 12 uur</option><option value="1440">Eén keer per dag</option></select></label>
+        <label class="veld">Temperatuur bewaren<div class="eenhvak"><input id="iBewaren" type="number" min="1" max="365" inputmode="numeric"><span>dagen</span></div></label>
+      </div>
+      <label class="vink" style="margin-top:14px"><input type="checkbox" id="iWekken"> Slapende schijven niet wekken</label>
+      <p class="hint">De snelheid wordt elke 2 seconden gemeten en wekt een schijf nooit. Een schijf in de slaapstand wordt bij het uitlezen overgeslagen; je ziet dan de laatst uitgelezen gegevens.</p>
+    </div>
+    <div class="groep"><h4>Pushmeldingen</h4>
+      <p class="hint" id="pushUitleg" style="margin-top:0"></p>
+      <div class="testknoppen" style="margin-top:12px"><button type="button" class="knop klein" id="pushAan">Aanzetten op dit apparaat</button><button type="button" class="knop klein" id="pushTest" hidden>Testmelding sturen</button></div>
+    </div>
+    <div class="groep"><h4>Schijven</h4>
+      <div class="schijflijst" id="iSchijven"></div>
+      <p class="hint">Laat een naam leeg om de naam van de map te gebruiken.</p>
+    </div>
+    <div class="knoppen"><button type="button" class="knop" id="instAnnuleer">Annuleren</button><button type="submit" class="knop primair">Opslaan</button></div>
+  </form>
+</div>
+
+<script>
+'use strict';
+const VERSIE = '3.0.0';
+{ const lv = document.getElementById('loginVersie'); if (lv) lv.textContent = 'Cockpit ' + VERSIE; }
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LOGO = `<svg viewBox="0 0 64 64"><rect x="7" y="5" width="42" height="52" rx="10" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="28" cy="26" r="12.5" fill="none" stroke="currentColor" stroke-width="3.6"/><circle cx="28" cy="26" r="3.2" fill="currentColor"/><path d="M15 47h12" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><circle cx="48" cy="48" r="11" fill="var(--ok)"/><path d="m43.2 48.3 3.3 3.3 6.3-6.6" fill="none" stroke="var(--bg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+$('logo1').innerHTML = LOGO; $('logo2').innerHTML = LOGO;
+const IC = {
+  hdd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="11" r=".6" fill="currentColor"/><path d="M7 17.5h.01M16 17.5h1"/></svg>',
+  ssd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 9h6M7 12h4M16 15h1"/></svg>',
+  nvme: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6 11h3v2H6zM11 11h3v2h-3zM19 10v4"/></svg>',
+  vink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 12.5 4.5 4.5 8.5-9.5"/></svg>',
+  kruis: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 11v6M12 7h.01"/></svg>',
+  terug: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+  pijl: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+};
+
+let status = null, detail = null, route = { naam: 'overzicht' };
+let snel = {};                    // laatste snelheid per schijf: { id: { lees, schrijf, bezet } }
+const historie = {};              // laatste metingen per schijf voor de live grafiek: { id: [{ t, l, s }] }
+const MAX_METINGEN = 150;         // 150 metingen van 2 seconden = 5 minuten
+const opslag = { lees(k, s) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : s; } catch { return s; } }, schrijf(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+async function api(pad, { methode = 'GET', body } = {}) {
+  const r = await fetch('api/' + pad, { method: methode, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (r.status === 401 && pad !== 'login') { toonLogin(); throw new Error('Niet ingelogd'); }
+  if (!r.ok) throw new Error(j.fout || 'Fout ' + r.status);
+  return j;
+}
+function toast(t, ms = 3600) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), ms); }
+
+/* ---------- opmaak ---------- */
+const nl = (x, d = 0) => x == null ? '–' : Number(x).toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
+function grootte(b, d) {   // decimaal, zoals fabrikanten het opgeven
+  if (b == null) return '–';
+  const e = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']; let i = 0; while (b >= 1000 && i < e.length - 1) { b /= 1000; i++; }
+  return nl(b, d != null ? d : b >= 100 || i < 3 ? 0 : 1) + ' ' + e[i];
+}
+function snelheidTekst(b) {
+  if (b == null) return '–';
+  const e = ['B/s', 'KB/s', 'MB/s', 'GB/s']; let i = 0, x = b; while (x >= 1000 && i < e.length - 1) { x /= 1000; i++; }
+  return nl(x, i === 0 || x >= 100 ? 0 : 1) + ' ' + e[i];
+}
+function looptijd(uren) {
+  if (uren == null) return '–';
+  const dagen = uren / 24;
+  if (dagen < 60) return nl(Math.round(dagen)) + ' dagen';
+  const jaren = Math.floor(dagen / 365.25), mnd = Math.floor((dagen - jaren * 365.25) / 30.44);
+  return jaren ? `${jaren} jaar${mnd ? ' ' + mnd + ' mnd' : ''}` : `${mnd} maanden`;
+}
+function geleden(ms) {
+  if (!ms) return 'nog niet';
+  const s = Math.max(0, (Date.now() - ms) / 1000);
+  if (s < 60) return 'zojuist'; const m = Math.round(s / 60); if (m < 60) return m + ' min geleden';
+  const u = Math.round(m / 60); return u < 24 ? u + ' uur geleden' : new Date(ms).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+}
+const tijd = ms => new Date(ms).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const icoonVan = d => d.soort === 'NVMe' ? IC.nvme : d.soort === 'SSD' ? IC.ssd : IC.hdd;
+function ruimteVan(d) { const t = d.partities.reduce((a, p) => a + (p.totaal || 0), 0), v = d.partities.reduce((a, p) => a + (p.vrij || 0), 0); return t ? { totaal: t, vrij: v, pct: Math.round((t - v) / t * 100) } : null; }
+// n streepjes; zoveel als het percentage aangeeft zijn 'aan' (bij meer dan 0% minstens één)
+function seg(pct, n = 40) {
+  const aan = pct > 0 ? Math.max(1, Math.round(pct / 100 * n)) : 0;
+  return `<div class="seg" role="img" aria-label="${pct}% gebruikt">${'<i class="aan"></i>'.repeat(aan)}${'<i></i>'.repeat(n - aan)}</div>`;
+}
+function balk(r) { return `<div class="ruimte"><div class="rtk"><span><b>${grootte(r.totaal - r.vrij)}</b> van ${grootte(r.totaal)} gebruikt</span><span>${grootte(r.vrij)} vrij</span></div>${seg(r.pct)}</div>`; }
+// het eigen oordeel van de schijf; Standby als hij slaapt en niet gewekt is
+function oordeelTekst(d) {
+  if (d.weg) return { t: 'Niet gevonden', mis: false };
+  if (d.slaapt) return { t: 'Standby', mis: false };
+  const o = d.extra && d.extra.smart;
+  return { t: 'S.M.A.R.T. ' + (o || '–'), mis: o === 'FAILED', icoon: o === 'PASSED' ? IC.vink : o === 'FAILED' ? IC.kruis : null, titel: 'S.M.A.R.T.-zelfbeoordeling: ' + o };
+}
+// groen vinkje bij PASSED, rood kruisje bij FAILED, anders de tekst
+function oordeelHtml(d) {
+  const o = oordeelTekst(d);
+  return o.icoon ? `<span class="oordeel${o.mis ? ' mis' : ''}" title="${esc(o.titel)}">S.M.A.R.T.<span class="vink" role="img" aria-label="${esc(o.titel)}">${o.icoon}</span></span>` : `<span class="oordeel">${o.t}</span>`;
+}
+
+/* ---------- live snelheid: elk element met data-snel="id:veld" wordt bijgewerkt zonder opnieuw tekenen ---------- */
+function totaalSnelheid() {
+  const t = { lees: 0, schrijf: 0, bezet: 0 }; let n = 0;
+  for (const d of (status ? status.schijven : [])) { const s = snel[d.id]; if (s) { t.lees += s.lees; t.schrijf += s.schrijf; t.bezet = Math.max(t.bezet, s.bezet); n++; } }
+  return n ? t : null;
+}
+function zetSnelheid() {
+  const totaal = totaalSnelheid();
+  document.querySelectorAll('[data-snel]').forEach(el => {
+    const [id, veld] = el.dataset.snel.split(':');
+    const s = id === 'totaal' ? totaal : snel[id];
+    el.textContent = !s ? '–' : veld === 'bezet' ? nl(s.bezet) + ' %' : snelheidTekst(s[veld]);
+  });
+}
+function nieuweMetingen() {
+  const nu = Date.now();
+  for (const [id, s] of Object.entries(snel)) { const h = historie[id] || (historie[id] = []); h.push({ t: nu, l: s.lees, s: s.schrijf }); if (h.length > MAX_METINGEN) h.shift(); }
+}
+function tekenLive() {
+  const el = $('liveGraf'); if (!el || !detail) return;
+  const h = historie[detail.id] || [];
+  if (h.length < 2) { el.innerHTML = '<div class="leeg">De grafiek vult zich terwijl je deze pagina open hebt.</div>'; return; }
+  const W = 600, H = 150, L = 0, B = 4, T = 14, nu = Date.now(), venster = Math.max(20000, Math.min(MAX_METINGEN * 2000, nu - h[0].t));
+  const max = Math.max(1, ...h.map(p => Math.max(p.l, p.s)));
+  const x = t => L + (1 - (nu - t) / venster) * (W - L), y = v => (H - B) - v / max * (H - B - T);
+  const pad = k => h.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)} ${y(p[k]).toFixed(1)}`).join(' ');
+  const lees = h.map(p => p.l), schr = h.map(p => p.s);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="${L}" x2="${W}" y1="${T}" y2="${T}" stroke="var(--line)"/><line x1="${L}" x2="${W}" y1="${H - B}" y2="${H - B}" stroke="var(--line)"/>
+    <path d="${pad('l')}" fill="none" stroke="var(--text)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <path d="${pad('s')}" fill="none" stroke="var(--balk)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+    <div class="legenda"><span><i style="background:var(--text)"></i>Lezen</span><span><i style="background:var(--balk)"></i>Schrijven</span><span>Schaal tot <b>${snelheidTekst(max)}</b></span><span>Laatste ${venster >= 90000 ? nl(Math.round(venster / 60000)) + ' min' : nl(Math.round(venster / 1000)) + ' s'} · piek lezen <b>${snelheidTekst(Math.max(...lees))}</b> · piek schrijven <b>${snelheidTekst(Math.max(...schr))}</b></span></div>`;
+}
+
+/* ---------- overzicht ---------- */
+function tekenOverzicht() {
+  const s = status.schijven;
+  // totaal = fysieke capaciteit van alle schijven; gebruikt = bezette ruimte op de gekoppelde mappen
+  const t = s.reduce((a, d) => { const r = ruimteVan(d); a.t += d.grootte || (r ? r.totaal : 0); if (r) a.g += r.totaal - r.vrij; return a; }, { t: 0, g: 0 });
+  $('inhoud').innerHTML = `
+    <div class="som">
+      <div><span class="label">Schijven</span><b>${s.length}</b></div>
+      <div><span class="label">Lezen</span><b data-snel="totaal:lees">–</b></div>
+      <div><span class="label">Schrijven</span><b data-snel="totaal:schrijf">–</b></div>
+      <div><span class="label">Opslag</span><b>${grootte(t.g)} <small>van ${grootte(t.t)}</small></b></div>
+      <div><span class="label">Uitgelezen</span><b>${status.bezig ? 'Bezig…' : geleden(status.laatsteControle)}</b></div>
+    </div>
+    <div class="schijven">${s.length ? s.map(kaart).join('') : `<div class="leeg">${status.bezig ? 'De schijven worden uitgelezen…' : 'Er zijn nog geen schijven gevonden. Controleer of de container toegang heeft tot de schijven (zie de README).'}</div>`}</div>`;
+  zetSnelheid();
+}
+function meldingenBlok(lijst) {
+  if (!lijst.length) return '';
+  return `<section class="meldingen"><div class="mkop"><h2>Gemeld door de schijf (${lijst.length})</h2>${lijst.length > 1 ? '<button class="knop klein" data-mweg="alles">Alles gezien</button>' : ''}</div>
+    ${lijst.map(m => `<div class="melding-r"><div class="st ${m.niveau === 'fout' ? 'fout' : ''}">${m.niveau === 'fout' ? IC.kruis : IC.info}</div>
+      <div><div class="mt">${esc(m.tekst)}</div><div class="mw">${tijd(m.tijd)}</div></div>
+      <button class="icoknop" data-mweg="${esc(m.id)}" title="Gezien, weghalen" aria-label="Gezien, weghalen">${IC.kruis}</button></div>`).join('')}</section>`;
+}
+async function meldingWeg(id) {
+  try { status = await api('melding/weg', { methode: 'POST', body: id === 'alles' ? { alles: true } : { id } }); if (route.naam === 'schijf') tekenDetail(); else tekenOverzicht(); }
+  catch (e) { toast(e.message); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-mweg]'); if (b) { e.stopPropagation(); meldingWeg(b.dataset.mweg); } });
+
+// Alleen ruwe waarden die de schijf zelf meldt, plus de actuele snelheid. Geen oordeel, geen kleurschaal, geen voorspelling.
+function kaart(d) {
+  const r = ruimteVan(d), e = d.extra || {};
+  const tellers = (e.tellers || []).map(x => `<div><span class="label" title="${esc(x.id ? 'S.M.A.R.T. ' + x.id + ' ' + x.label : x.label)}">${esc(x.label)}</span><b>${nl(x.waarde)}${x.eenheid ? ' ' + x.eenheid : ''}</b></div>`).join('');
+  return `<button class="schijf" data-id="${esc(d.id)}">
+    <div class="boven"><div class="nm"><div class="ico">${icoonVan(d)}</div><div style="min-width:0"><h3>${esc(d.naam)}</h3><div class="model">${esc(d.soort)} · ${grootte(d.grootte)} · ${esc(d.model)}</div></div></div>${oordeelHtml(d)}</div>
+    <div class="waarden groot">
+      <div><span class="label">Lezen</span><b data-snel="${esc(d.id)}:lees">–</b></div>
+      <div><span class="label">Schrijven</span><b data-snel="${esc(d.id)}:schrijf">–</b></div>
+      <div><span class="label">Bezet</span><b data-snel="${esc(d.id)}:bezet">–</b></div>
+    </div>
+    <div class="scheid"></div>
+    <div class="waarden">
+      <div><span class="label">Temperatuur</span><b>${d.temp != null ? d.temp + ' °C' : '–'}</b></div>
+      <div><span class="label">Draaiuren</span><b>${d.uren != null ? nl(d.uren) + ' u' : '–'}</b></div>
+      ${tellers}
+    </div>
+    ${r ? balk(r) : '<div class="ruimte"><div class="rtk"><span>Niet gekoppeld</span></div></div>'}
+    <div class="gemeten">S.M.A.R.T. ${d.smartTijd ? 'uitgelezen ' + geleden(d.smartTijd) : 'nog niet uitgelezen'}</div>
+  </button>`;
+}
+
+/* ---------- detail ---------- */
+async function laadDetail(id) {
+  try { detail = await api('schijf?id=' + encodeURIComponent(id)); tekenDetail(); }
+  catch (e) { $('inhoud').innerHTML = `<button class="terug" onclick="location.hash='#/'">${IC.terug}Alle schijven</button><div class="melding bad">${esc(e.message)}</div>`; }
+}
+const NVME_NAMEN = {
+  critical_warning: 'Kritieke waarschuwing', temperature: 'Temperatuur (°C)', available_spare: 'Beschikbare reserve (%)', available_spare_threshold: 'Reservedrempel (%)', percentage_used: 'Levensduur gebruikt (%)',
+  data_units_read: 'Gelezen (eenheden van 512.000 bytes)', data_units_written: 'Geschreven (eenheden van 512.000 bytes)', host_reads: 'Leesopdrachten', host_writes: 'Schrijfopdrachten',
+  controller_busy_time: 'Controller bezig (minuten)', power_cycles: 'Aan/uit-cycli', power_on_hours: 'Draaiuren', unsafe_shutdowns: 'Onveilig uitgeschakeld', media_errors: 'Mediafouten',
+  num_err_log_entries: 'Foutlogregels', warning_temp_time: 'Tijd boven waarschuwingstemperatuur (min)', critical_comp_time: 'Tijd boven kritieke temperatuur (min)', temperature_sensors: 'Temperatuursensoren (°C)',
+};
+function nvmeTabel(n) {
+  const rij = ([k, v]) => {
+    let w = Array.isArray(v) ? v.join(' · ') : typeof v === 'number' ? nl(v) : String(v);
+    if (k === 'data_units_read' || k === 'data_units_written') w += ` (${grootte(v * 512000, 2)})`;
+    return `<tr><td>${esc(NVME_NAMEN[k] || k)}</td><td class="r">${esc(w)}</td></tr>`;
+  };
+  return `<div class="tabelvak"><table class="tabel"><tbody>${Object.entries(n).map(rij).join('')}</tbody></table></div>`;
+}
+function attrTabel(d) {
+  if (d.nvme) return nvmeTabel(d.nvme);
+  if (!(d.attributen || []).length) return '<div class="leeg">Geen attributen beschikbaar.</div>';
+  const faalt = d.attributen.some(a => a.faalt);
+  return `<div class="tabelvak"><table class="tabel"><thead><tr><th>ID</th><th>Attribuut</th><th class="r verberg">Waarde</th><th class="r verberg">Slechtste</th><th class="r verberg">Drempel</th><th class="verberg">Type</th>${faalt ? '<th>Gefaald</th>' : ''}<th class="r">Ruwe waarde</th></tr></thead><tbody>${d.attributen.map(a =>
+    `<tr class="${a.faalt ? 'foutrij' : ''}"><td class="m">${a.id}</td><td title="${esc(a.engels)}">${esc(a.naam)}</td><td class="r verberg">${a.waarde}</td><td class="r verberg">${a.slechtste}</td><td class="r verberg m">${a.drempel}</td><td class="verberg m">${esc(a.type)}</td>${faalt ? `<td>${esc(a.faalt)}</td>` : ''}<td class="r">${esc(a.ruw)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="hint">Waarde, slechtste en drempel zijn genormaliseerd door de fabrikant (meestal 100 of 200 = nieuw); de ruwe waarde is het werkelijke aantal.</p>`;
+}
+function tekenDetail() {
+  const d = detail, e = d.extra || {}, ruw = d.ruw || {};
+  const kv = [
+    ['Model', d.model], ['Modelfamilie', d.familie], ['Serienummer', d.serie], ['Firmware', d.firmware],
+    ['Capaciteit', d.grootte != null ? nl(d.grootte) + ' bytes' : null], ['Type', d.soort + (d.toerental ? ` · ${nl(d.toerental)} rpm` : '')],
+    ['Sectorgrootte', ruw.logical_block_size ? `${ruw.logical_block_size} logisch · ${ruw.physical_block_size || ruw.logical_block_size} fysiek` : null],
+    ['Vormfactor', ruw.form_factor && ruw.form_factor.name], ['ATA-versie', ruw.ata_version && ruw.ata_version.string], ['SATA-versie', ruw.sata_version && ruw.sata_version.string],
+    ['NVMe-versie', ruw.nvme_version && ruw.nvme_version.string], ['Aansluiting nu', d.aansluiting], ['Aansluiting max.', ruw.interface_speed && ruw.interface_speed.max && ruw.interface_speed.max.string],
+    ['Schrijfcache', ruw.write_cache ? (ruw.write_cache.enabled ? 'Aan' : 'Uit') : null], ['TRIM', ruw.trim ? (ruw.trim.supported ? 'Ondersteund' : 'Niet ondersteund') : null],
+    ['Apparaat', d.apparaat], ['Draaitijd', d.uren != null ? `${looptijd(d.uren)} (${nl(d.uren)} uur)` : null],
+  ].filter(([, v]) => v != null && v !== '');
+  const zt = d.zelftesten || [];
+  const regels = [
+    ['S.M.A.R.T.-zelfbeoordeling', e.smart || '–', e.smart === 'FAILED'], ['Temperatuur', d.temp != null ? d.temp + ' °C' : '–'], ['Draaiuren', d.uren != null ? nl(d.uren) : '–'],
+    ['Aan/uit-cycli', ruw.power_cycle_count != null ? nl(ruw.power_cycle_count) : null],
+    ...(e.tellers || []).map(x => [(x.id ? `${x.id} ` : '') + x.label, nl(x.waarde) + (x.eenheid ? ' ' + x.eenheid : '')]),
+  ].filter(r => r[1] != null);
+  $('inhoud').innerHTML = `
+    <button class="terug" onclick="location.hash='#/'">${IC.terug}Alle schijven</button>
+    ${meldingenBlok((status.meldingen || []).filter(m => m.schijf === d.id))}
+    <section class="card" style="margin-top:12px">
+      <div class="dkop"><h2 class="groot">${esc(d.naam)} ${oordeelHtml(d)}</h2><span style="color:var(--muted);font-size:.84rem">S.M.A.R.T. uitgelezen ${geleden(d.smartTijd)}</span></div>
+      <div class="kv">${kv.map(([k, v]) => `<div><span class="label">${k}</span><b title="${esc(v)}">${esc(v)}</b></div>`).join('')}</div>
+    </section>
+    <section class="card"><div class="kaartkop"><h2>Snelheid nu</h2><span style="font-size:.8rem;color:var(--muted)">Elke 2 seconden gemeten</span></div>
+      <div class="waarden groot" style="max-width:520px"><div><span class="label">Lezen</span><b data-snel="${esc(d.id)}:lees">–</b></div><div><span class="label">Schrijven</span><b data-snel="${esc(d.id)}:schrijf">–</b></div><div><span class="label">Bezet</span><b data-snel="${esc(d.id)}:bezet">–</b></div></div>
+      <div class="grafiek" id="liveGraf" style="margin-top:18px"></div>
+    </section>
+    <div class="twee">
+      <div>
+        <section class="card"><div class="kaartkop"><h2>Gezondheid, zoals de schijf het meldt</h2></div>
+          ${d.slaapt && !d.smartTijd ? '<div class="leeg">Nog geen gegevens. De schijf sliep tijdens elke uitlezing tot nu toe.</div>' : `<div class="regels">${regels.map(([k, v, mis]) => `<div><span>${esc(k)}</span><b class="${mis ? 'mis' : ''}">${esc(v)}</b></div>`).join('')}</div>`}
+          ${d.slaapt ? '<p class="hint">De schijf slaapt en is niet gewekt; dit zijn de laatst uitgelezen gegevens.</p>' : ''}
+        </section>
+        <section class="card"><div class="kaartkop"><h2>Capaciteit</h2></div>
+          ${d.partities.length ? d.partities.map(p => `<div class="partitie"><div class="pk">${esc(p.naam)} <small>${esc(p.map)} · ${esc(p.type)}${p.alleenLezen ? ' · alleen-lezen gekoppeld' : ''}</small></div>${p.totaal ? balk({ totaal: p.totaal, vrij: p.vrij, pct: Math.round((p.totaal - p.vrij) / p.totaal * 100) }) + `<div class="hint" style="margin-top:6px">${nl(p.totaal - p.vrij)} van ${nl(p.totaal)} bytes gebruikt · ${nl(p.vrij)} vrij</div>` : ''}</div>`).join('') : '<div class="leeg">Deze schijf is niet gekoppeld in een van de gevolgde mappen.</div>'}
+        </section>
+      </div>
+      <div>
+        <section class="card"><div class="kaartkop"><h2>Temperatuur</h2><span style="font-size:.8rem;color:var(--muted)">Laatste ${Math.min(7, status.instellingen.bewaren)} dagen</span></div><div class="grafiek" id="tempGraf"></div></section>
+        <section class="card"><div class="kaartkop"><h2>Zelftest</h2>
+            <div class="testknoppen"><button class="knop klein" data-zt="kort"${d.zelftest || d.slaapt ? ' disabled' : ''}>Korte zelftest</button><button class="knop klein" data-zt="lang"${d.zelftest || d.slaapt ? ' disabled' : ''}>Lange zelftest</button></div></div>
+          ${d.zelftest ? `<div class="testlive" style="margin-bottom:14px"><div class="label">Zelftest bezig</div><div style="font-size:.86rem;color:var(--muted)">Nog ${d.zelftest.rest}% te gaan</div><div class="voortgang"><i style="width:${100 - d.zelftest.rest}%"></i></div></div>` : ''}
+          ${zt.length ? `<div class="tabelvak"><table class="tabel"><thead><tr><th>Test</th><th>Resultaat</th><th class="r">Bij draaiuur</th></tr></thead><tbody>${zt.map(z => `<tr class="${z.ok ? '' : 'foutrij'}"><td>${esc((z.soort || '').replace('Short offline', 'Kort').replace('Extended offline', 'Lang').replace(/^Short$/, 'Kort').replace(/^Extended$/, 'Lang'))}</td><td>${z.ok ? 'Geslaagd' : esc(z.status || 'Mislukt')}</td><td class="r m">${nl(z.uren)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="leeg">Er zijn nog geen zelftesten gedaan.</div>'}
+          <p class="hint">De schijf test zichzelf terwijl je hem gewoon kunt blijven gebruiken.</p>
+        </section>
+      </div>
+    </div>
+    <section class="card"><div class="kaartkop"><h2>${d.nvme ? 'NVMe-gezondheidslog' : 'S.M.A.R.T.-attributen'}</h2></div>${attrTabel(d)}</section>
+    ${d.ruw ? `<section class="card"><details class="ruw"><summary><h2>Volledige smartctl-uitvoer (JSON)</h2><span class="pijl">${IC.pijl}</span></summary><pre id="ruwJson"></pre></details></section>` : ''}`;
+  if (d.ruw) $('ruwJson').textContent = JSON.stringify(d.ruw, null, 2);
+  tekenTemp(); tekenLive(); zetSnelheid();
+  document.querySelectorAll('[data-zt]').forEach(b => b.addEventListener('click', () => zelftest(b.dataset.zt)));
+}
+function tekenTemp() {
+  const el = $('tempGraf'); if (!el) return;
+  const dagen = Math.min(7, status.instellingen.bewaren), t0 = Date.now() - dagen * 86400000;
+  const p = (detail.temps || []).filter(x => x[0] >= t0);
+  if (p.length < 2) { el.innerHTML = '<div class="leeg">De grafiek verschijnt na een paar uitlezingen.</div>'; return; }
+  const ws = p.map(x => x[1]); let lo = Math.floor((Math.min(...ws) - 3) / 5) * 5, hi = Math.ceil((Math.max(...ws) + 3) / 5) * 5;
+  const W = 600, H = 150, L = 30, B = 20;
+  const x = t => L + (t - t0) / (Date.now() - t0) * (W - L), y = c => (H - B) - (c - lo) / (hi - lo) * (H - B - 6);
+  const lijn = p.map((q, i) => `${i ? 'L' : 'M'}${x(q[0]).toFixed(1)} ${y(q[1]).toFixed(1)}`).join(' ');
+  let as = '';
+  for (let c = lo; c <= hi; c += 5) as += `<line x1="${L}" x2="${W}" y1="${y(c)}" y2="${y(c)}" stroke="var(--line)"/><text class="as" x="${L - 6}" y="${y(c) + 3.5}" text-anchor="end">${c}°</text>`;
+  for (let i = 1; i < dagen; i++) { const t = t0 + i * 86400000; as += `<text class="as" x="${x(t)}" y="${H - 4}" text-anchor="middle">${new Date(t).toLocaleDateString('nl-NL', { weekday: 'short' })}</text>`; }
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${as}<path d="${lijn}" fill="none" stroke="var(--text)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+    <div class="legenda"><span>Nu <b>${detail.temp ?? '–'} °C</b></span><span>Laagste <b>${Math.min(...ws)} °C</b></span><span>Hoogste <b>${Math.max(...ws)} °C</b></span><span>Gemiddeld <b>${nl(ws.reduce((a, b) => a + b, 0) / ws.length, 1)} °C</b></span></div>`;
+}
+async function zelftest(soort) {
+  if (soort === 'lang' && !confirm('Een lange zelftest kan bij grote schijven 10 uur of langer duren. De schijf blijft bruikbaar, maar is iets trager. Starten?')) return;
+  try { await api('zelftest', { methode: 'POST', body: { id: detail.id, soort } }); toast('Zelftest gestart'); setTimeout(() => laadDetail(detail.id), 6000); }
+  catch (e) { toast(e.message); }
+}
+
+/* ---------- live ---------- */
+let bron = null;
+function volgLive() {
+  if (bron) bron.close();
+  bron = new EventSource('api/live');
+  bron.onmessage = async e => {
+    let j; try { j = JSON.parse(e.data); } catch { return; }
+    const wasBezig = status.bezig;
+    status.bezig = !!j.bezig;
+    if (j.snelheid) { snel = j.snelheid; nieuweMetingen(); zetSnelheid(); if (route.naam === 'schijf') tekenLive(); }
+    zetControleKnop();
+    if (wasBezig && !j.bezig) { await herlaad(); return; }
+    if (route.naam === 'overzicht' && !!j.bezig !== wasBezig) tekenOverzicht();
+  };
+  bron.onerror = () => { bron.close(); setTimeout(() => { if (!$('appView').hidden) volgLive(); }, 5000); };
+}
+async function herlaad() {
+  try { status = await api('status'); } catch { return; }
+  if (status.snelheid && Object.keys(status.snelheid).length) snel = status.snelheid;
+  if (route.naam === 'schijf') await laadDetail(route.id); else tekenOverzicht();
+  zetControleKnop();
+}
+function zetControleKnop() { const b = $('controleKnop'); b.disabled = !!status.bezig; b.classList.toggle('bezig', !!status.bezig); }
+$('controleKnop').addEventListener('click', async () => { try { await api('controleer', { methode: 'POST', body: {} }); status.bezig = true; zetControleKnop(); if (route.naam === 'overzicht') tekenOverzicht(); } catch (e) { toast(e.message); } });
+
+/* ---------- route ---------- */
+function volgRoute() {
+  const m = /^#\/schijf\/([A-Za-z0-9_-]+)/.exec(location.hash);
+  route = m ? { naam: 'schijf', id: m[1] } : { naam: 'overzicht' };
+  if (route.naam === 'schijf') { detail = null; laadDetail(route.id); } else tekenOverzicht();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', () => { if (status) volgRoute(); });
+$('inhoud').addEventListener('click', e => { const k = e.target.closest('.schijf[data-id]'); if (k) location.hash = '#/schijf/' + k.dataset.id; });
+
+/* ---------- instellingen ---------- */
+function openInstellingen() {
+  const i = status.instellingen;
+  $('iFreq').value = i.frequentie; $('iBewaren').value = i.bewaren; $('iWekken').checked = i.nietWekken;
+  $('iSchijven').innerHTML = status.schijven.map(d => `<div><input type="text" data-naam="${esc(d.id)}" value="${esc(i.namen[d.id] || '')}" placeholder="${esc((d.partities[0] && d.partities[0].naam) || d.model)}"><small>${esc(d.apparaat)} · ${esc(d.model)} · ${grootte(d.grootte)}</small></div>`).join('') || '<div class="leeg" style="padding:12px">Nog geen schijven gevonden.</div>';
+  $('instVenster').hidden = false; document.body.classList.add('vast'); $('instForm').scrollTop = 0;
+  zetPushUI();
+}
+function sluitInst() { $('instVenster').hidden = true; document.body.classList.remove('vast'); }
+$('instKnop').addEventListener('click', openInstellingen);
+$('instAnnuleer').addEventListener('click', sluitInst);
+$('instVenster').addEventListener('click', e => { if (e.target === $('instVenster')) sluitInst(); });
+$('instForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const namen = {};
+  document.querySelectorAll('[data-naam]').forEach(x => { if (x.value.trim()) namen[x.dataset.naam] = x.value.trim(); });
+  try {
+    status = await api('instellingen', { methode: 'POST', body: { frequentie: +$('iFreq').value, bewaren: +$('iBewaren').value, nietWekken: $('iWekken').checked, namen } });
+    sluitInst(); toast('Instellingen opgeslagen'); volgRoute();
+  } catch (err) { toast(err.message); }
+});
+
+/* ---------- pushmeldingen (Web Push: werkt via https en met een service worker) ---------- */
+const pushKan = () => window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+async function pushAbonnement() { try { const reg = await navigator.serviceWorker.getRegistration(); return reg ? await reg.pushManager.getSubscription() : null; } catch { return null; } }
+async function zetPushUI() {
+  const uitleg = $('pushUitleg'), aan = $('pushAan'), test = $('pushTest');
+  aan.hidden = false; aan.disabled = false; test.hidden = true;
+  if (!pushKan()) {
+    aan.hidden = true;
+    uitleg.textContent = !window.isSecureContext ? 'Pushmeldingen werken alleen via https. Open Cockpit via je eigen domein in plaats van via het IP-adres met poortnummer.'
+      : 'Deze browser ondersteunt hier geen pushmeldingen. Op een iPhone of iPad: zet Cockpit eerst op je beginscherm (Deel, Zet op beginscherm; iOS 16.4 of nieuwer) en open hem daar.';
+    return;
+  }
+  if (Notification.permission === 'denied') { aan.hidden = true; uitleg.textContent = 'Meldingen zijn voor deze site geblokkeerd in de browser. Sta ze toe in de sitesinstellingen van de browser.'; return; }
+  const sub = await pushAbonnement(), n = status.push ? status.push.aantal : 0;
+  aan.textContent = sub ? 'Uitzetten op dit apparaat' : 'Aanzetten op dit apparaat'; test.hidden = !sub;
+  uitleg.textContent = 'Je krijgt een melding als de schijf zelf iets meldt: een foutenteller stijgt, een kritieke waarschuwing, S.M.A.R.T. gefaald, een mislukte zelftest of een schijf die niet meer gevonden wordt. ' + (n ? `Aangemeld: ${n} ${n === 1 ? 'apparaat' : 'apparaten'}.` : 'Nog geen apparaten aangemeld.');
+}
+async function pushAanUit() {
+  $('pushAan').disabled = true;
+  try {
+    const reg = await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      await api('push/afmelden', { methode: 'POST', body: { endpoint: sub.endpoint } }); await sub.unsubscribe();
+      toast('Pushmeldingen staan uit op dit apparaat');
+    } else {
+      if ((await Notification.requestPermission()) !== 'granted') throw new Error('Meldingen zijn niet toegestaan');
+      const { publiek } = await api('push/sleutel');
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(publiek.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) });
+      await api('push/aanmelden', { methode: 'POST', body: { abonnement: sub.toJSON() } });
+      toast('Pushmeldingen staan aan op dit apparaat');
+    }
+    status = await api('status');
+  } catch (e) { toast(e.message || 'Aanzetten mislukt'); }
+  await zetPushUI();
+}
+async function pushTest() {
+  const sub = await pushAbonnement(); if (!sub) return;
+  try { const r = await api('push/test', { methode: 'POST', body: { endpoint: sub.endpoint } }); toast(r.gelukt ? 'Testmelding verstuurd' : 'Versturen mislukt (' + (r.status || 'geen verbinding') + ')'); }
+  catch (e) { toast(e.message); }
+}
+$('pushAan').addEventListener('click', pushAanUit);
+$('pushTest').addEventListener('click', pushTest);
+
+/* ---------- algemeen ---------- */
+function toonLogin() { $('appView').hidden = true; $('loginView').hidden = false; if (bron) bron.close(); }
+async function opstarten() {
+  try { status = await api('status'); } catch { return; }
+  snel = status.snelheid || {};
+  $('loginView').hidden = true; $('appView').hidden = false;
+  $('versie').textContent = 'Cockpit ' + VERSIE;
+  zetControleKnop(); volgRoute(); volgLive();
+     // houdt de service worker voor pushmeldingen up-to-date
+}
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('loginFout').textContent = '';
+  try { await api('login', { methode: 'POST', body: { gebruiker: $('gebruiker').value, wachtwoord: $('wachtwoord').value } }); opstarten(); }
+  catch (err) { $('loginFout').textContent = err.message; }
+});
+$('verversKnop').addEventListener('click', () => { $('verversKnop').classList.add('draai'); location.reload(); });
+$('uitlogKnop').addEventListener('click', async () => { try { await api('uitloggen', { methode: 'POST', body: {} }); } catch {} toonLogin(); });
+// de S.M.A.R.T.-gegevens (temperatuur, tellers) elke minuut opnieuw ophalen op het overzicht
+setInterval(() => { if (status && route.naam === 'overzicht' && !$('appView').hidden && $('instVenster').hidden) herlaad(); }, 60000);
+function zetThema(t) {
+  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
+  document.querySelectorAll('#thema button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); opslag.schrijf('disks_thema', t);
+}
+$('thema').addEventListener('click', e => { const b = e.target.closest('button'); if (b) zetThema(b.dataset.t); });
+zetThema(opslag.lees('disks_thema', 'auto'));
+fetch('api/ik', { credentials: 'same-origin' }).then(r => r.ok ? opstarten() : toonLogin()).catch(toonLogin);
+</script>
+</body>
+</html>

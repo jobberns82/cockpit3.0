@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Gebruik · Cockpit</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>if(navigator.standalone===true)document.documentElement.classList.add('ios-app');try{var t=JSON.parse(localStorage.getItem('cockpit_thema'));if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #060b18; --card: #0c1426; --text: #e6ecf8; --muted: #7f8fb0; --line: rgba(120, 160, 255, 0.11);
+    --accent: #6c9cff; --accent2: #b4ccff; --ok: #7fc4a0; --warn: #ffb547; --bad: #ff6b7e;
+    --track: #17223d; --hover: rgba(120, 160, 255, 0.07); --lijn2: #4fd1c5; --seg-on: #1b2a4d; --schaduw: 0 20px 60px rgba(0, 0, 0, 0.55);
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) { color-scheme: light;
+      --bg: #eef3fb; --card: #ffffff; --text: #0b1630; --muted: #5b6b8c; --line: rgba(20, 50, 110, 0.12);
+      --accent: #2b5fd9; --accent2: #6e93ec; --ok: #4f9a72; --warn: #a15c00; --bad: #c8304a;
+      --track: #dbe4f3; --hover: rgba(20, 50, 110, 0.05); --lijn2: #0f8f86; --seg-on: #ffffff; --schaduw: 0 20px 60px rgba(20, 50, 110, 0.12); }
+  }
+  :root[data-theme="light"] { color-scheme: light;
+    --bg: #eef3fb; --card: #ffffff; --text: #0b1630; --muted: #5b6b8c; --line: rgba(20, 50, 110, 0.12);
+    --accent: #2b5fd9; --accent2: #6e93ec; --ok: #4f9a72; --warn: #a15c00; --bad: #c8304a;
+    --track: #dbe4f3; --hover: rgba(20, 50, 110, 0.05); --lijn2: #0f8f86; --seg-on: #ffffff; --schaduw: 0 20px 60px rgba(20, 50, 110, 0.12); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; min-height: 100dvh; padding: max(18px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); -webkit-font-smoothing: antialiased; font-size: 15px; }
+  [hidden] { display: none !important; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  /* als beginschermapp op een iPhone loopt de pagina onder de statusbalk (tijd, batterij): altijd minstens zoveel ruimte erboven, ook als de telefoon de veilige zone niet doorgeeft */
+  html.ios-app body { padding-top: max(env(safe-area-inset-top, 0px) + 8px, 54px); }
+  /* een vaste strook in de achtergrondkleur onder de statusbalk: als je scrolt verdwijnt de inhoud er netjes achter en loopt hij niet door de tijd en batterij heen */
+  html.ios-app::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 40; pointer-events: none; }
+  .wrap { max-width: max(80vw, 1760px); margin: 0 auto; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* kop */
+  .kop { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+  .titel { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .logo { width: 38px; height: 38px; flex-shrink: 0; }
+  h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; }
+  h1 .accent { background: linear-gradient(120deg, var(--accent2), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rechts { display: flex; align-items: center; gap: 10px; }
+  .stat { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); white-space: nowrap; margin-right: 10px; }
+  .stat i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .stat.letop { color: var(--warn); } .stat.letop i { background: var(--warn); }
+  .stat.fout { color: var(--bad); } .stat.fout i { background: var(--bad); }
+  .live { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); margin-right: 4px; white-space: nowrap; }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); animation: puls 2s infinite; }
+  .live.uit i { background: var(--bad); animation: none; }
+  @media (prefers-reduced-motion: reduce) { .live i { animation: none; } * { transition: none !important; } }
+  @keyframes puls { 0% { box-shadow: 0 0 0 0 rgba(127, 196, 160, 0.5); } 70% { box-shadow: 0 0 0 8px rgba(127, 196, 160, 0); } 100% { box-shadow: 0 0 0 0 rgba(127, 196, 160, 0); } }
+  /* dag/nacht en uitloggen: zelfde vorm als bij File Duo, Faster en Disks */
+  .thema { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .thema button { border: none; background: transparent; border-radius: 999px; padding: 6px 10px; font-size: 0.8rem; color: var(--muted); }
+  .thema button.on { background: var(--seg-on); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+  .thema button:hover { color: var(--text); }
+  .icoknop { flex-shrink: 0; width: 34px; height: 34px; padding: 0; border-radius: 10px; display: grid; place-items: center; color: var(--muted); background: transparent; border: 1px solid transparent; }
+  .icoknop:hover { color: var(--text); background: var(--hover); }
+  .icoknop svg { width: 19px; height: 19px; }
+  .icoknop.aan { color: var(--accent); }
+  .knop { border: 1px solid var(--line); background: transparent; border-radius: 10px; padding: 8px 14px; font-size: 0.86rem; }
+  .knop:hover { background: var(--hover); } .knop[disabled] { opacity: 0.5; cursor: default; }
+  .knop.prim { background: var(--accent); color: #fff; border-color: transparent; } .knop.prim:hover { filter: brightness(1.08); background: var(--accent); }
+  .acties { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .venster ul.lijstje { margin: 8px 0 0 18px; font-size: 0.84rem; line-height: 1.6; color: var(--muted); }
+  .venster .melding { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--hover); font-size: 0.82rem; line-height: 1.5; }
+  .venster .melding.bad { color: var(--bad); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; min-width: 0; }
+  .ck { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  h2 { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+
+  /* ---------- weergave kolommen: vierkante vakken (sinds 2.2.0) ---------- */
+  #kolommen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .kbalk .bereik { margin: 0; background: var(--card); } .kbalk .bereik button { font-size: 0.82rem; padding: 5px 14px; } .kbalk .bereik button.aan { background: var(--accent); color: #fff; }
+  .kgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .kt { display: flex; flex-direction: column; gap: 7px; padding: 11px 14px; text-align: left; transition: border-color 0.15s; }
+  .kt[role="button"] { cursor: pointer; } .kt[role="button"]:hover { border-color: var(--accent); }
+  .kt:focus-visible, .ksch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .kt-apps { grid-column: span 2; }
+  .kgrid > .kt:not(.kt-apps) { min-height: var(--rij, 340px); }
+  /* linksonder vier vierkante vakken, rechts de containers: beide helften eindigen op dezelfde hoogte */
+  .klinks { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(var(--rij, 340px), 1fr); gap: 14px; min-width: 0; }
+  .ksys { flex: 1; display: flex; flex-direction: column; }
+  .ksys > div { flex: 1; display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); min-height: 22px; min-width: 0; }
+  .ksys > div:first-child { border-top: 0; }
+  .ksys .si { width: 16px; height: 16px; flex-shrink: 0; color: var(--accent); opacity: 0.9; }
+  .ksys dt { width: 58px; flex-shrink: 0; font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .ksys dd { flex: 1; min-width: 0; text-align: right; font-size: 0.84rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kk { display: flex; align-items: center; gap: 12px; min-height: 22px; }
+  .kk h2 { font-size: 0.95rem; font-weight: 800; color: var(--text); }
+  .kt[role="button"]:hover .kk h2 { color: var(--accent); }
+  .kk small { flex: 1; min-width: 0; text-align: right; font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kk small.letop { color: var(--warn); } .kk small.fout { color: var(--bad); }
+  .kw { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kw b { font-size: 1.7rem; font-weight: 750; letter-spacing: -0.02em; line-height: 1.1; }
+  .kw b small { font-size: 0.82rem; font-weight: 500; color: var(--muted); margin-left: 3px; letter-spacing: 0; }
+  .kw span { font-size: 1rem; font-weight: 650; color: var(--muted); }
+  .kw span.letop, .kt[data-st="letop"] .kw > b:not(.in):not(.uit) { color: var(--warn); } .kw span.fout, .kt[data-st="fout"] .kw > b:not(.in):not(.uit) { color: var(--bad); }
+  .kw.duo2 b { font-size: 1.25rem; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; }
+  .kkern { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 9px; } .kkern .seg { gap: 2px; }
+  .kt .gblok { margin: 0; }
+  .kf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+  .kf > div { border: 1px solid var(--line); border-radius: 9px; padding: 3px 8px 4px; background: color-mix(in srgb, var(--bg) 45%, transparent); min-width: 0; }
+  .kf dt { font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kf dd { font-size: 0.86rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* schijven in kolommen: één regel per schijf (sinds 3.0.0); ruimte en meer staat in het venster en in Onder elkaar */
+  .kschijven { display: flex; flex-direction: column; }
+  .kshead, .ksch { display: grid; grid-template-columns: minmax(0, 1fr) 44px 48px 82px; align-items: center; column-gap: 8px; white-space: nowrap; }
+  .kshead { font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding-bottom: 4px; }
+  .kshead span:nth-child(2), .kshead span:nth-child(3), .ksch .num { text-align: right; }
+  .kshead span:nth-child(4), .ksch > :nth-child(4) { justify-self: end; }
+  .ksch { min-height: 24px; border-top: 1px solid var(--line); font-size: 0.8rem; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .ksch:hover b { color: var(--accent); }
+  .ksch b { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .ksch .chip { font-size: 0.76rem; } .ksch .num.letop { color: var(--warn); } .ksch .num.fout { color: var(--bad); }
+  .ktabel table { font-size: 0.8rem; line-height: 1.2; table-layout: fixed; }
+  .ktabel th { padding-bottom: 4px; font-size: 0.66rem; } .ktabel td { height: var(--rh, 20px); padding: 0 0 0 8px; overflow: hidden; text-overflow: ellipsis; }
+  .ktabel td:first-child { padding-left: 0; }
+  .ktabel th:nth-child(2) { width: 58px; } .ktabel th:nth-child(3) { width: 68px; } .ktabel th:nth-child(n+4) { width: 76px; }
+  .ktabel td small { font-size: 0.68rem; color: var(--muted); margin-left: 3px; }
+  .ktabel td.naam { width: auto; max-width: none; }
+
+  .in { color: var(--accent); } .uit { color: var(--lijn2); }
+  svg.sp { display: block; width: 100%; height: 34px; }
+  svg.sp.hoog { height: 150px; } svg.sp.mid { height: 54px; }
+  svg.sp .vlak { fill: var(--accent); opacity: 0.12; } svg.sp .lijn { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  svg.sp .lijn2 { fill: none; stroke: var(--lijn2); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  svg.sp .vlak2 { fill: var(--lijn2); opacity: 0.12; }
+
+  /* statusbalk uit losse streepjes, zoals bij Disks */
+  .seg { display: flex; gap: 3px; height: 8px; }
+  .seg i { flex: 1; min-width: 0; border-radius: 2px; background: var(--track); }
+  .seg i.aan { background: var(--ok); }
+  .seg.letop i.aan { background: var(--warn); } .seg.fout i.aan { background: var(--bad); }
+  .seg.neutraal i.aan { background: var(--accent); } .seg.neutraal2 i.aan { background: var(--lijn2); }
+  .seg.dun { height: 5px; gap: 2px; }
+
+  /* systeem in een venster */
+  .infolijst { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; margin-top: 6px; }
+  .spec { min-width: 0; display: flex; align-items: center; gap: 11px; }
+  .spec .si { width: 21px; height: 21px; color: var(--accent); flex-shrink: 0; opacity: 0.9; }
+  .spec span { display: block; font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .spec b { display: block; font-size: 0.92rem; font-weight: 600; overflow-wrap: anywhere; }
+
+  .schakel { display: flex; align-items: center; gap: 7px; font-size: 0.78rem; color: var(--muted); border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 4px 11px; white-space: nowrap; }
+  .schakel:hover { color: var(--text); }
+  .schakel i { width: 8px; height: 8px; border-radius: 50%; background: var(--track); }
+  .schakel.on { color: var(--text); } .schakel.on i { background: var(--ok); }
+
+  /* apps */
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; text-align: left; padding: 0 0 7px 12px; white-space: nowrap; }
+  th button { border: none; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; padding: 2px 0; }
+  th button:hover, th.sort button { color: var(--text); }
+  th.sort button::after { content: ' ▾'; color: var(--accent); }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  th:not(:first-child), td:not(:first-child) { text-align: right; }          /* cijfers netjes onder elkaar, rechts uitgelijnd */
+  td { padding: 6px 0 6px 12px; text-align: left; border-top: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tbody tr { cursor: pointer; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 13%, transparent) var(--w, 0%), transparent var(--w, 0%)); }
+  tbody tr.gestopt td { opacity: 0.55; }
+  .cdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; background: var(--ok); }
+  .cdot.warn { background: var(--warn); } .cdot.bad { background: var(--bad); } .cdot.uit { background: var(--muted); opacity: 0.6; }
+  tbody tr:hover td { background: var(--hover); }
+  td.naam { max-width: 0; width: 30%; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  th .kpijl { width: 13px; height: 13px; vertical-align: -2px; margin-right: 2px; }
+  th i { font-style: normal; text-transform: none; letter-spacing: 0; opacity: 0.8; }
+  td .eenh { color: var(--muted); font-size: 0.74rem; margin-left: 2px; }
+  td.stil { color: var(--muted); }
+  td .seg { width: 64px; display: inline-flex; vertical-align: middle; margin-left: 8px; }
+  .leeg { color: var(--muted); font-size: 0.86rem; padding: 8px 0; line-height: 1.5; }
+  .voetregel { font-size: 0.74rem; color: var(--muted); padding-top: 8px; }
+
+  /* netwerk en schijven */
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; white-space: nowrap; color: var(--muted); }
+  .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .chip.ok { color: var(--ok); } .chip.ok i { background: var(--ok); }
+  .chip.warn { color: var(--warn); } .chip.warn i { background: var(--warn); }
+  .chip.bad { color: var(--bad); } .chip.bad i { background: var(--bad); }
+  .schijfstaat { margin: -6px 0 6px; font-size: 0.9rem; }
+  .venster .gezond { margin-top: 14px; }
+  .gezond { margin: 8px 0 2px; padding: 11px 13px; border-radius: 10px; background: var(--hover); font-size: 0.82rem; }
+  .gezond .meta { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 0.76rem; margin-bottom: 8px; }
+  .gezond .meta b { color: var(--text); font-weight: 600; }
+  .ctl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px 9px; align-items: baseline; }
+  .ctl i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); align-self: center; }
+  .ctl i.goed { background: var(--ok); } .ctl i.letop { background: var(--warn); } .ctl i.fout { background: var(--bad); }
+  .ctl span { color: var(--muted); } .ctl em { font-style: normal; font-variant-numeric: tabular-nums; text-align: right; }
+  .gezond h4 { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 11px 0 6px; }
+  .ruimte { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; font-size: 0.8rem; margin-bottom: 7px; }
+  .ruimte .seg { grid-column: 1 / -1; }
+  .gezond .leeg { padding: 2px 0; }
+  .voet { text-align: right; font-size: 0.72rem; color: var(--muted); margin-top: 10px; }
+
+  /* venster met details */
+  .achter { position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 16, 0.6); display: grid; place-items: center; padding: 18px; }
+  .venster { width: min(640px, 100%); max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px); overflow: auto; overscroll-behavior: contain; outline: none; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; box-shadow: var(--schaduw); }
+  .venster .ck { margin-bottom: 14px; }
+  .venster h3 { font-size: 1.1rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .venster dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 18px; font-size: 0.88rem; margin-top: 14px; }
+  .venster dt { color: var(--muted); } .venster dd { font-variant-numeric: tabular-nums; word-break: break-word; }
+  .venster .glbl { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); margin: 10px 0 4px; }
+  .spw { display: flex; align-items: center; gap: 8px; }
+  .spw svg.sp { flex: 1; min-width: 0; }
+  .spw .pk { font-size: 0.68rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bereik { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 9px; margin: 0 0 4px; }
+  .bereik button { border: none; background: transparent; color: var(--muted); font: inherit; font-size: 0.76rem; padding: 3px 11px; border-radius: 7px; cursor: pointer; }
+  .bereik button.aan { background: var(--hover); color: var(--text); }
+  .gblok { margin-top: 14px; }
+  .gblok .gk { font-size: 0.74rem; color: var(--muted); letter-spacing: 0.04em; }
+  .gsam { display: flex; flex-wrap: wrap; gap: 3px 20px; margin: 3px 0 2px; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+  .gsam b, .gtip b { font-weight: 700; }
+  .gsam .m, .gtip .m { color: var(--muted); font-size: 0.74rem; }
+  .pt { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--accent); }
+  .pt.l1 { background: var(--lijn2); }
+  .gw { position: relative; touch-action: pan-y; cursor: crosshair; }
+  svg.gr { display: block; width: 100%; height: auto; font-size: 10px; }
+  svg.gr text { fill: var(--muted); font-variant-numeric: tabular-nums; }
+  svg.gr text.ay { fill: var(--text); opacity: 0.82; font-size: 11px; }
+  svg.gr .rast { stroke: var(--line); stroke-width: 1; }
+  svg.gr .l0 { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  svg.gr .l1 { fill: none; stroke: var(--lijn2); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  svg.gr .a0 { fill: var(--accent); opacity: 0.13; } svg.gr .a1 { fill: var(--lijn2); opacity: 0.12; }
+  svg.gr .c0 { fill: var(--accent); stroke: var(--card); stroke-width: 1.5; } svg.gr .c1 { fill: var(--lijn2); stroke: var(--card); stroke-width: 1.5; }
+  svg.gr .kruis { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  .gtip { position: absolute; top: 2px; z-index: 3; pointer-events: none; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; box-shadow: var(--schaduw); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .venster .uitleg { font-size: 0.8rem; color: var(--muted); margin-top: 14px; line-height: 1.5; }
+
+  @media (max-width: 1250px) { .kgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }   /* smaller dan dit passen vier vakken niet naast elkaar */
+
+  /* geen scrollende onderdelen: als het niet past, scrolt de hele pagina (sinds 1.6.9) */
+  @media (max-width: 1100px) {
+  }
+  @media (max-width: 640px) {
+    html.ios-app body { padding-top: max(env(safe-area-inset-top, 0px) + 6px, 54px); }
+    body { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+    .kgrid { grid-template-columns: minmax(0, 1fr); } .klinks { grid-column: auto; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; } .ktabel td { height: 24px; } .ksch { min-height: 30px; } .kgrid > .kt:not(.kt-apps) { min-height: 0; } .ksys > div { min-height: 32px; } .ktabel table { font-size: 0.74rem; } .ktabel td { padding-left: 4px; } .ktabel th:nth-child(2) { width: 42px; } .ktabel th:nth-child(3) { width: 54px; } .ktabel th:nth-child(n+4) { width: 66px; } .ktabel th:nth-child(n+6), .ktabel td.rw { display: none; } .kt-apps { grid-column: auto; } .kt .schakel { font-size: 0; gap: 0; padding: 7px; }
+    h1 { font-size: 1.05rem; letter-spacing: 0.03em; } .logo { width: 28px; height: 28px; } .titel { gap: 7px; } .kop { gap: 8px; }
+    .live:not(.uit) { display: none; } .icoknop { width: 30px; height: 30px; } .icoknop svg { width: 18px; height: 18px; } .stat { margin-right: 2px; }
+    .sub, .live span, .stat span { display: none; } .rechts { gap: 2px; }
+    .thema button { padding: 5px 7px; font-size: 0.74rem; }
+    .infolijst { grid-template-columns: 1fr; gap: 14px; }
+    .kolB, .atabel td .seg { display: none; }
+        td.naam { width: 40%; }
+  }
+
+  /* ---------- weergave onder elkaar ---------- */
+  :root { --s1: #3987e5; --s2: #199e70; --s3: #c98500; --s4: #008300; --s5: #9085e9; --s6: #e66767; --so: #55637f; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --s1: #2a78d6; --s2: #1baf7a; --s3: #eda100; --s4: #008300; --s5: #4a3aa7; --s6: #e34948; --so: #a9b6cf; } }
+  :root[data-theme="light"] { --s1: #2a78d6; --s2: #1baf7a; --s3: #eda100; --s4: #008300; --s5: #4a3aa7; --s6: #e34948; --so: #a9b6cf; }
+  #weergave button { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  #weergave svg { width: 14px; height: 14px; }
+  @media (max-width: 1100px) { #weergave span { display: none; } }
+  #stapel { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+  .boven { position: fixed; right: max(22px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 30; display: flex; align-items: center; gap: 7px; font: inherit; font-size: 0.84rem; font-weight: 600; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px 10px 13px; box-shadow: var(--schaduw); cursor: pointer; }
+  .boven[hidden] { display: none; }
+  .boven svg { width: 16px; height: 16px; color: var(--accent); }
+  .boven:hover { border-color: var(--accent); }
+  #stapel:not([hidden]) ~ .voet { padding-bottom: 56px; }   /* ruimte zodat de knop niets bedekt */
+  .sbalk { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; margin: -8px 0; background: var(--bg); }
+  html.ios-app .sbalk { top: env(safe-area-inset-top, 0px); }
+  .sbalk .bereik { margin: 0; background: var(--card); } .sbalk .bereik button { font-size: 0.82rem; padding: 5px 14px; }
+  .sbalk .bereik button.aan { background: var(--accent); color: #fff; }
+  .sec { overflow: visible; }
+  .seck { display: flex; align-items: center; gap: 14px; width: 100%; padding: 15px 20px; border: none; background: transparent; text-align: left; border-radius: 14px; }
+  .seck h2 { font-size: 0.95rem; font-weight: 800; color: var(--text); }
+  .seck[aria-expanded="true"] h2 { color: var(--accent); }
+  .seck:hover h2 { color: var(--accent); }
+  .seck .sam { flex: 1; min-width: 0; text-align: right; font-size: 0.84rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .seck .sam b { color: var(--text); font-weight: 600; }
+  .seck .chev { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted); transition: transform 0.15s; }
+  .seck[aria-expanded="false"] .chev { transform: rotate(-90deg); }
+  .secb { padding: 0 20px 18px; border-top: 1px solid var(--line); }
+  .gg { display: grid; grid-template-columns: repeat(var(--kol, 2), minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+  .gg > div { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 8px; background: color-mix(in srgb, var(--bg) 45%, transparent); }   /* elke grafiek een eigen vak: links en rechts duidelijk gescheiden */
+  .gg .gblok { min-width: 0; margin-top: 0; }
+  .secb .gk { font-size: 0.95rem; font-weight: 700; letter-spacing: 0; color: var(--text); padding-bottom: 2px; }
+  .sh { font-size: 0.98rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); font-weight: 800; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; }
+  .sh small { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 0.8rem; color: var(--muted); }
+  .kernen.gg { gap: 10px; } .kernen.gg > div { padding: 9px 10px 4px; } .secb .kernen .gk { font-size: 0.84rem; } .kernen .gk { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kernen .gsam { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+  .nugrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; padding-top: 14px; }
+  .nu { text-align: left; border: 1px solid var(--line); background: transparent; border-radius: 12px; padding: 11px 14px; min-width: 0; display: grid; gap: 4px; align-content: start; }
+  .nu:hover { border-color: var(--accent); }
+  .nu > span { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .nu b { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nu b small { font-size: 0.76rem; font-weight: 500; color: var(--muted); margin-left: 3px; }
+  .nu em { font-style: normal; font-size: 0.76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nu.letop b { color: var(--warn); } .nu.fout b { color: var(--bad); }
+  svg.gr .st { stroke: var(--card); stroke-width: 0.7; stroke-linejoin: round; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 3px 16px; margin: 4px 0 2px; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+  .legenda .pt, .gtip .vk { border-radius: 3px; }
+  .vk { display: inline-block; width: 9px; height: 9px; margin-right: 6px; }
+  .atabel { margin-top: 18px; overflow-x: auto; }
+  .atabel td svg.sp { display: inline-block; width: 90px; height: 22px; vertical-align: middle; margin-right: 10px; }
+  .smartgrid { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 16px; }   /* schijven onder elkaar */
+  .smart + .smart { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  @media (min-width: 1000px) { .smart .ctl { grid-template-columns: 7px minmax(0, 1fr) minmax(0, 1.3fr) 37px minmax(0, 1fr) minmax(0, 1.3fr); } .smart .ctl i:nth-of-type(even) { width: 7px; justify-self: end; } }
+  .gg > div { min-width: 0; }
+  .smart { min-width: 0; } .smart > .ck b { font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 1500px) { .atabel td svg.sp { display: none; } }
+  @media (max-width: 1200px) { .nugrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .nugrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .seck { overflow: hidden; } .seck h2 { font-size: 0.76rem; letter-spacing: 0.06em; white-space: normal; min-width: 0; } .kop { flex-wrap: wrap; } .rechts { width: 100%; justify-content: flex-end; } .rechts .stat { margin-right: auto; } .nu b { font-size: 1.1rem; } .seck { padding: 13px 14px; } .secb { padding: 0 14px 14px; } .nugrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sbalk .bereik button { padding: 5px 10px; } .sbalk .knop { font-size: 0.76rem; padding: 5px 9px; } }
+
+  /* inloggen */
+  /* loginvenster: ruimer, iets boven het midden van het scherm, met de versie eronder */
+  .wrap:has(#inlog:not([hidden])) { min-height: calc(100vh - 60px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 12vh; }
+  .inlog { width: 100%; max-width: 460px; margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 38px 34px; box-shadow: var(--schaduw); }
+  .inlogversie { margin-top: 16px; font-size: 0.78rem; color: var(--muted); opacity: 0.75; font-variant-numeric: tabular-nums; text-align: center; }
+  #inlog[hidden] + .inlogversie { display: none; }
+  .inlog .titel { justify-content: center; margin-bottom: 22px; }
+  .inlog label { display: block; font-size: 0.8rem; color: var(--muted); margin: 14px 0 6px; }
+  .inlog input { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 13px 14px; }
+  .inlog input:focus { outline: none; border-color: var(--accent); }
+  .inlog .go { width: 100%; margin-top: 20px; background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 11px; font-weight: 600; }
+  .inlog .fout { color: var(--bad); font-size: 0.84rem; margin-top: 12px; min-height: 1.2em; }
+</style>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Cockpit">
+<link rel="stylesheet" href="/schil.css?v=3.0.0">
+<script src="/schil.js?v=3.0.0"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="logo" viewBox="0 0 64 64"><path d="M47 17.5A19 19 0 1 0 47 46.5" fill="none" style="stroke:var(--accent)" stroke-width="6" stroke-linecap="round"/><path d="M17 34h8l3.5-8 4.5 14 3.5-6H49" fill="none" style="stroke:var(--ok)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<div class="wrap">
+
+  <div id="inlog" class="inlog" hidden>
+    <div class="titel"><svg class="logo"><use href="#logo"/></svg><h1>Gebruik</h1></div>
+    <form id="inlogForm">
+      <label for="gebruiker">Gebruikersnaam</label><input id="gebruiker" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="wachtwoord">Wachtwoord</label><input id="wachtwoord" type="password" autocomplete="current-password" required>
+      <button class="go" type="submit">Inloggen</button>
+      <div class="fout" id="inlogFout"></div>
+    </form>
+  </div>
+  <div class="inlogversie" id="inlogVersie"></div>
+
+  <div id="app" hidden>
+    <div class="kop">
+      <div class="titel">
+        <svg class="logo"><use href="#logo"/></svg>
+        <div style="min-width:0"><h1>Gebruik</h1><div class="sub" id="subtitel"></div></div>
+      </div>
+      <div class="rechts">
+        <span class="stat" id="stat" hidden><i></i><span id="statTekst"></span></span>
+        <span class="live" id="live"><i></i><span id="liveTekst">Live</span></span>
+        <div class="thema" id="weergave" role="group" aria-label="Weergave">
+          <button data-w="kolommen" title="Weergave met kolommen" aria-label="Kolommen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg><span>Kolommen</span></button>
+          <button data-w="stapel" title="Alles onder elkaar, met grafieken en geschiedenis" aria-label="Onder elkaar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/></svg><span>Onder elkaar</span></button>
+        </div>
+        <div class="thema" id="thema" role="group" aria-label="Dag- en nachtmodus">
+          <button data-t="auto" title="Volgt je apparaat">Auto</button>
+          <button data-t="light" title="Dagmodus">☀︎</button>
+          <button data-t="dark" title="Nachtmodus">☾</button>
+        </div>
+        <button class="icoknop" id="info" title="Systeem" aria-label="Systeem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8h.01"/></svg></button>
+        <button class="icoknop" id="bel" title="Meldingen" aria-label="Meldingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
+        <button class="icoknop" id="uitloggen" title="Uitloggen" aria-label="Uitloggen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3"/><path d="M16 16l4-4-4-4M20 12H10"/></svg></button>
+      </div>
+    </div>
+
+    <div id="stapel" hidden></div>
+    <div id="kolommen"></div>
+    <div class="voet" id="voet"></div>
+    <button class="boven" id="naarBoven" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Naar boven</button>
+  </div>
+</div>
+<div class="achter" id="achter" hidden><div class="venster" id="venster" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nl = (x, d = 0) => x == null ? '–' : Number(x).toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
+const gb = b => b == null ? '–' : b >= 1000 * 1024 ** 2 ? nl(b / 1024 ** 3, 1) + ' GB' : nl(b / 1024 ** 2, 0) + ' MB';
+const schijfGrootte = b => b == null ? '' : b >= 1e12 ? nl(b / 1e12, b % 1e12 ? 1 : 0) + ' TB' : nl(b / 1e9, 0) + ' GB';      // zoals de fabrikant telt
+const snel = x => x == null ? '–' : x < 0.01 ? '0' : nl(x, x < 100 ? 1 : 0);         // heel klein verkeer telt als 0
+const link = m => m == null ? 'snelheid onbekend' : m >= 1000 ? nl(m / 1000, m % 1000 ? 1 : 0) + ' Gbps' : nl(m) + ' Mbps';
+const duur = s => { if (s == null) return '–'; const d = Math.floor(s / 86400), u = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d} d ${u} u` : u ? `${u} u ${m} min` : `${m} min`; };
+const status = (w, [letop, fout]) => w == null ? '' : w >= fout ? 'fout' : w >= letop ? 'letop' : '';
+const GRENS = { cpu: [80, 95], temp: [75, 90], ram: [85, 95], gpu: [80, 95], gtemp: [80, 95], bezet: [80, 95] };
+
+/* statusbalk uit losse streepjes */
+function seg(pct, cls = '', n = 24) {
+  if (pct == null) return `<div class="seg ${cls}">${'<i></i>'.repeat(n)}</div>`;
+  const aan = pct > 0 ? Math.min(n, Math.max(1, Math.round(pct / 100 * n))) : 0;
+  return `<div class="seg ${cls}" role="img" aria-label="${Math.round(pct)}%">${'<i class="aan"></i>'.repeat(aan)}${'<i></i>'.repeat(n - aan)}</div>`;
+}
+/* lijngrafiekje van het afgelopen uur */
+function spark(reeksen, max, cls = '') {
+  const W = 300, H = 60, n = Math.max(...reeksen.map(r => r.length), 2);
+  const delen = reeksen.map((r, k) => {
+    const pts = r.map((v, i) => [i / (n - 1) * W, H - 2 - Math.min(1, (v || 0) / max) * (H - 6)]);
+    if (pts.length < 2) return '';
+    const lijn = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    return `<path class="${k ? 'vlak2' : 'vlak'}" d="${lijn} L${pts[pts.length - 1][0].toFixed(1)} ${H} L${pts[0][0].toFixed(1)} ${H} Z"/><path class="${k ? 'lijn2' : 'lijn'}" d="${lijn}"/>`;
+  }).join('');
+  return `<svg class="sp ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${delen}</svg>`;
+}
+const reeks = k => geschiedenis.map(p => p[k]).filter(v => v != null);
+let geschiedenis = [], laatste = null, openV = null;
+let gez = null;
+let sorteer = 'cpu', verberg = false;   // standaard staan alle apps erin
+try { const s = JSON.parse(localStorage.getItem('cockpit_apps2')); if (s) { sorteer = s.sorteer || 'cpu'; verberg = s.verberg === true; } } catch {}
+
+const ergste = (...s) => s.includes('fout') ? 'fout' : s.includes('letop') ? 'letop' : '';
+function zetHtml(el, html) {
+  if (html === el.dataset.html) return;                                  // niets veranderd: niet opnieuw tekenen
+  const ae = document.activeElement, fk = ae && ae.dataset ? (ae.dataset.open ? 'open' : ae.dataset.schijf ? 'schijf' : null) : null, fv = fk ? ae.dataset[fk] : null;
+  el.innerHTML = html; el.dataset.html = html;
+  if (fk) { const f = el.querySelector(`[data-${fk}="${fv}"]`); if (f) f.focus({ preventScroll: true }); }   // toetsenbordfocus blijft staan
+}
+
+/* ---------- schijfruimte ---------- */
+const RUIMTE = [90, 97];                                                 // let op / vol vanaf dit percentage gebruikt, gelijk aan de server
+/* ---------- systeem en hardware ---------- */
+const IC = {
+  server: '<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/>',
+  cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
+  kernen: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  ram: '<rect x="2" y="7" width="20" height="9" rx="1.5"/><path d="M6 16v2.5M10 16v2.5M14 16v2.5M18 16v2.5M6 10.5v2M10 10.5v2M14 10.5v2"/>',
+  gpu: '<rect x="2.5" y="6" width="19" height="11" rx="2"/><circle cx="12" cy="11.5" r="3"/><path d="M6 20h12"/>',
+  nic: '<path d="M6 4h12v10h-3v3H9v-3H6z"/><path d="M9.5 8v3M12 8v3M14.5 8v3"/>',
+  schijf: '<ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6"/>',
+  bord: '<rect x="3" y="3" width="18" height="18" rx="2.5"/><rect x="7" y="7" width="5" height="5" rx="1"/><path d="M15 7h2M15 11h2M7 16h10"/>',
+  kernel: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/>',
+  klok: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+};
+const ico = k => `<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+function systeemInhoud(kop, d) {
+  const s = d.systeem || {}, r = d.ram, g = d.gpu, nic = d.net && d.net.nic, sch = d.schijven;
+  const item = (k, l, w) => w ? `<div class="spec">${ico(k)}<div><span>${l}</span><b>${esc(w)}</b></div></div>` : '';
+  return kop('Systeem') + '<div class="infolijst">' + [
+    item('server', 'Server', s.host),
+    item('klok', 'Aan sinds', s.uptime != null ? duur(s.uptime) : null),
+    item('cpu', 'Processor', s.cpuNaam && s.cpuNaam.replace(/\(R\)|\(TM\)| with Radeon Graphics| Processor/g, '').trim()),
+    item('kernen', 'Kernen', s.kernen ? `${s.kernen} kernen · ${s.draden} threads` : s.draden ? `${s.draden} threads` : null),
+    item('ram', 'Geheugen', r ? gb(r.totaal) : null),
+    item('gpu', 'Grafisch', g ? (g.naam || 'GPU') + (g.vramTotaal ? ` · ${gb(g.vramTotaal)} VRAM` : '') : null),
+    item('nic', 'Netwerkkaart', nic ? `${nic.naam} · ${link(nic.snelheid)}` : null),
+    item('schijf', 'Schijven', sch && sch.lijst.length ? `${sch.lijst.length} · ${schijfGrootte(sch.lijst.reduce((t, x) => t + (x.grootte || 0), 0))}` : null),
+    item('bord', 'Moederbord', s.moederbord),
+    item('bord', 'BIOS', s.bios),
+    item('kernel', 'Kernel', s.kernel),
+  ].join('') + '</div>';
+}
+
+/* ---------- toestand van containers ---------- */
+function appToestand(x) {
+  const tNu = laatste ? laatste.tijd : Date.now(), draait = x.startte ? (tNu - x.startte) / 1000 : null;
+  if (x.staat === 'running') {
+    if (x.gezondheid === 'unhealthy') return { kl: 'bad', tekst: 'Draait, maar is niet gezond' };
+    if (x.gezondheid === 'starting') return { kl: 'warn', tekst: 'Start op' };
+    if (x.herstarts > 0 && draait != null && draait < 3600) return { kl: 'warn', tekst: `Herstart ${duur(draait)} geleden (${x.herstarts}×)` };
+    return { kl: 'ok', tekst: x.gezondheid === 'healthy' ? 'Draait en is gezond' : 'Draait' };
+  }
+  if (x.staat === 'restarting') return { kl: 'warn', tekst: 'Herstart steeds' };
+  if (x.staat === 'exited' || x.staat === 'dead') return x.exit ? { kl: 'bad', tekst: `Gestopt met een fout (code ${x.exit}${x.oom ? ', geheugen vol' : ''})` } : { kl: 'uit', tekst: 'Gestopt' };
+  if (x.staat === 'paused') return { kl: 'uit', tekst: 'Gepauzeerd' };
+  return { kl: 'uit', tekst: x.staat === 'created' ? 'Aangemaakt, niet gestart' : esc(x.staat || 'Onbekend') };
+}
+function appsProbleem(a) {
+  const fout = [], letop = [];
+  for (const x of a) { const k = appToestand(x).kl; if (k === 'bad') fout.push(x); else if (k === 'warn') letop.push(x); }
+  return { fout, letop };
+}
+const geledenTekst = ms => { const s = Math.max(0, ms) / 1000; return s < 90 ? 'zojuist' : s < 3600 ? Math.round(s / 60) + ' min geleden' : s < 86400 ? Math.round(s / 3600) + ' u geleden' : Math.round(s / 86400) + ' d geleden'; };
+function schijfErnst(s, druk) {
+  const g = gezondSamenvatting(s);
+  return ergste(g ? (g.fout ? 'fout' : g.letop ? 'letop' : '') : '', status(druk, GRENS.bezet));
+}
+function tekenStatusregel(d) {
+  const items = [], c = d.cpu, r = d.ram, g = d.gpu;
+  const zet = (st, tekst) => { if (st) items.push({ e: st === 'fout' ? 2 : 1, tekst }); };
+  if (c) { zet(status(c.totaal, GRENS.cpu), status(c.totaal, GRENS.cpu) === 'fout' ? 'CPU zwaar belast' : 'CPU druk'); zet(status(c.temp, GRENS.temp), status(c.temp, GRENS.temp) === 'fout' ? 'CPU te heet' : 'CPU warm'); }
+  if (r) zet(status(r.pct, GRENS.ram), status(r.pct, GRENS.ram) === 'fout' ? 'geheugen vol' : 'geheugen bijna vol');
+  if (g) zet(status(g.temp, GRENS.gtemp), 'GPU warm');
+  const gs = gezondSamenvatting(d.schijven);
+  if (gs && gs.fout) items.push({ e: 2, tekst: `${gs.fout} schijf${gs.fout > 1 ? 'ven' : ''} met een probleem` });
+  if (gs && gs.letop) items.push({ e: 1, tekst: `${gs.letop} schijf${gs.letop > 1 ? 'ven' : ''}: let op` });
+  if (d.apps) { const p = appsProbleem(d.apps);
+    if (p.fout.length) items.push({ e: 2, tekst: p.fout.length === 1 ? `${p.fout[0].naam} ${p.fout[0].staat === 'running' ? 'niet gezond' : 'gestopt'}` : `${p.fout.length} containers met een probleem` });
+    if (p.letop.length) items.push({ e: 1, tekst: p.letop.length === 1 ? `${p.letop[0].naam} herstart` : `${p.letop.length} containers herstarten` }); }
+  items.sort((x, y) => y.e - x.e);
+  const el = $('stat'), hoogste = items.length ? items[0].e : 0;
+  el.hidden = false; el.className = 'stat' + (hoogste === 2 ? ' fout' : hoogste === 1 ? ' letop' : '');
+  $('statTekst').textContent = items.length ? items.slice(0, 2).map(i => i.tekst).join(' · ') + (items.length > 2 ? ` · +${items.length - 2}` : '') : 'Alles in orde';
+  el.title = items.length ? items.map(i => i.tekst).join('\n') : 'Geen bijzonderheden';
+}
+
+/* ---------- apps ---------- */
+const KLEIN = { cpu: 0.5, in: 0.05, uit: 0.05, lezen: 0.05, schrijven: 0.05 };
+const bezig = a => Object.keys(KLEIN).some(k => (a[k] || 0) >= KLEIN[k]);
+
+/* ---------- netwerk en schijven ---------- */
+const bytesTekst = b => b == null ? '–' : b >= 1e12 ? nl(b / 1e12, 2) + ' TB' : b >= 1e9 ? nl(b / 1e9, 1) + ' GB' : nl(b / 1e6, 0) + ' MB';
+const STAAT = { goed: ['Goed', 'ok'], letop: ['Let op', 'warn'], fout: ['Probleem', 'bad'], slaapt: ['Slaapt', ''], onbekend: ['Onbekend', ''] };
+const gezondVoor = x => gez && gez.lijst ? gez.lijst.find(h => h.sleutel === x.naam || h.sleutel === x.naam.replace(/n\d+$/, '')) || null : null;
+const staatVan = h => STAAT[h.slaapt ? 'slaapt' : h.status] || STAAT.onbekend;
+const wanneer = ms => ms ? new Date(ms).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
+function gezondSamenvatting(s) {
+  if (!gez || gez.bron !== 'ok' || !s) return null;
+  const h = s.lijst.map(gezondVoor).filter(Boolean);
+  if (!h.length) return null;
+  const fout = h.filter(x => x.status === 'fout').length, letop = h.filter(x => x.status === 'letop').length;
+  return { fout, letop, tekst: fout ? `${fout} schijf${fout > 1 ? 'ven' : ''} met een probleem` : letop ? `${letop} schijf${letop > 1 ? 'ven' : ''}: let op` : 'Alle schijven gezond' };
+}
+function gezondPaneel(x) {
+  const h = gezondVoor(x);
+  if (!h) {
+    const b = gez && gez.bron;
+    return `<div class="gezond"><div class="leeg">${b === 'geen-smartctl' ? 'smartctl ontbreekt in de app. Werk Cockpit bij naar de nieuwste versie.'
+      : b === 'geen-toegang' ? 'Cockpit mag de schijven niet uitlezen. Zet in de compose <code>privileged: true</code> bij cockpit.'
+      : b === 'fout' ? 'Het uitlezen van de schijven is niet gelukt. Er wordt over een paar minuten opnieuw geprobeerd.' : b === 'ok' ? 'Van deze schijf zijn geen SMART-gegevens beschikbaar.' : 'De schijven worden uitgelezen…'}</div></div>`;
+  }
+  const meta = [['Model', h.model], ['Serienummer', h.serie], ['Firmware', h.firmware], ['Aan', h.uren != null ? duur(h.uren * 3600) : null], ['Temperatuur', h.temp != null ? nl(h.temp) + ' °C' : null], ['Gemeten', wanneer(h.gemeten)]]
+    .filter(m => m[1]).map(([a, b]) => `<span>${a} <b>${esc(b)}</b></span>`).join('');
+  return `<div class="gezond"><div class="meta">${meta}</div>
+    ${h.slaapt ? '<div class="leeg">De schijf slaapt en wordt niet gewekt. Dit zijn de laatst gemeten waarden.</div>' : ''}
+    <div class="ctl">${h.controles.map(c => `<i class="${esc(c.status)}"></i><span title="${esc(c.uitleg)}">${esc(c.naam)}</span><em title="${esc(c.uitleg)}">${esc(c.waarde)}</em>`).join('')}</div>
+    ${h.partities.length ? '<h4>Ruimte</h4>' + h.partities.map(p => { const pct = (p.totaal - p.vrij) / p.totaal * 100; return `<div class="ruimte"><span>${esc(p.naam)}</span><span class="num">${nl(pct)}% van ${schijfGrootte(p.totaal)} · ${schijfGrootte(p.vrij)} vrij</span>${seg(pct, 'dun ' + status(pct, RUIMTE), 40)}</div>`; }).join('') : ''}</div>`;
+}
+/* ---------- grote grafieken in het detailvenster ---------- */
+const BEREIK = { kort: 300e3, uur: 3600e3, dag: 86400e3 };
+const STAP = { kort: 2000, uur: 10000, dag: 180000 };                    // tijd tussen twee punten
+const ASSEN = { kort: ['−5 min', '−2,5 min', 'nu'], uur: ['−60 min', '−30 min', 'nu'], dag: ['−24 u', '−12 u', 'nu'] };
+let bereik = 'uur', kort = [], dagP = [], hover = null, appG = null;
+try { const b = localStorage.getItem('cockpit_bereik'); if (BEREIK[b]) bereik = b; } catch {}
+const GW = 600, GH = 160, GL = 66, GR = 8, GT = 8, GB = 20;
+const mooi = m => { for (const s of [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000]) if (m * 1.05 <= s) return s; return Math.ceil(m * 1.05 / 50000) * 50000; };
+const bronVan = (uur, kp, dp = []) => {
+  if (bereik === 'kort') return kp;
+  const basis = bereik === 'dag' ? dp : uur, lt = basis.length ? basis[basis.length - 1].t : 0, nieuw = kp.filter(p => p.t > lt);
+  return basis.concat(bereik === 'dag' ? nieuw.slice(-1) : nieuw);       // bij 24 uur alleen de nieuwste meting erachter
+};
+const venT0 = () => (laatste ? laatste.tijd : Date.now()) - BEREIK[bereik];
+const maxVan = (b, ks, f = 1) => { const t0 = venT0(); let m = 0; for (const p of b) if (p.t >= t0) for (const k of ks) { const v = typeof k === 'function' ? k(p) : p[k]; if (v != null && v * f > m) m = v * f; } return m; };
+const tijdTekst = t => new Date(t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const fMB = v => v >= 1024 ? nl(v / 1024, 1) + ' GB' : nl(v, 0) + ' MB';
+function grafiek(titel, eenh, reeksen, bron, max, fmt, o) {   // o: eigen breedte, hoogte, korte samenvatting
+  const eigen = !!fmt;
+  fmt = fmt || (v => nl(v, v === 0 || v >= 10 || Number.isInteger(v) ? 0 : 1));
+  o = o || {};
+  const W = o.w || GW, H = o.h || GH, PW = W - GL - GR, PH = H - GT - GB, stap = STAP[bereik];
+  const span = BEREIK[bereik], t0 = venT0();
+  const X = t => GL + Math.min(1, Math.max(0, (t - t0) / span)) * PW;
+  const Y = v => GT + PH - Math.min(1, Math.max(0, v) / max) * PH;
+  const data = reeksen.map(r => { const uit = [];
+    for (const p of bron) { if (p.t < t0 - stap * 2) continue; const v = waardeVan(r, p); if (v == null) continue; const m = p.mx ? waardeVan(r, p.mx) : null; uit.push({ t: p.t, v: v * (r.f || 1), m: (m == null ? v : m) * (r.f || 1) }); }
+    return uit; });
+  const raster = asGetallen(max, H, W, Y, o.as || (eigen ? fmt : asTekst));
+  const as = ASSEN[bereik];
+  const xl = `<text x="${GL}" y="${H - 5}">${as[0]}</text>${W < 220 ? '' : `<text x="${GL + PW / 2}" y="${H - 5}" text-anchor="middle">${as[1]}</text>`}<text x="${GL + PW}" y="${H - 5}" text-anchor="end">${as[2]}</text>`;
+  const gat = Math.max(stap * 3.5, 30000);                               // na een onderbreking (server uit) geen lijn doortrekken
+  const stukken = d => d.reduce((l, p) => { const s = l[l.length - 1]; if (s && p.t - s[s.length - 1].t <= gat) s.push(p); else l.push([p]); return l; }, []).filter(x => x.length > 1);
+  const pad = d => d.map((p, i) => (i ? 'L' : 'M') + X(p.t).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join(' ');
+  const vlak = data.map((d, i) => stukken(d).map(x => `<path class="a${i}" d="${pad(x)} L${X(x[x.length - 1].t).toFixed(1)} ${Y(0)} L${X(x[0].t).toFixed(1)} ${Y(0)} Z"/>`).join('')).join('');
+  const lijn = data.map((d, i) => stukken(d).map(x => `<path class="l${i}" d="${pad(x)}"/>`).join('')).join('');
+  let kruis = '', tip = '';
+  if (hover != null) {
+    const tH = t0 + hover * span, xh = X(tH), marge = Math.max(6000, stap * 1.5);
+    const nab = data.map(d => d.reduce((b, p) => !b || Math.abs(p.t - tH) < Math.abs(b.t - tH) ? p : b, null)).map(p => p && Math.abs(p.t - tH) < marge ? p : null);
+    kruis = `<line class="kruis" x1="${xh.toFixed(1)}" x2="${xh.toFixed(1)}" y1="${GT}" y2="${GT + PH}"/>` + nab.map((p, i) => p ? `<circle class="c${i}" cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3.6"/>` : '').join('');
+    const kant = hover > 0.6 ? `right:calc(${((1 - xh / W) * 100).toFixed(1)}% + 10px)` : `left:calc(${(xh / W * 100).toFixed(1)}% + 10px)`;
+    tip = `<div class="gtip" style="${kant}"><div class="m">${tijdTekst(tH)}</div>` + reeksen.map((r, i) => nab[i] ? `<div><span class="pt l${i}"></span>${r.naam ? r.naam + ' ' : ''}<b>${fmt(nab[i].v)}</b>${eenh ? ' ' + eenh : ''}</div>` : '').join('') + '</div>';
+  }
+  const sam = reeksen.map((r, i) => {
+    const d = data[i]; if (!d.length) return '';
+    const vis = d.filter(p => p.t >= t0), nuV = d[d.length - 1].v;
+    const gem = vis.length ? vis.reduce((a, p) => a + p.v, 0) / vis.length : nuV, mx = vis.length ? vis.reduce((a, p) => Math.max(a, p.m), 0) : nuV;
+    return `<div><span class="pt l${i}"></span>${r.naam ? r.naam + ' ' : ''}<b>${fmt(nuV)}</b><span class="m"> ${o.kort ? '' : 'nu · gem ' + fmt(gem) + ' '}· max ${fmt(mx)}${eenh ? ' ' + eenh : ''}</span></div>`;
+  }).join('');
+  return `<div class="gblok">${o.kaal ? '' : `<div class="gk">${titel}${eenh ? ' · ' + eenh : ''}</div><div class="gsam">${sam || '<span class="m">nog geen gegevens</span>'}</div>`}<div class="gw"><svg class="gr" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(titel)}">${raster}${xl}${vlak}${lijn}${kruis}</svg>${tip}</div></div>`;
+}
+const asTekst = v => v.toLocaleString('nl-NL', { maximumFractionDigits: 2 });
+function asGetallen(max, H, W, Y, fmt) {   // hulplijnen met getallen links
+  return (H < 120 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]).map(i => `<line class="rast" x1="${GL}" x2="${W - GR}" y1="${Y(max * i).toFixed(1)}" y2="${Y(max * i).toFixed(1)}"/><text class="ay" x="${GL - 6}" y="${(Y(max * i) + 3.5).toFixed(1)}" text-anchor="end">${fmt(max * i)}</text>`).join('');
+}
+/* netwerksnelheid altijd met de eenheid erbij (waarde in Mbps) */
+const bits = m => m == null ? '–' : m === 0 ? '0 Mbps' : m >= 1000 ? asTekst(Math.round(m / 10) / 100) + ' Gbps' : m >= 1 ? nl(m, m < 10 && !Number.isInteger(m) ? 1 : 0) + ' Mbps' : nl(m * 1000) + ' kbps';
+const waardeVan = (r, p) => { const v = r.get ? r.get(p) : p[r.k]; return v == null ? null : v; };
+const bereikKnoppen = () => '<div class="bereik">' + [['kort', '5 min'], ['uur', '1 uur'], ['dag', '24 uur']].map(([k, t]) => `<button data-bereik="${k}" class="${bereik === k ? 'aan' : ''}">${t}</button>`).join('') + '</div>';
+function voegLiveToe(d) {   // elke 2 seconden een punt erbij, zodat de grafieken doorlopen
+  const p = d.punt;
+  if (p && (!kort.length || kort[kort.length - 1].t < p.t)) { kort.push(p); if (kort.length > 150) kort.shift(); }
+  if (appG && d.apps) {
+    const a = d.apps.find(y => y && y.id === appG.id);
+    if (a && (!appG.kort.length || appG.kort[appG.kort.length - 1].t < d.tijd)) { appG.kort.push({ t: d.tijd, cpu: a.cpu, ram: a.ram, in: a.in, uit: a.uit, lezen: a.lezen, schrijven: a.schrijven }); if (appG.kort.length > 150) appG.kort.shift(); }
+  }
+}
+async function haalDag() { if (bereik !== 'dag') return; try { dagP = (await api('geschiedenis?bereik=dag')).punten || []; if (openV) tekenVenster(); } catch {} }
+async function haalAppG() {
+  if (!openV || openV.soort !== 'app') return;
+  const id = openV.id;
+  try { const j = await api('app-geschiedenis?id=' + encodeURIComponent(id)); if (openV && openV.id === id) { appG = { id, uur: j.uur || [], kort: j.kort || [], dag: j.dag || [] }; tekenVenster(); } } catch {}
+}
+
+/* ---------- venster met details ---------- */
+function vensterInhoud(d) {
+  const kop = t => `<div class="ck"><h3>${t}</h3><button class="icoknop" data-sluit title="Sluiten" aria-label="Sluiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`;
+  const dl = rijen => `<dl>${rijen.filter(r => r && r[1] != null && r[1] !== '').map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+  const bron = bronVan(geschiedenis, kort, dagP), bk = bereikKnoppen();
+  const c = d.cpu, r = d.ram, g = d.gpu, n = d.net, s = d.schijven, sys = d.systeem || {};
+  if (openV.soort === 'meldingen') return meldingenInhoud(kop);
+  if (openV.soort === 'cpu') return kop('CPU') + bk + grafiek('Gebruik', '%', [{ k: 'cpu' }], bron, 100) + (reeks('temp').length ? grafiek('Temperatuur', '°C', [{ k: 'temp' }], bron, 100) : '') + dl([
+    ['Model', esc(sys.cpuNaam)], ['Kernen', sys.kernen ? `${sys.kernen} kernen, ${sys.draden} threads` : null], ['Gebruik nu', c ? nl(c.totaal, 1) + ' %' : null],
+    ['Temperatuur', c && c.temp != null ? nl(c.temp, 1) + ' °C' : 'niet gemeld door de sensor'],
+    ['Belasting (1, 5, 15 min)', c && c.load ? c.load.map(x => nl(x, 2)).join(' · ') : null]]);
+  if (openV.soort === 'ram') return kop('RAM') + bk + grafiek('Gebruik', '%', [{ k: 'ram' }], bron, 100) + dl(r ? [
+    ['In gebruik', `${gb(r.gebruikt)} van ${gb(r.totaal)} (${nl(r.pct, 1)} %)`], ['Vrij te maken (cache)', gb(r.cache)],
+    ['Swap', r.swapTotaal ? `${gb(r.swapGebruikt)} van ${gb(r.swapTotaal)}` : 'geen']] : []);
+  if (openV.soort === 'gpu') return kop('GPU') + bk + grafiek('Gebruik', '%', [{ k: 'gpu' }], bron, 100) + (reeks('gtemp').length ? grafiek('Temperatuur', '°C', [{ k: 'gtemp' }], bron, 100) : '') + dl(g ? [
+    ['Kaart', esc(g.naam)], ['Gebruik nu', g.pct != null ? nl(g.pct) + ' %' : null], ['Temperatuur', g.temp != null ? nl(g.temp) + ' °C' : null],
+    ['Vermogen', g.watt != null ? nl(g.watt, 1) + ' W' : null], ['VRAM', g.vramTotaal ? `${gb(g.vramGebruikt)} van ${gb(g.vramTotaal)}` : null]] : [['Status', 'Geen GPU gevonden']]);
+  if (openV.soort === 'net') { const nic = n && n.nic; return kop('Netwerk') + bk + grafiek('Verkeer', '', [{ k: 'rx', naam: 'Download' }, { k: 'tx', naam: 'Upload' }], bron, mooi(maxVan(bron, ['rx', 'tx'])), bits) + dl(n ? [
+    ['Download nu', snel(n.in) + ' Mbps'], ['Upload nu', snel(n.uit) + ' Mbps'], ['Actieve netwerkkaart', nic ? esc(nic.naam) + (nic.draadloos ? ' (wifi)' : '') : 'niet gevonden'],
+    ['Maximale snelheid', nic ? link(nic.snelheid) : null],  ['Duplex', nic && /full|half/.test(nic.duplex || '') ? nic.duplex : null], ['Verbinding', nic && nic.status]] : []); }
+  if (openV.soort === 'schijven') return kop('Schijven') + bk + grafiek('Snelheid', 'MB/s', [{ k: 'dr', naam: 'Lezen' }, { k: 'dw', naam: 'Schrijven' }], bron, mooi(maxVan(bron, ['dr', 'dw']))) + dl(s ? s.lijst.map(x =>
+    [esc(x.model || x.naam) + ` <span style="opacity:.7">(${esc(x.naam)})</span>`, `${esc(x.soort)} · ${schijfGrootte(x.grootte)} · lezen ${snel(x.lezen)} · schrijven ${snel(x.schrijven)} MB/s · ${nl(x.bezet)} % bezet` + (gezondVoor(x) ? ` · gezondheid: ${staatVan(gezondVoor(x))[0].toLowerCase()}` : '')]) : []);
+  if (openV.soort === 'schijf') {
+    const x = s && s.lijst.find(y => y.naam === openV.naam);
+    if (!x) return kop('Schijf') + '<div class="leeg">Deze schijf is niet meer gevonden.</div>';
+    const h = gezondVoor(x), [tekst, kl] = h ? staatVan(h) : ['', ''];
+    return kop(esc(x.model || x.naam)) + (h ? `<div class="schijfstaat"><span class="chip ${kl}"><i></i><span>${tekst}</span></span></div>` : '')
+      + dl([['Apparaat', esc(x.naam)], ['Soort', `${esc(x.soort)} · ${schijfGrootte(x.grootte)}`], ['Lezen nu', snel(x.lezen) + ' MB/s'], ['Schrijven nu', snel(x.schrijven) + ' MB/s'], ['Bezet', nl(x.bezet) + ' %']])
+      + gezondPaneel(x);
+  }
+  if (openV.soort === 'systeem') return systeemInhoud(kop, d);
+  if (openV.soort === 'app') { const x = (d.apps || []).find(y => y.id === openV.id); if (!x) return kop('App') + '<div class="leeg">Deze app draait niet meer.</div>';
+    let gr = bk;
+    if (!appG || appG.id !== x.id) gr += '<div class="leeg">Grafieken worden geladen…</div>';
+    else {
+      const b = bronVan(appG.uur, appG.kort, appG.dag);
+      gr += grafiek('CPU', '% van de processor', [{ k: 'cpu' }], b, mooi(maxVan(b, ['cpu'])))
+        + grafiek('RAM', '', [{ k: 'ram', f: 1 / 1048576 }], b, mooi(maxVan(b, ['ram'], 1 / 1048576)), fMB)
+        + (x.hostnet ? '' : grafiek('Netwerk', '', [{ k: 'in', naam: 'Download' }, { k: 'uit', naam: 'Upload' }], b, mooi(maxVan(b, ['in', 'uit'])), bits))
+        + (x.lezen == null ? '' : grafiek('Schijf', 'MB/s', [{ k: 'lezen', naam: 'Lezen' }, { k: 'schrijven', naam: 'Schrijven' }], b, mooi(maxVan(b, ['lezen', 'schrijven']))));
+    }
+    const ts = appToestand(x), tNuV = d.tijd;
+    return kop(esc(x.naam)) + gr + dl([['Status', `<span class="cdot ${ts.kl}"></span>${ts.tekst}`], ['Docker meldt', esc(x.status)],
+      ['Draait al', x.staat === 'running' && x.startte ? duur((tNuV - x.startte) / 1000) : null], ['Herstarts', x.herstarts == null ? null : x.herstarts ? x.herstarts + '×' : 'geen'],
+      ['Laatste afsluitcode', x.staat !== 'running' && x.exit != null ? x.exit + (x.oom ? ' (geheugen vol)' : '') : null], ['Image', esc(x.image)], ['Hoort bij', esc(x.project)],
+      ['CPU', x.cpu == null ? null : nl(x.cpu, 1) + ' % van de processor' + (sys.draden ? ` (${nl(x.cpu * sys.draden)} % van één thread)` : '')],
+      ['Geheugen', gb(x.ram) + (x.ramLimiet ? ` van maximaal ${gb(x.ramLimiet)}` : '')],
+      ['Netwerk', x.hostnet ? 'gebruikt het netwerk van de server (niet apart te meten)' : `↓ ${snel(x.in)} · ↑ ${snel(x.uit)} Mbps`],
+      ['Schijf', x.lezen == null ? 'niet gemeld' : `lezen ${snel(x.lezen)} · schrijven ${snel(x.schrijven)} MB/s`]]); }
+  return '';
+}
+function tekenVenster() { if (!openV || !laatste) return; const v = $('venster'), b = v.scrollTop; v.innerHTML = vensterInhoud(laatste); v.scrollTop = b; }
+let terugNaar = null;
+function openVenster(o) {
+  if (!openV) { const e = document.activeElement, k = e && e.dataset ? (e.dataset.open ? 'open' : e.dataset.schijf ? 'schijf' : null) : null; terugNaar = k ? { k, v: e.dataset[k] } : null; }   // de tegel wordt steeds opnieuw getekend: onthoud welke, niet het element
+  openV = o; hover = null;
+  if (o.soort === 'app') { if (appG && appG.id !== o.id) appG = null; haalAppG(); }
+  $('achter').hidden = false; document.body.style.overflow = 'hidden'; tekenVenster(); $('venster').focus({ preventScroll: true });   // de pagina erachter scrolt niet mee
+}
+function sluitVenster() {
+  const was = openV; openV = null; hover = null; $('achter').hidden = true; document.body.style.overflow = '';
+  const f = was && terugNaar ? document.querySelector(`#kolommen [data-${terugNaar.k}="${terugNaar.v}"]`) : null; if (f) f.focus({ preventScroll: true }); terugNaar = null;
+}
+$('achter').addEventListener('click', e => {
+  const pk = e.target.closest('[data-push]');
+  if (pk) { if (!pk.disabled) pushDoe(pk.dataset.push); return; }
+  const bk = e.target.closest('[data-bereik]');
+  if (bk) { zetBereik(bk.dataset.bereik); return; }
+  if (e.target === $('achter') || e.target.closest('[data-sluit]')) sluitVenster();
+});
+function zetBereik(b) {
+  bereik = b; hover = null; try { localStorage.setItem('cockpit_bereik', bereik); } catch {}
+  tekenVenster(); haalDag(); tekenKolommen(); stapelBereik();
+}
+let hoverKlaar = false;
+function hoverZet(e) {
+  const g = e.target.closest && e.target.closest('.gw'); let f = null;
+  if (g) { const r = g.querySelector('svg').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * GW; f = (x - GL) / (GW - GL - GR); if (f < -0.02 || f > 1.02) f = null; else f = Math.min(1, Math.max(0, f)); }
+  if (f === hover || hoverKlaar) return;
+  hover = f; hoverKlaar = true; requestAnimationFrame(() => { hoverKlaar = false; tekenVenster(); });
+}
+$('venster').addEventListener('pointermove', hoverZet);
+$('venster').addEventListener('pointerdown', hoverZet);
+$('venster').addEventListener('pointerleave', () => { if (hover != null) { hover = null; tekenVenster(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') sluitVenster(); });
+function bewaarApps() { try { localStorage.setItem('cockpit_apps2', JSON.stringify({ sorteer, verberg })); } catch {} }
+
+/* ---------- meldingen (web push) ---------- */
+const pushS = { publiek: null, abonnees: 0, stil: { van: 23, tot: 7 }, aan: false, bezig: false, fout: '', test: '' };
+const pushKan = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const naarBytes = s => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+function zetBel() { const b = $('bel'); b.classList.toggle('aan', pushS.aan); b.title = pushS.aan ? 'Meldingen staan aan op dit apparaat' : 'Meldingen'; }
+async function pushLaad() {
+  try { const j = await api('push'); pushS.publiek = j.publiek; pushS.abonnees = j.abonnees; pushS.stil = j.stil; } catch {}
+  
+  zetBel(); tekenVenster();
+}
+async function pushDoe(wat) {
+  pushS.bezig = true; pushS.fout = ''; pushS.test = ''; tekenVenster();
+  const post = (pad, inh) => api(pad, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(inh || {}) });
+  try {
+    if (wat === 'aan') {
+      const toest = await Notification.requestPermission();           // moet direct na de klik gevraagd worden
+      if (toest !== 'granted') throw new Error('Meldingen zijn niet toegestaan. Zet ze aan in de instellingen van je browser of telefoon voor deze site.');
+      const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: naarBytes(pushS.publiek) });
+      const r = await post('push/aan', { abonnement: sub.toJSON() }); pushS.aan = true; pushS.abonnees = r.abonnees;
+    } else if (wat === 'uit') {
+      const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+      if (sub) { const e = sub.endpoint; await sub.unsubscribe(); const r = await post('push/uit', { endpoint: e }); pushS.abonnees = r.abonnees; }
+      pushS.aan = false;
+    } else if (wat === 'test') { await post('push/test'); pushS.test = 'Testmelding verstuurd. Die komt zo op je apparaat.'; }
+  } catch (e) { pushS.fout = e.message === 'Niet ingelogd' ? '' : e.message; }
+  pushS.bezig = false; zetBel(); tekenVenster();
+}
+function meldingenInhoud(kop) {
+  const ios = /iPhone|iPad/.test(navigator.userAgent), standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const uur = h => String(h).padStart(2, '0') + ':00';
+  let uitleg = '';
+  if (!pushKan()) uitleg = ios && !standalone ? 'Op een iPhone of iPad werken meldingen alleen als Cockpit op het beginscherm staat (iOS 16.4 of nieuwer). Tik op Deel, kies Zet op beginscherm, open Cockpit daar en kom hier terug.' : 'Deze browser ondersteunt geen meldingen van een website. Probeer een recente versie van Chrome, Firefox of Safari.';
+  else if (Notification.permission === 'denied') uitleg = 'Meldingen zijn voor deze site geblokkeerd. Zet ze aan in de instellingen van je browser of telefoon en probeer het opnieuw.';
+  const knoppen = !pushKan() ? '' : pushS.aan
+    ? `<button class="knop" data-push="test" ${pushS.bezig ? 'disabled' : ''}>Testmelding sturen</button><button class="knop" data-push="uit" ${pushS.bezig ? 'disabled' : ''}>Uitzetten op dit apparaat</button>`
+    : `<button class="knop prim" data-push="aan" ${pushS.bezig || !pushS.publiek ? 'disabled' : ''}>Meldingen aanzetten op dit apparaat</button>`;
+  return kop('Meldingen') + `<div class="schijfstaat"><span class="chip ${pushS.aan ? 'ok' : ''}"><i></i><span>${pushS.aan ? 'Aan op dit apparaat' : 'Uit op dit apparaat'}</span></span></div>
+    <div class="uitleg" style="margin-top:6px">Cockpit stuurt alleen een melding als er echt iets aan de hand is, en niet bij een korte piek:</div>
+    <ul class="lijstje"><li>een schijf meldt een probleem</li><li>een app is gestopt met een fout, niet gezond of herstart steeds</li><li>de processor zit langdurig boven 95%, of is te heet (90 °C)</li><li>het geheugen zit langdurig boven 95%</li><li>de GPU is te heet (95 °C)</li><li>als alles weer rustig is, één melding dat het opgelost is</li></ul>
+    <div class="uitleg">Tegen een stortvloed: meldingen komen gebundeld in één bericht, hooguit één per kwartier, dezelfde melding hooguit één keer per 6 uur en tussen ${uur(pushS.stil.van)} en ${uur(pushS.stil.tot)} is het helemaal stil. Wat dan speelt en daarna nog niet is opgelost, hoor je 's ochtends in één bericht.</div>
+    ${pushS.abonnees ? `<div class="uitleg">${pushS.abonnees} ${pushS.abonnees === 1 ? 'apparaat is' : 'apparaten zijn'} aangemeld.</div>` : ''}
+    ${uitleg ? `<div class="melding">${esc(uitleg)}</div>` : ''}${pushS.fout ? `<div class="melding bad">${esc(pushS.fout)}</div>` : ''}${pushS.test ? `<div class="melding">${esc(pushS.test)}</div>` : ''}
+    ${knoppen ? `<div class="acties">${knoppen}</div>` : ''}`;
+}
+$('bel').addEventListener('click', () => openVenster({ soort: 'meldingen' }));
+$('info').addEventListener('click', () => openVenster({ soort: 'systeem' }));
+
+/* ---------- verversen ---------- */
+let timer = null, timer2 = null, mislukt = 0, dagGehaald = 0;
+function teken(d) {
+  laatste = d;
+  const s = d.systeem || {};
+  $('subtitel').textContent = [s.host, s.uptime != null ? 'aan sinds ' + duur(s.uptime) : null].filter(Boolean).join(' · ') || 'Server';
+  tekenStatusregel(d);
+  if (weergave === 'stapel') tekenStapel(); else tekenKolommen();
+  tekenVenster();
+  $('voet').textContent = `Cockpit ${d.versie}${d.demo ? ' · demo' : ''} · ververst elke 2 seconden`;
+}
+async function api(pad, opties) {
+  const r = await fetch('api/' + pad, { cache: 'no-store', ...opties });
+  if (r.status === 401) { toonInlog(); throw new Error('Niet ingelogd'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.fout || 'Fout');
+  return j;
+}
+let ophalen = false;
+async function ververs() {
+  if (ophalen || document.hidden) return;                                // geen verzoeken stapelen en niets doen als het tabblad niet zichtbaar is
+  ophalen = true;
+  try {
+    const d = await api('nu'); mislukt = 0;
+    $('live').classList.remove('uit'); $('liveTekst').textContent = 'Live';
+    voegLiveToe(d); teken(d);
+  } catch (e) { if (e.message !== 'Niet ingelogd' && ++mislukt >= 2) { $('live').classList.add('uit'); $('liveTekst').textContent = 'Geen verbinding'; } }
+  finally { ophalen = false; }
+}
+async function haalGeschiedenis() { try { const j = await api('geschiedenis'); geschiedenis = j.punten; if (j.kort) kort = j.kort; } catch {} }
+async function haalGezondheid() { try { gez = await api('gezondheid'); if (laatste) { tekenKolommen(); if (weergave === 'stapel') tekenStapel(); } } catch {} }
+function start() {
+  $('inlog').hidden = true; $('app').hidden = false;
+  clearInterval(timer); clearInterval(timer2);
+  haalGeschiedenis().then(ververs); haalGezondheid(); pushLaad(); haalDag(); stapelBereik();
+  timer = setInterval(ververs, 2000);
+  timer2 = setInterval(() => { haalGeschiedenis(); haalGezondheid(); haalAppG(); if (Date.now() - dagGehaald > 55000) { dagGehaald = Date.now(); haalDag(); } stapelApps(); }, 15000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) { haalGeschiedenis().then(ververs); haalGezondheid(); } });   // weer zichtbaar: meteen bijwerken
+function toonInlog() { clearInterval(timer); clearInterval(timer2); sluitVenster(); $('app').hidden = true; $('inlog').hidden = false; $('gebruiker').focus(); }
+
+$('inlogForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('inlogFout').textContent = '';
+  try { await api('login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ gebruiker: $('gebruiker').value, wachtwoord: $('wachtwoord').value }) }); $('wachtwoord').value = ''; start(); }
+  catch (er) { $('inlogFout').textContent = er.message !== 'Niet ingelogd' ? er.message : 'Gebruikersnaam of wachtwoord klopt niet'; }
+});
+$('uitloggen').addEventListener('click', async () => { try { await fetch('api/uitloggen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch {} toonInlog(); });
+
+/* thema: Auto volgt het systeem */
+function thema() { let t = null; try { t = JSON.parse(localStorage.getItem('cockpit_thema')); } catch {} return t === 'light' || t === 'dark' ? t : 'auto'; }
+function zetThema(t) {
+  if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem('cockpit_thema', JSON.stringify(t === 'auto' ? null : t)); } catch {}
+  document.querySelectorAll('#thema button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+}
+document.querySelectorAll('#thema button').forEach(b => b.addEventListener('click', () => zetThema(b.dataset.t)));
+zetThema(thema());
+
+addEventListener('DOMContentLoaded', () => fetch('api/ik', { cache: 'no-store' }).then(r => { r.clone().json().then(j => { if (j && j.versie) $('inlogVersie').textContent = 'Cockpit ' + j.versie; }).catch(() => {}); return r.ok ? start() : toonInlog(); }).catch(toonInlog));   // pas nadat stapel.js geladen is
+</script>
+<script src="kolommen.js?v=3.0.0"></script>
+<script src="stapel.js?v=3.0.0"></script>
+</body>
+</html>

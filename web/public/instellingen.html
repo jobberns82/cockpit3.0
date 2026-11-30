@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Instellingen · Cockpit</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cockpit">
+<link rel="stylesheet" href="/schil.css?v=3.0.0">
+<script src="/schil.js?v=3.0.0"></script>
+<style> .c3-pagina { max-width: 760px; } .acties { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } p { margin: 0 0 8px; } .c3-kaart a { color: var(--accent); } </style>
+</head>
+<body>
+<main class="c3-pagina">
+  <h1>Instellingen</h1><p class="c3-sub" id="versie">&nbsp;</p>
+  <section class="c3-kaart"><h2>Meldingen op dit apparaat</h2>
+    <p>Eén schakelaar voor alle onderdelen: processor en geheugen, schijven en containers.</p>
+    <p class="c3-sub" id="uitleg" style="margin:0"></p>
+    <div class="acties"><button class="c3-knop prim" id="aanuit" disabled>Meldingen aanzetten</button><button class="c3-knop" id="test" hidden>Testmelding sturen</button></div>
+  </section>
+  <section class="c3-kaart"><h2>Per onderdeel</h2>
+    <p><a href="/schijven/">Schijven</a>: controlefrequentie, namen en geschiedenis via het schuifjesicoon.</p>
+    <p><a href="/containers/">Containers</a>: automatisch bijwerken, herstellen, meldingen over updates en opruimen via het tandwiel.</p>
+    <p>Gebruikersnaam en wachtwoord wijzig je in de compose.</p>
+  </section>
+</main>
+<script>
+  const $ = (i) => document.getElementById(i);
+  fetch('/api/versie').then((r) => r.json()).then((j) => { $('versie').textContent = 'Cockpit ' + j.versie; }).catch(() => {});
+  const kan = window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  let publiek = null, sub = null, tekst = '';
+  async function api(pad, inhoud) {
+    const r = await fetch('/api/' + pad, inhoud === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(inhoud) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.fout || 'Er ging iets mis'); return j;
+  }
+  async function toon() {
+    if (!kan) { $('uitleg').textContent = !window.isSecureContext ? 'Meldingen werken alleen via https. Open Cockpit via je eigen interne domeinnaam in plaats van via het IP-adres.' : 'Deze browser ondersteunt hier geen meldingen. Op een iPhone: zet Cockpit eerst op het beginscherm en open hem daar.'; return; }
+    const j = await api('push'); publiek = j.publiek;
+    const reg = await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
+    sub = await reg.pushManager.getSubscription();
+    // na een herinstallatie hoort een oude aanmelding bij een andere sleutel
+    if (sub && sub.options.applicationServerKey && btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') !== publiek) { await sub.unsubscribe(); sub = null; }
+    $('aanuit').disabled = false; $('aanuit').textContent = sub ? 'Meldingen uitzetten' : 'Meldingen aanzetten'; $('test').hidden = !sub;
+    $('uitleg').textContent = tekst || `${sub ? 'Aan op dit apparaat.' : 'Uit op dit apparaat.'} Aangemelde apparaten: ${j.abonnees}.`;
+  }
+  $('aanuit').addEventListener('click', async () => {
+    $('aanuit').disabled = true; tekst = '';
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      if (sub) { const e = sub.endpoint; await sub.unsubscribe(); await api('push/uit', { endpoint: e }); }
+      else {
+        if ((await Notification.requestPermission()) !== 'granted') throw new Error('Meldingen zijn niet toegestaan. Zet ze aan in de instellingen van je browser of telefoon.');
+        const key = Uint8Array.from(atob(publiek.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - publiek.length % 4) % 4)), (c) => c.charCodeAt(0));
+        const nieuw = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+        await api('push/aan', { abonnement: nieuw.toJSON() });
+      }
+    } catch (e) { tekst = e.message; }
+    toon().catch((e) => { $('uitleg').textContent = e.message; });
+  });
+  $('test').addEventListener('click', async () => { try { await api('push/test', { endpoint: sub.endpoint }); tekst = 'Testmelding verstuurd.'; } catch (e) { tekst = e.message; } toon(); });
+  toon().catch((e) => { $('uitleg').textContent = e.message; });
+</script>
+</body>
+</html>

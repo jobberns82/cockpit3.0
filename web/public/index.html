@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dashboard · Cockpit</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cockpit">
+<link rel="stylesheet" href="/schil.css?v=3.0.0">
+<script src="/schil.js?v=3.0.0"></script>
+<style>
+  .rij { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; } .rij .c3-kaart { margin: 0; }
+  .twee { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .twee .c3-kaart { margin: 0; }
+  .groot { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; } .klein { color: var(--muted); font-size: .84rem; margin-top: 4px; }
+  .balk { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; margin-top: 12px; } .balk i { display: block; height: 100%; background: var(--ok); } .balk i.let { background: var(--warn); } .balk i.fout { background: var(--bad); }
+  .regel { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); color: var(--text); text-decoration: none; } .regel:first-of-type { border-top: 0; }
+  .stip { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; } .stip.let { background: var(--warn); } .stip.fout { background: var(--bad); } .stip.info { background: var(--accent); } .stip.slaap { background: var(--muted); }
+  .naam { flex: 1; min-width: 0; overflow-wrap: anywhere; } .r { color: var(--muted); font-size: .86rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  @media (max-width: 900px) { .rij { grid-template-columns: repeat(2, minmax(0, 1fr)); } .twee { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="c3-pagina">
+  <h1>Dashboard</h1><p class="c3-sub" id="sub">Gegevens ophalen…</p>
+  <div class="rij" id="cijfers"></div>
+  <div class="twee"><section class="c3-kaart"><h2>Aandacht</h2><div id="aandacht"></div></section><section class="c3-kaart"><h2>Schijven</h2><div id="schijven"></div></section></div>
+</main>
+<script>
+  const $ = (i) => document.getElementById(i);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const g = (v, n = 0) => v == null ? '–' : Number(v).toLocaleString('nl-NL', { maximumFractionDigits: n });
+  const niveau = (v, let_ = 80, fout = 95) => v >= fout ? 'fout' : v >= let_ ? 'let' : '';
+  const duur = (s) => { const d = Math.floor(s / 86400), u = Math.floor(s % 86400 / 3600); return d ? `${d} d ${u} u` : `${u} u ${Math.floor(s % 3600 / 60)} min`; };
+  const kaart = (url, titel, groot, klein, pct) => `<a class="c3-kaart" href="${url}"><h2>${titel}</h2><div class="groot">${groot}</div><div class="klein">${klein}</div>${pct == null ? '' : `<div class="balk"><i class="${niveau(pct)}" style="width:${Math.min(100, pct)}%"></i></div>`}</a>`;
+  function teken(d) {
+    const s = d.systeem || {}, u = d.gebruik || {}, c = d.containers;
+    $('sub').textContent = [s.host, s.uptime != null ? 'aan sinds ' + duur(s.uptime) : null].filter(Boolean).join(' · ') || 'Server';
+    $('cijfers').innerHTML = kaart('/gebruik/', 'CPU', g(u.cpu) + '%', u.temp == null ? '&nbsp;' : g(u.temp) + ' °C', u.cpu)
+      + kaart('/gebruik/', 'RAM', g(u.ram) + '%', 'in gebruik', u.ram)
+      + kaart('/gebruik/', 'Netwerk', g(u.in, 1) + ' <small style="font-size:.9rem">Mbps</small>', 'in · uit ' + g(u.uit, 1) + ' Mbps', null)
+      + kaart('/containers/', 'Containers', c ? `${c.actief}<small style="font-size:1rem;color:var(--muted)"> / ${c.totaal}</small>` : '–', c ? (c.updates ? `${c.updates} ${c.updates === 1 ? 'update' : 'updates'} beschikbaar` : 'actief') : '&nbsp;', null);
+    $('aandacht').innerHTML = d.aandacht.length ? d.aandacht.map((a) => `<a class="regel" href="${esc(a.url)}"><span class="stip ${a.niveau}"></span><span class="naam">${esc(a.tekst)}</span><span class="r">›</span></a>`).join('')
+      : '<div class="regel"><span class="stip"></span><span class="naam">Alles in orde</span></div>';
+    $('schijven').innerHTML = d.schijven == null ? '<div class="klein">Niet bereikbaar</div>' : d.schijven.length ? d.schijven.map((x) => `<a class="regel" href="/schijven/#/schijf/${encodeURIComponent(x.id)}"><span class="stip ${x.smart === 'FAILED' ? 'fout' : x.smart ? '' : 'slaap'}"></span><span class="naam">${esc(x.naam)}</span><span class="r">${x.bezet == null ? '' : x.bezet + '% vol'}${x.slaapt ? ' · slaapt' : x.temp == null ? '' : ' · ' + g(x.temp) + ' °C'}</span></a>`).join('') : '<div class="klein">Nog geen schijven uitgelezen</div>';
+  }
+  async function ververs() {
+    if (!document.hidden) { try { const r = await fetch('/api/overzicht', { cache: 'no-store' }); if (!r.ok) throw 0; teken(await r.json()); } catch { $('sub').textContent = 'Geen verbinding'; } }
+    setTimeout(ververs, 5000);
+  }
+  ververs();
+</script>
+</body>
+</html>
