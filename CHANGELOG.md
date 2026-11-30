@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.1.4 (30 november 2026)
+
+- Instellingen is nu een tandwiel rechtsboven in plaats van een tabblad.
+
 ## 3.1.3 (30 november 2026)
 
 - Nieuw: een rood bolletje bij Containers in het menu zodra er een update klaarstaat.

@@ -26,13 +26,14 @@
   window.fetch = async (...a) => { const r = await echt(...a); if (r.status === 401 && deel !== 'login') naarLogin(); return r; };
   if (deel === 'login') return;
   addEventListener('DOMContentLoaded', () => {
-    const items = [['dashboard', '/', 'Dashboard'], ['gebruik', '/gebruik/', 'Gebruik'], ['schijven', '/schijven/', 'Schijven'], ['containers', '/containers/', 'Containers'], ['gate', '/gate/', 'Toegang'], ['local', '/local/', 'Lokaal'], ['instellingen', '/instellingen', 'Instellingen']];
+    const items = [['dashboard', '/', 'Dashboard'], ['gebruik', '/gebruik/', 'Gebruik'], ['schijven', '/schijven/', 'Schijven'], ['containers', '/containers/', 'Containers'], ['gate', '/gate/', 'Toegang'], ['local', '/local/', 'Lokaal']];
     const nav = document.createElement('div');   // geen <nav>: Gate heeft eigen stijlen en knoppen daarop
     nav.setAttribute('role', 'navigation');
     nav.className = 'c3-menu'; nav.setAttribute('aria-label', 'Hoofdmenu');
     nav.innerHTML = `<div class="c3-in"><a class="c3-merk" href="/"><img src="/icon.svg" alt=""><span>Cock<b>pit</b></span></a>
       <div class="c3-tabs">${items.map(([id, url, naam]) => `<a href="${url}"${id === deel ? ' class="on" aria-current="page"' : ''}>${naam}</a>`).join('')}</div>
       <div class="c3-rechts"><div class="c3-thema" role="group" aria-label="Dag- en nachtmodus"><button type="button" data-t="auto" title="Volgt je apparaat">Auto</button><button type="button" data-t="light" title="Dagmodus">☀︎</button><button type="button" data-t="dark" title="Nachtmodus">☾</button></div>
+      <a class="c3-tand${deel === 'instellingen' ? ' on" aria-current="page' : ''}" href="/instellingen" title="Instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
       <button type="button" class="c3-uit" title="Uitloggen" aria-label="Uitloggen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3"/><path d="M16 16l4-4-4-4M20 12H10"/></svg></button></div></div>`;
     document.body.prepend(nav);
     nav.querySelector('.c3-thema').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) zet(b.dataset.t); });
