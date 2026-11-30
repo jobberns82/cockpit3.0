@@ -1,5 +1,10 @@
 # Wijzigingen in Cockpit
 
+## 3.1.1 (30 november 2026)
+
+- Gate heet nu Toegang en staat in het menu vóór Local.
+- Pagina's verspringen niet meer door de schuifbalk.
+
 ## 3.1.0 (30 november 2026)
 
 - Nieuw: tabblad Local met links naar je diensten.

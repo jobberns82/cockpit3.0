@@ -156,7 +156,7 @@ def change_login(run, cf, account, info, addresses, length):
     new_length = length if length != info["duration"] else None
     if new_length:
         if not link.get("reusable"):
-            raise Stop("Gate kan bij deze oudere toegangscontrole de duur niet wijzigen. Kies “Niet wijzigen”.")
+            raise Stop("Cockpit kan bij deze oudere toegangscontrole de duur niet wijzigen. Kies “Niet wijzigen”.")
         if old_policy.get("session_duration") and not info["shared"]:
             new_policy["session_duration"] = new_length
     if new_policy != old_policy:
@@ -231,7 +231,7 @@ class World:
         """Leest de configuratie vlak voor het opslaan, en laat alle andere instellingen staan."""
         config = self.cf.tunnel_config(self.account, tunnel)
         if config is None:
-            raise Stop("Deze tunnel wordt met een configuratiebestand beheerd. Gate kan hem niet wijzigen.")
+            raise Stop("Deze tunnel wordt met een configuratiebestand beheerd. Cockpit kan hem niet wijzigen.")
         new = copy.deepcopy(config)
         new["ingress"] = change(new.get("ingress") or [])
         if new != config:
@@ -242,7 +242,7 @@ class World:
         if level != "locked" and not allow_open:
             why = {"none": "Er staat geen Cloudflare-toegangscontrole voor", "open": "De toegangscontrole laat iedereen door bij",
                    "partly": "De toegangscontrole heeft een uitzondering bij",
-                   "unknown": "Gate kan de toegang niet beoordelen van"}[level]
+                   "unknown": "Cockpit kan de toegang niet beoordelen van"}[level]
             raise Stop(f"{why} {name}. Er is niets gewijzigd.", needs_open=True)
 
     def dns_plan(self, name, tunnel):
@@ -321,7 +321,7 @@ class Actions:
     def _name(self, world, value):
         name = str(value or "").strip().lower()
         if name == world.domain or "*" in name or not in_domain(name, world.domain):
-            raise Stop("Deze naam kan Gate niet wijzigen.")
+            raise Stop("Deze naam kan Cockpit niet wijzigen.")
         return name
 
     def add(self, run, body):
@@ -388,7 +388,7 @@ class Actions:
                  for t in usable}
         best = [t for t in usable if score[t["id"]] == max(score.values())]
         if len(best) != 1:
-            raise Stop("Gate weet niet welke tunnel bedoeld is. Voeg de eerste route in Cloudflare toe.")
+            raise Stop("Cockpit weet niet welke tunnel bedoeld is. Voeg de eerste route in Cloudflare toe.")
         tunnel = best[0]
         existing = world.proxies(name)
         if existing and not existing[0].get("enabled"):
@@ -435,7 +435,7 @@ class Actions:
         name = self._name(world, body.get("host"))
         found = world.routed(name)
         if len(found) != 1:
-            raise Stop("Gate vindt niet precies één tunnel met deze route.")
+            raise Stop("Cockpit vindt niet precies één tunnel met deze route.")
         tunnel = found[0]["id"]
         self.paused.set(name, {"tunnel": tunnel, "rules": named(found[0]["ingress"], name)})
         run.do("Tunnelroute verwijderd", lambda: world.change_routes(
@@ -455,7 +455,7 @@ class Actions:
                 raise Stop("Deze naam stond in meer tunnels. Gebruik Alle externe toegang hervatten.")
             saved = parts[0] if parts else None
         if not saved:
-            raise Stop("Gate heeft voor deze naam geen gestopte route.")
+            raise Stop("Cockpit heeft voor deze naam geen gestopte route.")
         if world.routed(name):
             self.paused.set(name, None)
             self.stops.set(name, None)
@@ -476,7 +476,7 @@ class Actions:
         world, failed = World(self.config.get(), use_npm=False), False
         for tunnel in world.tunnels:
             if tunnel["ingress"] is None:
-                run.note(f"Tunnel {tunnel.get('name')} kan Gate niet wijzigen. Schakel die handmatig uit.", "failed")
+                run.note(f"Tunnel {tunnel.get('name')} kan Cockpit niet wijzigen. Schakel die handmatig uit.", "failed")
                 failed = True
                 continue
             found = {}
@@ -546,7 +546,7 @@ class Actions:
         name = self._name(world, body.get("host"))
         found = world.proxies(name)
         if len(found) != 1:
-            raise Stop("Gate vindt niet precies één proxy host voor deze naam.")
+            raise Stop("Cockpit vindt niet precies één proxy host voor deze naam.")
         host = found[0]
         others = [d for d in host.get("domain_names") or [] if d.lower() != name]
         if others and body.get("shared_ok") is not True:
@@ -591,7 +591,7 @@ class Actions:
             raise Stop("Vul eerst alle koppelingen in bij Instellingen.")
         name = str(body.get("host") or "").strip().lower()
         if "*" in name or not in_domain(name, cfg["domain"]):
-            raise Stop("Deze naam kan Gate niet controleren.")
+            raise Stop("Deze naam kan Cockpit niet controleren.")
         hosts = Npm(cfg["npm_url"], cfg["npm_email"], cfg["npm_password"]).read()[0]
         address = urlsplit(cfg["npm_url"]).hostname
         host = next((h for h in hosts if name in [d.lower() for d in h.get("domain_names") or []]), None)
@@ -615,7 +615,7 @@ class Actions:
         hidden = {f"{t['id']}.cfargotunnel.com" for t in world.tunnels if t["ingress"] is None}
         for record in world.records(name):
             if record.get("content", "").lower() in hidden:
-                run.note("DNS-record gelaten: het hoort bij een tunnel die Gate niet kan lezen.")
+                run.note("DNS-record gelaten: het hoort bij een tunnel die Cockpit niet kan lezen.")
             elif record.get("type") == "CNAME" and record.get("content", "").lower().endswith(".cfargotunnel.com"):
                 run.do("DNS-record verwijderd", lambda: world.cf.delete_dns(world.zone, record["id"]))
             else:
@@ -640,7 +640,7 @@ class Actions:
         name = str(body.get("host") or "").strip().lower()
         if "*" in name or not in_domain(name, cfg["domain"]) \
                 or not re.fullmatch(r"[a-z0-9_-]{1,63}(\.[a-z0-9_-]{1,63})+", name):
-            raise Stop("Deze naam kan Gate niet wijzigen.")
+            raise Stop("Deze naam kan Cockpit niet wijzigen.")
         cf = Cloudflare(cfg["cf_token"])
         _, account = cf.zone(cfg["domain"])
         apps = cf.access_apps(account)

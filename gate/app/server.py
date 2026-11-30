@@ -109,7 +109,7 @@ def make_handler(app):
                 if path == "/api/health":
                     return self.send(200, {"ok": True})
                 if self.from_internet():
-                    return self.send(403, {"error": "Gate is alleen via het lokale netwerk bereikbaar."})
+                    return self.send(403, {"error": "Cockpit is alleen via het lokale netwerk bereikbaar."})
                 if path in FILES:
                     name = FILES[path]
                     with open(os.path.join(STATIC, name), "rb") as f:
@@ -140,7 +140,7 @@ def make_handler(app):
         def do_POST(self):
             path = urlsplit(self.path).path
             if self.from_internet():
-                return self.send(403, {"error": "Gate is alleen via het lokale netwerk bereikbaar."})
+                return self.send(403, {"error": "Cockpit is alleen via het lokale netwerk bereikbaar."})
             # Weert verzoeken die een andere website namens jou probeert te sturen.
             origin = self.headers.get("Origin")
             if (self.headers.get_content_type() != "application/json"
@@ -187,7 +187,7 @@ def make_handler(app):
                     app.push.unsubscribe(body.get("endpoint"))
                     return self.send(200, {"ok": True})
                 if path == "/api/push/test":
-                    if not app.push.send("Gate", "Testmelding. Pushmeldingen werken.", only=str(body.get("endpoint"))):
+                    if not app.push.send("Toegang", "Testmelding. Pushmeldingen werken.", only=str(body.get("endpoint"))):
                         return self.send(502, {"error": "Versturen is niet gelukt. Controleer of de server internet heeft."})
                     return self.send(200, {"ok": True})
                 if path == "/api/push/types":

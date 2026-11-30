@@ -145,7 +145,7 @@ class Npm:
                 raise ApiError("NPM weigert de inlog. Controleer e-mailadres en wachtwoord.", e.status) from None
             raise ApiError(f"NPM {e}", e.status) from None
         if isinstance(answer, dict) and answer.get("requires_2fa"):
-            raise ApiError("Dit NPM-account heeft tweestapsverificatie. Maak voor Gate een eigen account zonder.")
+            raise ApiError("Dit NPM-account heeft tweestapsverificatie. Maak voor Cockpit een eigen account zonder.")
         if not isinstance(answer, dict) or not answer.get("token"):
             raise ApiError("NPM gaf geen sleutel terug.")
         self.headers = {"Authorization": f"Bearer {answer['token']}"}

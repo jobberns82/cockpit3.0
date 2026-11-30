@@ -103,7 +103,7 @@ class Notifier:
             delivered = True
             if texts:
                 more = f"\nEn nog {len(texts) - 3} meldingen." if len(texts) > 3 else ""
-                delivered = self.push.send("Gate", "\n".join(texts[:3]) + more) > 0
+                delivered = self.push.send("Toegang", "\n".join(texts[:3]) + more) > 0
             if delivered:
                 sent.update({key: now for key in due})
                 seen = new_seen

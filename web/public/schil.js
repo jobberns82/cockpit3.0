@@ -26,7 +26,7 @@
   window.fetch = async (...a) => { const r = await echt(...a); if (r.status === 401 && deel !== 'login') naarLogin(); return r; };
   if (deel === 'login') return;
   addEventListener('DOMContentLoaded', () => {
-    const items = [['dashboard', '/', 'Dashboard'], ['gebruik', '/gebruik/', 'Gebruik'], ['schijven', '/schijven/', 'Schijven'], ['containers', '/containers/', 'Containers'], ['local', '/local/', 'Local'], ['gate', '/gate/', 'Gate'], ['instellingen', '/instellingen', 'Instellingen']];
+    const items = [['dashboard', '/', 'Dashboard'], ['gebruik', '/gebruik/', 'Gebruik'], ['schijven', '/schijven/', 'Schijven'], ['containers', '/containers/', 'Containers'], ['gate', '/gate/', 'Toegang'], ['local', '/local/', 'Local'], ['instellingen', '/instellingen', 'Instellingen']];
     const nav = document.createElement('div');   // geen <nav>: Gate heeft eigen stijlen en knoppen daarop
     nav.setAttribute('role', 'navigation');
     nav.className = 'c3-menu'; nav.setAttribute('aria-label', 'Hoofdmenu');

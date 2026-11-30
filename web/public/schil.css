@@ -15,6 +15,8 @@ html.c3.c3[data-theme="light"] { color-scheme: light;
 /* Op elke pagina dezelfde breedte, hetzelfde lettertype en dezelfde kop */
 :root { --c3-breed: 1600px; --c3-letter: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 html.c3.c3 body, html.c3.c3 body :is(button, input, select, textarea) { font-family: var(--c3-letter); }
+/* altijd ruimte voor de schuifbalk, zodat pagina's niet verspringen */
+html.c3.c3 { overflow-y: scroll; scrollbar-gutter: stable; }
 html.c3.c3 body { max-width: none; margin: 0; padding-top: 0; }
 html.c3.c3 :is(.wrap, .c3-pagina, #app > .wrap) { max-width: var(--c3-breed); margin-left: auto; margin-right: auto; padding: 0; width: 100%; }
 html.c3.c3 :is(.c3-kop, #app > .kop, #appView > .kop, .wrap > .kop, .wrap > header, body > header) { min-height: 48px; margin: 0 0 16px; padding: 0; }

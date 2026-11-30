@@ -246,7 +246,7 @@ class ServerTest(unittest.TestCase):
     def test_login_required_and_home_only(self):
         self.assertEqual(self.call("/api/overview")[0], 401)
         self.assertEqual(self.call("/api/settings", {"demo": True})[0], 401)
-        self.assertEqual(self.call("/", headers={"Cf-Connecting-Ip": "203.1.013.1"})[0], 403)
+        self.assertEqual(self.call("/", headers={"Cf-Connecting-Ip": "203.0.113.1"})[0], 403)
         self.assertEqual(self.call("/api/session", headers={"X-Forwarded-For": "8.8.8.8"})[0], 403)
         self.assertEqual(self.call("/api/setup", {"password": "proefwachtwoord"},
                                    {"X-Real-IP": "192.168.1.5"})[0], 403)
@@ -321,7 +321,7 @@ class ActionTest(ServerTest):
         D["apps"].pop()
         result = self.act("add", outside=True, name="nieuw", port="9000")
         self.assertTrue(result["needs_open"])
-        D["dns"].append({"id": "a", "type": "A", "name": f"web.{demo.DOMAIN}", "content": "203.1.013.2"})
+        D["dns"].append({"id": "a", "type": "A", "name": f"web.{demo.DOMAIN}", "content": "203.0.113.2"})
         for body in ({"name": "web", "port": "80", "allow_open": True}, {"name": "fotos"},
                      {"name": "a.b", "port": "80"}, {"name": "x", "port": "0"}):
             self.assertFalse(self.act("add", outside=True, **body)["ok"], body)
@@ -632,7 +632,7 @@ class NotifyTest(unittest.TestCase):
         self.assertEqual(self.round(), [])  # niet herhalen
         D["logins"].insert(0, {"created_at": "2027-01-01T10:00:00Z", "user_email": "vreemd@example.com",
                                "app_domain": f"fotos.{demo.DOMAIN}", "allowed": False, "action": "login",
-                               "ip_address": "203.1.013.9"})
+                               "ip_address": "203.0.113.9"})
         D["logins"].insert(0, {**D["logins"][0], "created_at": "2027-01-01T10:01:00Z", "allowed": True})
         third = self.round()
         self.assertEqual(len(third), 1, third)

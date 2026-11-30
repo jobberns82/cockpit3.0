@@ -26,7 +26,7 @@ def data():
     certs = [{"id": 1, "nice_name": f"*.{DOMAIN}", "domain_names": [f"*.{DOMAIN}"],
               "expires_on": stamp(days=-64)}]
     log = [{"created_at": stamp(**ago), "user_email": mail, "app_domain": f"{app}.{DOMAIN}", "allowed": ok,
-            "action": "login", "ip_address": "203.1.013.7"}
+            "action": "login", "ip_address": "203.0.113.7"}
            for ago, mail, app, ok in (({"hours": 1}, "jij@voorbeeld.nl", "fotos", True),
                                       ({"hours": 9}, "onbekend@example.com", "files", False),
                                       ({"days": 2}, "jij@voorbeeld.nl", "films", True))]

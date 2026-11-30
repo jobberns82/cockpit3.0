@@ -263,7 +263,7 @@ function askAdd(service) {
     $("loginFields").hidden = !outside;
     $("openField").hidden = true;
     form.allow_open.checked = false;
-    $("dialogText").textContent = outside ? "Gate configureert NPM, DNS en de tunnelroute. De dienst wordt extern bereikbaar."
+    $("dialogText").textContent = outside ? "Cockpit configureert NPM, DNS en de tunnelroute. De dienst wordt extern bereikbaar."
       : "Intern: alleen een proxy host in NPM. Cloudflare blijft ongewijzigd.";
   };
   $("outsideField").hidden = Boolean(service);
@@ -446,7 +446,7 @@ async function start() {
   if (!inside) {
     data = null;
     const first = !session.configured;
-    $("loginTitle").textContent = first ? "Welkom bij Gate" : "Inloggen";
+    $("loginTitle").textContent = first ? "Welkom bij Cockpit" : "Inloggen";
     $("loginHelp").textContent = !first ? "" : session.can_setup ? "Kies een wachtwoord van minstens 8 tekens."
       : "Stel het wachtwoord thuis in, via het IP-adres van je server.";
     $("repeat").hidden = !first;
@@ -455,7 +455,7 @@ async function start() {
     $("loginForm").dataset.first = first ? "1" : "";
     return;
   }
-  $("version").textContent = `Gate ${session.version}`;
+  $("version").textContent = `Toegang ${session.version}`;
   const settings = await api("api/settings");
   fill(settings);
   await load(false);
@@ -526,4 +526,4 @@ $("revokeForm").addEventListener("submit", (event) => {
     text: `${email} wordt bij alle diensten achter Cloudflare Access uitgelogd.` });
 });
 
-start().catch(() => { $("login").hidden = false; $("loginError").textContent = "Gate is niet bereikbaar."; });
+start().catch(() => { $("login").hidden = false; $("loginError").textContent = "Cockpit is niet bereikbaar."; });

@@ -27,7 +27,7 @@ def probe(scheme, address, port, name=None, verify=False):
 
 def failure(error, where):
     if isinstance(error, socket.gaierror):
-        return "warn", f"Gate kent het adres {where} niet en kan dit niet controleren."
+        return "warn", f"Cockpit kent het adres {where} niet en kan dit niet controleren."
     if isinstance(error, ConnectionRefusedError):
         return "failed", f"Op {where} luistert niets. Draait de app en klopt de poort?"
     if isinstance(error, TimeoutError):
