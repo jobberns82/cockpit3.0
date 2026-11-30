@@ -11,7 +11,7 @@ services:
       C3_PASS: "VERANDER-DIT-WACHTWOORD"
       TZ: "Europe/Amsterdam"
     ports:
-      - "5598:5598"
+      - "5599:5598"
     volumes:
       - /DATA/AppData/cockpit3/web:/data
       - /DATA/AppData/cockpit3/run:/run/c3
@@ -65,6 +65,6 @@ x-casaos:
   title:
     custom: Cockpit
   index: /
-  port_map: "5598"
+  port_map: "5599"
   scheme: http
   icon: https://raw.githubusercontent.com/jobberns82/cockpit3.0/main/web/public/icon-512.png

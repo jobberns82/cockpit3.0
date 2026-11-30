@@ -44,7 +44,7 @@ jobs:
           sudo mkdir -p /DATA /media
           sed 's/JOUW-GEBRUIKERSNAAM/test/; s/VERANDER-DIT-WACHTWOORD/alleen-voor-de-test/' deploy/docker-compose.yml > /tmp/compose.yml
           docker compose -f /tmp/compose.yml up -d --pull never
-          B=http://127.0.0.1:5598
+          B=http://127.0.0.1:5599
           for i in $(seq 1 60); do
             test "$(docker ps --filter health=healthy --format '{{.Names}}' | grep -c '^cockpit3')" = 3 && break; sleep 2
           done

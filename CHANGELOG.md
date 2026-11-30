@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.0.1 (30 november 2026)
+
+- Op de server draait Cockpit nu op poort 5599, omdat 5598 al in gebruik is.
+
 ## 3.0.0 (30 november 2026)
 
 - Cockpit, Disks en Dock samen in één tool, met één login en één menu: Dashboard, Gebruik, Schijven, Containers en Instellingen.

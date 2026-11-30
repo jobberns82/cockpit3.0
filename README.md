@@ -8,7 +8,7 @@ Eén image, drie containers:
 
 | Container | Taak | Rechten |
 |---|---|---|
-| `cockpit3` | scherm, inloggen, meldingen (poort 5598) | geen rechten op schijven of Docker |
+| `cockpit3` | scherm, inloggen, meldingen (poort 5599) | geen rechten op schijven of Docker |
 | `cockpit3-metingen` | Gebruik en Schijven | privileged, host-netwerk, schijven alleen-lezen |
 | `cockpit3-docker` | Containers | Docker-socket |
 
