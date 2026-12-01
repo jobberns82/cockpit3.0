@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.1.16 (1 december 2026)
+
+- Containers: bijwerken loopt niet meer vast op een restant van een eerdere update. Bleef er een container met de naam `naam-dock-oud` achter (bijvoorbeeld één die nooit is gestart), dan faalde elke volgende update met "container name is already in use". Cockpit ruimt zo'n gestopt restant nu eerst zelf op. Draait die container nog, dan krijg je een duidelijke melding en blijft hij ongemoeid.
+
 ## 3.1.15 (1 december 2026)
 
 - Dashboard: de waarden staan op een computer rechts naast de ring, met de ringen op een vaste plek. Op een telefoon blijven ze eronder.

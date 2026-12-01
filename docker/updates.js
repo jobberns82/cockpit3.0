@@ -457,6 +457,14 @@ async function recreate(oldId, imageRef) {
   if (primary && !special) body.NetworkingConfig = { EndpointsConfig: { [primary]: endpoint(primary) } };
 
   const oldName = `${name}-dock-oud`;
+  // Een restant van een eerdere mislukte update houdt de tijdelijke naam bezet. Is dat restant gestopt of nooit gestart, dan ruimen we het eerst op.
+  try {
+    const stale = await docker('GET', `/containers/${encodeURIComponent(oldName)}/json`);
+    if (stale.Id !== oldId) {
+      if (stale.State && stale.State.Running) throw new Error(`Er draait al een container met de naam ${oldName}. Verwijder die eerst.`);
+      await docker('DELETE', `/containers/${stale.Id}`);
+    }
+  } catch (e) { if (e.status !== 404) throw e; }
   if (wasRunning) await docker('POST', `/containers/${oldId}/stop?t=10`);
   try {
     await docker('POST', `/containers/${oldId}/rename?name=${encodeURIComponent(oldName)}`);
