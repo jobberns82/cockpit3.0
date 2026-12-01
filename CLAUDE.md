@@ -9,6 +9,7 @@
 - Back-up (sinds 3.1.12): downloaden en terugzetten bij Instellingen, via de bestaande API's van de motoren. Nooit wachtwoorden of tokens in dat bestand. Nieuwe instellingen ook hierin opnemen.
 - Toegang: diensten standaard uitgeklapt. Sinds 3.1.10 probeert `gate/app/probe.py` of elk doel van een proxy host of tunnelroute nog reageert (alleen verbinden, niets versturen; bij twijfel stil). Melding kort en rustig houden (niveau `soft`).
 - Dashboard (sinds 3.1.5): zes tegels en zes vakken die op een groot scherm samen in één venster passen, niets scrolt; wat niet past staat achter "nog … meer" (testen met 8 schijven, veel meldingen, updates en diensten, ook 1366×690).
+- Dashboard bovenste rij (sinds 3.1.14, door Job gekozen uit klokjes, ringen en grafiekjes): ringen. Netwerk vol = snelheid van de netwerkkaart (anders 1000 Mbps), Disk I/O vol = 500 MB/s. Op lage schermen kleinere ringen.
 - Alle pagina's even breed (`--c3-breed` in `schil.css`), zelfde lettertype en de titel op dezelfde plek. Zo houden.
 - Tot 960 px breed (sinds 3.1.7): hamburgermenu rechtsboven.
 - Alleen lokaal: de controle op privé-adressen en Cloudflare-headers in `web/server.js` blijft.

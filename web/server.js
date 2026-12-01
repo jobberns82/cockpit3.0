@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const net = require('net');
 const push = require('./push');
 
-const VERSIE = '3.1.13';
+const VERSIE = '3.1.14';
 const CFG = {
   poort: +process.env.C3_PORT || 5598,
   data: process.env.C3_DATA || '/data',
@@ -166,7 +166,7 @@ async function overzicht() {
     uit.systeem = { host: (m.systeem || {}).host || null, uptime: (m.systeem || {}).uptime ?? null };
     const io = m.schijven || {};
     uit.gebruik = { cpu: c.totaal ?? null, temp: c.temp ?? null, load: (c.load || [])[0] ?? null, ram: r.pct ?? null, ramGebruikt: r.gebruikt ?? null, ramTotaal: r.totaal ?? null,
-      gpu: g.pct ?? null, gpuTemp: g.temp ?? null, in: n.in ?? null, uit: n.uit ?? null, lezen: io.lezen ?? null, schrijven: io.schrijven ?? null };
+      gpu: g.pct ?? null, gpuTemp: g.temp ?? null, in: n.in ?? null, uit: n.uit ?? null, linksnelheid: (n.nic || {}).snelheid ?? null, lezen: io.lezen ?? null, schrijven: io.schrijven ?? null };
     const apps = (m.apps || []).filter((a) => a.staat === 'running');
     uit.apps = { cpu: top(apps, (a) => a.cpu || 0), ram: top(apps, (a) => a.ram || 0), net: top(apps, (a) => (a.in || 0) + (a.uit || 0)), schijf: top(apps, (a) => (a.lezen || 0) + (a.schrijven || 0)) };
     for (const t of veelVerbruik(apps, r.totaal)) let_('let', t, '/gebruik/');

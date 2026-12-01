@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.1.14 (1 december 2026)
+
+- Dashboard: de bovenste rij toont ringen voor CPU, RAM, GPU, netwerk, schijfactiviteit en containers. Netwerk en schijf hebben een dubbele ring (binnenkomend en uitgaand, lezen en schrijven).
+
 ## 3.1.13 (30 november 2026)
 
 - Donkere modus: heel donker blauwgrijs in plaats van zwartgrijs.
