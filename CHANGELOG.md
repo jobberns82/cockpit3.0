@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.1.15 (1 december 2026)
+
+- Dashboard: de waarden staan op een computer rechts naast de ring, met de ringen op een vaste plek. Op een telefoon blijven ze eronder.
+
 ## 3.1.14 (1 december 2026)
 
 - Dashboard: de bovenste rij toont ringen voor CPU, RAM, GPU, netwerk, schijfactiviteit en containers. Netwerk en schijf hebben een dubbele ring (binnenkomend en uitgaand, lezen en schrijven).
