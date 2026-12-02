@@ -423,6 +423,24 @@ async function startWithPortRetry(id) {
   throw last;
 }
 
+// Stopt een container en controleert daarna of hij echt uit is. Een herstartregel van Docker of ZimaOS
+// mag hem niet meteen terugzetten: dan blijft de poort bezet en mislukt de update.
+async function stopForSure(id, restartPolicy) {
+  if (restartPolicy && restartPolicy.Name && restartPolicy.Name !== 'no') {
+    await docker('POST', `/containers/${id}/update`, { body: { RestartPolicy: { Name: 'no', MaximumRetryCount: 0 } } }).catch(() => {});
+  }
+  for (let i = 0; i < 3; i++) {
+    await docker('POST', `/containers/${id}/stop?t=10`).catch((e) => { if (e.status !== 304) throw e; });
+    const st = (await docker('GET', `/containers/${id}/json`)).State || {};
+    if (!st.Running && !st.Restarting) return;
+    await sleep(1500);
+  }
+  await docker('POST', `/containers/${id}/kill`).catch(() => {});
+  await sleep(1000);
+  const st = (await docker('GET', `/containers/${id}/json`)).State || {};
+  if (st.Running || st.Restarting) throw new Error('De oude versie liet zich niet stoppen');
+}
+
 async function recreate(oldId, imageRef) {
   const info = await docker('GET', `/containers/${oldId}/json`);
   oldId = info.Id; // vaste id gebruiken: een naam wijst na het hernoemen naar iets anders
@@ -465,7 +483,8 @@ async function recreate(oldId, imageRef) {
       await docker('DELETE', `/containers/${stale.Id}`);
     }
   } catch (e) { if (e.status !== 404) throw e; }
-  if (wasRunning) await docker('POST', `/containers/${oldId}/stop?t=10`);
+  const oldPolicy = info.HostConfig.RestartPolicy;
+  if (wasRunning) await stopForSure(oldId, oldPolicy);
   try {
     await docker('POST', `/containers/${oldId}/rename?name=${encodeURIComponent(oldName)}`);
   } catch (e) {
@@ -477,6 +496,7 @@ async function recreate(oldId, imageRef) {
   const restoreOld = async () => {
     if (newId) await docker('DELETE', `/containers/${newId}?force=1`).catch(() => {});
     await docker('POST', `/containers/${oldId}/rename?name=${encodeURIComponent(name)}`);
+    if (oldPolicy && oldPolicy.Name && oldPolicy.Name !== 'no') await docker('POST', `/containers/${oldId}/update`, { body: { RestartPolicy: oldPolicy } }).catch(() => {});
     if (wasRunning) await docker('POST', `/containers/${oldId}/start`).catch(() => {});
   };
   try {
@@ -488,6 +508,7 @@ async function recreate(oldId, imageRef) {
       }
     }
     if (wasRunning) {
+      await stopForSure(oldId, null); // nog een keer controleren dat de oude echt uit is
       await startWithPortRetry(newId);
       await sleep(START_WAIT_MS);
       const st = (await docker('GET', `/containers/${newId}/json`)).State || {};

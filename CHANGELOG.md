@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.1.17 (2 december 2026)
+
+- Containers bijwerken: de oude versie wordt eerst echt gestopt en gecontroleerd, ook als Docker of ZimaOS hem automatisch wil herstarten. Daardoor blijft een poort niet meer bezet door de oude container (de fout "Poort ... wordt al gebruikt door ...-dock-oud"). Bij een mislukte update komt de oude versie met zijn oorspronkelijke herstartregel terug.
+
 ## 3.1.16 (1 december 2026)
 
 - Containers: bijwerken loopt niet meer vast op een restant van een eerdere update. Bleef er een container met de naam `naam-dock-oud` achter (bijvoorbeeld één die nooit is gestart), dan faalde elke volgende update met "container name is already in use". Cockpit ruimt zo'n gestopt restant nu eerst zelf op. Draait die container nog, dan krijg je een duidelijke melding en blijft hij ongemoeid.
