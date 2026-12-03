@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.1.18 (3 december 2026)
+
+- Containers: het draaiende wieltje bij het bijwerken staat nu in het midden van de rij, op één lijn met de knoppen.
+
 ## 3.1.17 (2 december 2026)
 
 - Containers bijwerken: de oude versie wordt eerst echt gestopt en gecontroleerd, ook als Docker of ZimaOS hem automatisch wil herstarten. Daardoor blijft een poort niet meer bezet door de oude container (de fout "Poort ... wordt al gebruikt door ...-dock-oud"). Bij een mislukte update komt de oude versie met zijn oorspronkelijke herstartregel terug.
