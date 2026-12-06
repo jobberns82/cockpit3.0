@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.1.19 (6 december 2026)
+
+- Containers bijwerken: per container loopt nu maar één actie tegelijk. Kwamen er twee tegelijk (een tweede klik, Alles bijwerken of de automatische update), dan hernoemde de tweede dezelfde container nog eens en gaf dat de melding "Renaming a container with the same name as its current name", terwijl de eerste update gewoon slaagde. De tweede wordt nu rustig geweigerd, zonder foutmelding.
+
 ## 3.1.18 (3 december 2026)
 
 - Containers: het draaiende wieltje bij het bijwerken staat nu in het midden van de rij, op één lijn met de knoppen.

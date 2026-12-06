@@ -529,14 +529,23 @@ async function recreate(oldId, imageRef) {
   }
 }
 
+// Per container maar één actie tegelijk. De controle op de taakstatus alleen is niet genoeg: een container in de
+// wachtrij telt dan niet als bezig, en twee gelijktijdige updates hernoemen dezelfde container dan twee keer.
+const actief = new Set();
+async function exclusief(name, fn) {
+  if (actief.has(name)) throw new Error('Er loopt al een actie voor deze container');
+  actief.add(name);
+  try { return await fn(); } finally { actief.delete(name); }
+}
+
 async function updateOne(id, opts = {}) {
   const info = await docker('GET', `/containers/${id}/json`);
   const name = nameOf(info);
   if (isSelf({ Id: info.Id, Names: [info.Name] })) throw new Error('De containermotor wordt bijgewerkt via de knop Motor bijwerken.');
-  const cur = jobs.get(name);
-  if (cur && cur.state === 'bezig') throw new Error('Er loopt al een actie voor deze container');
+  if (actief.has(name)) throw new Error('Er loopt al een actie voor deze container');
   const ref = parseRef(info.Config.Image);
   if (ref.pinned) { setJob(name, 'fout', 'Vastgezet op een vaste versie'); throw new Error('Vastgezet'); }
+  return exclusief(name, async () => {
   setJob(name, 'bezig', 'Nieuwe versie ophalen…');
   try {
     // Bewaar de huidige versie onder een eigen naam, zodat terugzetten mogelijk blijft
@@ -558,6 +567,7 @@ async function updateOne(id, opts = {}) {
     notify('Update mislukt', `${name}: ${e.message}`, 'update-' + name);
     throw e;
   }
+  });
 }
 
 async function rollbackOne(id) {
@@ -565,9 +575,9 @@ async function rollbackOne(id) {
   const name = nameOf(info);
   const rb = state.rollback[name];
   if (!rb) throw new Error('Er is geen vorige versie beschikbaar');
-  const cur = jobs.get(name);
-  if (cur && cur.state === 'bezig') throw new Error('Er loopt al een actie voor deze container');
+  if (actief.has(name)) throw new Error('Er loopt al een actie voor deze container');
   const ref = parseRef(rb.ref);
+  return exclusief(name, async () => {
   setJob(name, 'bezig', 'Vorige versie terugzetten…');
   try {
     await docker('POST', `/images/${encodeURIComponent(rb.imageId)}/tag?repo=${encodeURIComponent(ref.pullFrom)}&tag=${encodeURIComponent(ref.tag)}`);
@@ -583,10 +593,11 @@ async function rollbackOne(id) {
     addHistory({ name, kind: 'rollback', ok: false, msg: e.message });
     throw e;
   }
+  });
 }
 
 // Zet containers vast in de wachtrij, zodat de pagina meteen kan tonen dat ze aan de beurt komen
-function queue(names) { for (const n of names) setJob(n, 'wacht', 'In wachtrij'); }
+function queue(names) { for (const n of names) if (!actief.has(n)) setJob(n, 'wacht', 'In wachtrij'); }
 // Een taak die nooit begon (bijvoorbeeld omdat de container intussen weg is) mag niet eeuwig in de wachtrij blijven staan
 function release(name, msg) { const j = jobs.get(name); if (j && j.state === 'wacht') setJob(name, 'fout', msg); }
 
