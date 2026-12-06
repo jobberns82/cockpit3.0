@@ -59,6 +59,9 @@ class Fake(BaseHTTPRequestHandler):
         if self.path == "/api/nginx/proxy-hosts":
             D["hosts"].append({**body, "id": 99, "enabled": True})
             return self.reply({"id": 99}, 201)
+        if self.path == "/api/nginx/redirection-hosts":
+            D["redirects"].append({**body, "id": 98, "enabled": True})
+            return self.reply({"id": 98}, 201)
         if self.path.endswith("/access/policies"):
             number = f"p-nieuw{len(D['policies'])}"
             D["policies"][number] = {**body, "id": number, "reusable": True, "app_count": 0}
@@ -107,7 +110,7 @@ class Fake(BaseHTTPRequestHandler):
             else:
                 D["policies"].pop(last, None)
             return self.reply({"success": True, "result": {"id": last}})
-        key = "hosts" if "proxy-hosts" in self.path else "dns"
+        key = "redirects" if "redirection-hosts" in self.path else "hosts" if "proxy-hosts" in self.path else "dns"
         D[key][:] = [x for x in D[key] if str(x.get("id")) != last]
         self.reply({"success": True} if key == "dns" else True)
 
@@ -121,6 +124,8 @@ class Fake(BaseHTTPRequestHandler):
             return self.reply({"success": False}, 403)
         if path == "/api/nginx/proxy-hosts":
             return self.reply(D["hosts"])
+        if path == "/api/nginx/redirection-hosts":
+            return self.reply(D["redirects"])
         if path == "/api/nginx/certificates":
             return self.reply(D["certs"])
         if "/access/apps/" in path:
@@ -398,6 +403,59 @@ class ActionTest(ServerTest):
         self.assertNotIn(name, self.routes())
         self.assertEqual([r["id"] for r in D["dns"] if r["name"] == name], ["mx"])
         self.assertFalse([h for h in D["hosts"] if name in h["domain_names"]])
+
+    def test_redirect_add(self):
+        name = f"kort.{demo.DOMAIN}"
+        result = self.act("redirect_add", host=name, to=f"https://fotos.{demo.DOMAIN}/", code=302, keep=True)
+        self.assertTrue(result["ok"], result)
+        host = D["redirects"][-1]
+        self.assertEqual((host["domain_names"], host["forward_scheme"], host["forward_domain_name"],
+                          host["forward_http_code"], host["preserve_path"], host["certificate_id"], host["ssl_forced"]),
+                         ([name], "https", f"fotos.{demo.DOMAIN}", 302, True, 1, True))
+        self.assertEqual(self.writes(), [("POST", "/api/nginx/redirection-hosts")])
+        shown = {r["domains"][0]: r for r in self.call("/api/overview")[1]["redirects"]}
+        self.assertEqual(shown[name]["to"], f"https://fotos.{demo.DOMAIN}")
+
+    def test_redirect_add_refuses_without_writing(self):
+        D["certs"][0]["expires_on"] = "2999-01-01T00:00:00Z"
+        known = f"foto.{demo.DOMAIN}"
+        for body in ({"host": known, "to": "voorbeeld.nl"},                      # bestaat al als doorverwijzing
+                     {"host": f"fotos.{demo.DOMAIN}", "to": "voorbeeld.nl"},     # bestaat al als proxy host
+                     {"host": "a.voorbeeld.nl", "to": "a.voorbeeld.nl"},         # naar zichzelf
+                     {"host": "a.voorbeeld.nl", "to": "https://b.nl/pad"},       # NPM kent geen pad
+                     {"host": "a.voorbeeld.nl", "to": "b.nl:8080"},
+                     {"host": "a.voorbeeld.nl", "to": "b.nl", "code": 200},
+                     {"host": "geen-punt", "to": "b.nl"},
+                     {"host": "a.ander.nl", "to": "b.nl"},                       # geen certificaat voor dit domein
+                     {"host": "", "to": "b.nl"}):
+            self.assertFalse(self.act("redirect_add", **body)["ok"], body)
+        self.assertEqual(self.writes(), [])
+        # zonder certificaat mag alleen als dat uitdrukkelijk is gekozen
+        self.assertTrue(self.act("redirect_add", host="a.ander.nl", to="b.nl", certificate="none")["ok"])
+        host = D["redirects"][-1]
+        self.assertEqual((host["certificate_id"], host["ssl_forced"], host["forward_scheme"]), (0, False, "auto"))
+
+    def test_redirect_add_rolls_back_and_demo(self):
+        FAIL.add(("POST", "redirection-hosts"))
+        before = len(D["redirects"])
+        self.assertFalse(self.act("redirect_add", host=f"kort.{demo.DOMAIN}", to="b.nl")["ok"])
+        self.assertEqual(len(D["redirects"]), before)
+
+    def test_redirect_delete(self):
+        name = f"foto.{demo.DOMAIN}"
+        self.assertFalse(self.act("redirect_delete", host=name, id=1, confirm="fout")["ok"])
+        self.assertFalse(self.act("redirect_delete", host=name, id=2, confirm=name)["ok"])  # id hoort niet bij de naam
+        self.assertEqual(self.writes(), [])
+        self.assertTrue(self.act("redirect_delete", host=name, id=1, confirm=name)["ok"])
+        self.assertEqual([h["id"] for h in D["redirects"]], [2])
+
+    def test_missing_redirect_permission_keeps_the_rest(self):
+        DENY.add("redirection-hosts")
+        result = self.call("/api/overview")[1]
+        self.assertIsNone(result["redirects"])
+        self.assertIn("Redirection Hosts", result["redirect_error"])
+        self.assertTrue(result["complete"])
+        self.assertTrue(result["services"])
 
     def test_delete_keeps_shared_host(self):
         name = f"fotos.{demo.DOMAIN}"

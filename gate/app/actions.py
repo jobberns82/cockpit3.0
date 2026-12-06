@@ -15,7 +15,28 @@ log = logging.getLogger("gate")
 TITLES = {"add": "Dienst toegevoegd", "edit": "Dienst bewerkt", "enable": "Externe toegang hervat",
           "disable": "Externe toegang gestopt", "delete": "Dienst verwijderd", "revoke": "Sessies ingetrokken",
           "login": "Toegang opgeslagen", "unlock": "Toegangscontrole verwijderd",
-          "stop": "Noodstop geactiveerd", "resume": "Alle externe toegang hervat", "check": None}
+          "stop": "Noodstop geactiveerd", "resume": "Alle externe toegang hervat", "check": None,
+          "redirect_add": "Doorverwijzing toegevoegd", "redirect_delete": "Doorverwijzing verwijderd"}
+
+HOSTNAME = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}")
+REDIRECT_CODES = (301, 302, 307, 308)
+
+
+def covers(names, name):
+    """Past dit certificaat bij deze naam? Een sterretje dekt precies één niveau."""
+    return any(n.lower() == name or (n.startswith("*.") and "." in name and name.split(".", 1)[1] == n.lower()[2:])
+               for n in names or [])
+
+
+def valid_days(cert, now=None):
+    now = now or datetime.now(timezone.utc)
+    try:
+        expires = datetime.fromisoformat(str(cert.get("expires_on")).replace("Z", "+00:00"))
+    except ValueError:
+        return -1
+    if expires.tzinfo is None:
+        expires = expires.replace(tzinfo=timezone.utc)
+    return int((expires - now).total_seconds() // 86400)
 
 
 class Paused:
@@ -429,6 +450,73 @@ class Actions:
             run.note("Proxy host in NPM bestond al", "ok")
         world.add_dns(run, name, tunnel["id"])
         world.add_route(run, name, tunnel["id"], [{"hostname": name, "service": service, "originRequest": options}])
+
+    def _npm(self):
+        """Alleen NPM, voor wijzigingen die Cloudflare niet nodig hebben."""
+        cfg = self.config.get()
+        if cfg["demo"]:
+            raise Stop("In de demostand wordt niets gewijzigd.")
+        if not all(cfg[k] for k in ("npm_url", "npm_email", "npm_password")):
+            raise Stop("Vul eerst de NPM-inlog in bij Instellingen.")
+        return Npm(cfg["npm_url"], cfg["npm_email"], cfg["npm_password"]), urlsplit(cfg["npm_url"]).hostname
+
+    def redirect_add(self, run, body):
+        """Een doorverwijzing (redirection host) maken via de NPM-API. Er verandert niets in Cloudflare."""
+        npm, npm_ip = self._npm()
+        name = str(body.get("host") or "").strip().lower()
+        if not HOSTNAME.fullmatch(name) or len(name) > 253:
+            raise Stop("Vul een volledige domeinnaam in die doorverwijst, bijvoorbeeld foto.voorbeeld.nl.")
+        target = str(body.get("to") or "").strip().lower()
+        scheme = str(body.get("scheme") or "auto")
+        if "://" in target:
+            parts = urlsplit(target)
+            if parts.scheme not in ("http", "https") or parts.path.strip("/") or parts.query or parts.fragment \
+                    or parts.port or parts.username:
+                raise Stop("NPM verwijst door naar een domein, zonder pad of poort. Vul bijvoorbeeld https://voorbeeld.nl in.")
+            scheme, target = parts.scheme, parts.hostname or ""
+        if scheme not in ("auto", "http", "https"):
+            scheme = "auto"
+        if not HOSTNAME.fullmatch(target):
+            raise Stop("Vul het domein in waar naartoe wordt verwezen, bijvoorbeeld voorbeeld.nl.")
+        if target == name:
+            raise Stop("Een naam kan niet naar zichzelf verwijzen.")
+        try:
+            code = int(body.get("code") or 301)
+        except (TypeError, ValueError):
+            code = 0
+        if code not in REDIRECT_CODES:
+            raise Stop("Kies 301, 302, 307 of 308.")
+        hosts, certs = npm.read()
+        existing = npm.redirections()
+        if any(name in [d.lower() for d in h.get("domain_names") or []] for h in [*hosts, *existing]):
+            raise Stop(f"{name} bestaat al in NPM.")
+        chosen = str(body.get("certificate") or "")
+        secure = chosen != "none"
+        fitting = [c for c in certs if valid_days(c) >= 0 and covers(c.get("domain_names"), name)]
+        if chosen not in ("", "none"):
+            fitting = [c for c in fitting if str(c["id"]) == chosen]
+            if not fitting:
+                raise Stop(f"Het gekozen certificaat is niet geldig voor {name}.")
+        if secure and not fitting:
+            raise Stop(f"NPM heeft geen geldig certificaat voor {name}. Kies Geen certificaat (alleen http) of maak er eerst een in NPM.")
+        number = max(fitting, key=valid_days)["id"] if secure else 0
+        host = {"domain_names": [name], "forward_scheme": scheme, "forward_domain_name": target,
+                "forward_http_code": code, "preserve_path": body.get("keep") is True, "certificate_id": number,
+                "ssl_forced": secure, "hsts_enabled": False, "hsts_subdomains": False, "http2_support": secure,
+                "block_exploits": True, "advanced_config": "", "meta": {}}
+        run.do("Doorverwijzing in NPM aangemaakt", lambda: npm.create_redirection(host), npm.delete_redirection)
+        run.note(f"Werkt de naam intern nog niet? Laat {name} in je thuis-DNS (zoals AdGuard Home) naar {npm_ip} wijzen.", "ok")
+
+    def redirect_delete(self, run, body):
+        npm, _ = self._npm()
+        name = str(body.get("host") or "").strip().lower()
+        if str(body.get("confirm") or "").strip().lower() != name:
+            raise Stop("De getypte naam klopt niet. Er is niets verwijderd.")
+        found = [h for h in npm.redirections() if str(h.get("id")) == str(body.get("id"))
+                 and name in [d.lower() for d in h.get("domain_names") or []]]
+        if len(found) != 1:
+            raise Stop("Deze doorverwijzing bestaat niet meer. Ververs het overzicht.")
+        run.do("Doorverwijzing in NPM verwijderd", lambda: npm.delete_redirection(found[0]["id"]))
 
     def disable(self, run, body):
         world = World(self.config.get())

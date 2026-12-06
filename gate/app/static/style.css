@@ -44,6 +44,7 @@ h4 { margin:0 0 4px; font-size:17px; }
 .row small { text-align:right; max-width:45%; }
 .grow { flex:1; min-width:0; }
 .empty { color:var(--soft); margin:12px 0; }
+.section-head { margin-top:26px; justify-content:space-between; } .section-head h3 { margin:0; }
 .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:14px; } .toolbar input { flex:1; min-width:180px; margin:0; }
 .filters { display:flex; flex-wrap:wrap; gap:4px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:4px; }
 .filters button { border:0; background:none; color:var(--soft); font-size:.9rem; padding:7px 13px; border-radius:6px; }

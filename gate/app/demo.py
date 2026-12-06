@@ -30,6 +30,12 @@ def data():
            for ago, mail, app, ok in (({"hours": 1}, "jij@voorbeeld.nl", "fotos", True),
                                       ({"hours": 9}, "onbekend@example.com", "files", False),
                                       ({"days": 2}, "jij@voorbeeld.nl", "films", True))]
+    redirects = [{"id": 1, "domain_names": [f"foto.{DOMAIN}"], "forward_scheme": "https",
+                  "forward_domain_name": f"fotos.{DOMAIN}", "forward_http_code": 301, "preserve_path": True,
+                  "certificate_id": 1, "enabled": True, "meta": {"nginx_online": True}},
+                 {"id": 2, "domain_names": ["oud-voorbeeld.nl", "www.oud-voorbeeld.nl"], "forward_scheme": "auto",
+                  "forward_domain_name": DOMAIN, "forward_http_code": 302, "preserve_path": False,
+                  "certificate_id": 0, "enabled": True, "meta": {"nginx_online": True}}]
     return {"domain": DOMAIN, "npm_address": NPM, "tunnels": tunnels, "dns": dns, "apps": apps, "policies": policies,
-            "hosts": hosts, "certs": certs, "logins": log,
+            "hosts": hosts, "certs": certs, "logins": log, "redirects": redirects,
             "dead": {(NPM, 8090): "closed"}}

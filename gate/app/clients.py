@@ -165,6 +165,19 @@ class Npm:
         denied = "Het NPM-account mag proxy hosts of certificaten niet bekijken."
         return self.call("GET", "/proxy-hosts", denied), self.call("GET", "/certificates", denied)
 
+    def redirections(self):
+        """Alle doorverwijzingen (redirection hosts) in NPM."""
+        return self.call("GET", "/redirection-hosts",
+                         "Het NPM-account mag Redirection Hosts niet bekijken. Zet Redirection Hosts op View of Manage.")
+
+    def create_redirection(self, host):
+        return self.call("POST", "/redirection-hosts",
+                         "Het NPM-account mag geen doorverwijzing aanmaken. Zet Redirection Hosts op Manage.", host)["id"]
+
+    def delete_redirection(self, number):
+        self.call("DELETE", f"/redirection-hosts/{int(number)}",
+                  "Het NPM-account mag geen doorverwijzing verwijderen. Zet Redirection Hosts op Manage.")
+
     def create_host(self, host):
         return self.call("POST", "/proxy-hosts", "Het NPM-account mag niets aanmaken. Zet Proxy Hosts op Manage.",
                          host)["id"]

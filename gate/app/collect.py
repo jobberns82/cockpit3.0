@@ -64,7 +64,8 @@ class Collector:
         if cfg["demo"]:
             data = demo.data()
         else:
-            data = dict.fromkeys(("tunnels", "dns", "apps", "hosts", "certs", "logins", "policies"))
+            data = dict.fromkeys(("tunnels", "dns", "apps", "hosts", "certs", "logins", "policies", "redirects",
+                                  "redirect_error"))
             data["domain"] = cfg["domain"]
             data["npm_address"] = urlsplit(cfg["npm_url"]).hostname if cfg["npm_url"] else None
             if not cfg["domain"]:
@@ -75,8 +76,15 @@ class Collector:
                 missing.append("NPM-inlog")
             # Alles tegelijk ophalen: de langzaamste bepaalt de wachttijd, niet de optelsom.
             with ThreadPoolExecutor(max_workers=8) as pool:
-                npm = None if "NPM-inlog" in missing else pool.submit(
-                    attempt, lambda: Npm(cfg["npm_url"], cfg["npm_email"], cfg["npm_password"]).read())
+                def read_npm():
+                    client = Npm(cfg["npm_url"], cfg["npm_email"], cfg["npm_password"])
+                    hosts, certs = client.read()
+                    try:  # zonder recht op doorverwijzingen blijft de rest gewoon werken
+                        return hosts, certs, client.redirections(), None
+                    except ApiError as e:
+                        return hosts, certs, None, str(e)
+
+                npm = None if "NPM-inlog" in missing else pool.submit(attempt, read_npm)
                 if cfg["domain"] and cfg["cf_token"]:
                     cf = Cloudflare(cfg["cf_token"])
                     ids = attempt(lambda: cf.zone(cfg["domain"]))
@@ -88,7 +96,7 @@ class Collector:
                         waiting = {key: pool.submit(attempt, read) for key, read in reads.items()}
                         data.update({key: job.result() for key, job in waiting.items()})
                 if npm and npm.result():
-                    data["hosts"], data["certs"] = npm.result()
+                    data["hosts"], data["certs"], data["redirects"], data["redirect_error"] = npm.result()
 
         # In de demo wordt niets op het netwerk geprobeerd.
         dead = data.get("dead") if cfg["demo"] else attempt(lambda: probe.dead(overview.targets(
@@ -100,15 +108,19 @@ class Collector:
                                                () if cfg["demo"] else self.paused.names() | self.stops.names(), dead) \
                 if data["domain"] else ([], [])
             certs = overview.certificates(data["certs"], data["hosts"], data["domain"])
-            return {"tunnels": tunnels, "services": services, "certificates": certs,
+            redirects = overview.redirections(data.get("redirects"))
+            broken = [{"level": "bad", "title": ", ".join(r["domains"]), "text": "NPM meldt een fout in deze doorverwijzing."}
+                      for r in redirects or [] if r["broken"]]
+            return {"tunnels": tunnels, "services": services, "certificates": certs, "redirects": redirects,
+                    "redirect_error": data.get("redirect_error"),
                     "logins": None if data["logins"] is None else overview.logins(data["logins"]),
-                    "attention": overview.attention(tunnels, services, certs)}
+                    "attention": overview.attention(tunnels, services, certs) + broken}
 
         result = attempt(process) or {"tunnels": [], "services": [], "certificates": [], "logins": None,
-                                      "attention": []}
+                                      "redirects": None, "redirect_error": None, "attention": []}
         complete = not missing and not errors
         result["policies"] = overview.policy_choices(data["policies"])
         result["stopped"] = 0 if cfg["demo"] else len(self.stops.names())
         return {**result, "domain": data["domain"], "npm_address": data["npm_address"], "demo": cfg["demo"], "missing": missing, "errors": sorted(set(errors)), "complete": complete,
-                "known": {k: data[k] is not None for k in ("tunnels", "dns", "apps", "hosts", "certs", "logins")},
+                "known": {k: data[k] is not None for k in ("tunnels", "dns", "apps", "hosts", "certs", "logins", "redirects")},
                 "time": time.time()}

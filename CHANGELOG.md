@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.1.20 (7 december 2026)
+
+- Toegang: doorverwijzingen (redirection hosts) in NPM. Onder Diensten staat een lijst met alle doorverwijzingen, je kunt er een aanmaken (naam, doel, soort 301/302/307/308, pad behouden, certificaat) en verwijderen. Alles loopt via de NPM-API en wordt teruggedraaid als het misgaat. Het NPM-account heeft Redirection Hosts nodig (View of Manage, voor aanmaken Manage); ontbreekt dat, dan blijft de rest van Toegang gewoon werken.
+
 ## 3.1.19 (6 december 2026)
 
 - Containers bijwerken: per container loopt nu maar één actie tegelijk. Kwamen er twee tegelijk (een tweede klik, Alles bijwerken of de automatische update), dan hernoemde de tweede dezelfde container nog eens en gaf dat de melding "Renaming a container with the same name as its current name", terwijl de eerste update gewoon slaagde. De tweede wordt nu rustig geweigerd, zonder foutmelding.

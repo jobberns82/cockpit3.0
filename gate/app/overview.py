@@ -281,6 +281,28 @@ def build(domain, tunnels, dns, apps, hosts, npm_address, paused=(), dead=None):
     return tunnel_cards, services
 
 
+CODES = {301: "permanent", 302: "tijdelijk", 307: "tijdelijk, methode blijft", 308: "permanent, methode blijft"}
+
+
+def redirections(items):
+    """Doorverwijzingen uit NPM in gewone taal; None als ze niet uitgelezen konden worden."""
+    if items is None:
+        return None
+    found = []
+    for item in items:
+        scheme = item.get("forward_scheme") or "auto"
+        target = item.get("forward_domain_name") or ""
+        code = item.get("forward_http_code") or 301
+        enabled = bool(item.get("enabled", True))
+        online = (item.get("meta") or {}).get("nginx_online")
+        found.append({"id": item.get("id"), "domains": [d.lower() for d in item.get("domain_names") or []],
+                      "to": target if scheme == "auto" else f"{scheme}://{target}", "code": code,
+                      "kind": CODES.get(code, str(code)), "keep": bool(item.get("preserve_path")),
+                      "enabled": enabled, "secure": bool(item.get("certificate_id")),
+                      "broken": enabled and online is False})
+    return sorted(found, key=lambda r: r["domains"])
+
+
 def certificates(certs, hosts, domain, now=None):
     """Certificaten die bij het domein horen of in gebruik zijn."""
     now = now or datetime.now(timezone.utc)

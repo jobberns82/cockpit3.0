@@ -82,6 +82,10 @@ function render() {
   $("emails").replaceChildren(...[...new Set((data.logins || []).map((l) => l.email))].filter((e) => e.includes("@"))
     .map((e) => { const option = el("option"); option.value = e; return option; }));
   $("addButton").hidden = data.demo || !data.complete;
+  $("redirectAdd").hidden = data.demo || !known.hosts || !known.redirects;
+  $("redirectList").replaceChildren(...(data.redirects === null
+    ? [empty(data.redirect_error || "Niet beschikbaar.")]
+    : data.redirects.length ? data.redirects.map(redirectRow) : [empty("Nog geen doorverwijzingen.")]));
   $("emergency").hidden = data.demo || !known.tunnels;
   $("resumeButton").hidden = !data.stopped;
   renderServices();
@@ -156,6 +160,7 @@ function ask({ title, text, ok, path, body, fields = [], confirm = "" }) {
   $("addFields").hidden = !fields.includes("add");
   $("npmField").hidden = !fields.includes("npm");
   $("loginFields").hidden = !fields.includes("login") && !fields.includes("add");
+  $("redirectFields").hidden = !fields.includes("redirect");
   $("ownField").hidden = true;
   $("dialogRemove").hidden = true;
   $("sharedField").hidden = true;
@@ -332,6 +337,38 @@ const askDelete = (s) => ask({ title: `${s.label} verwijderen`, ok: "Verwijderen
   fields: s.npm === "none" || s.npm === "skip" ? [] : ["npm"],
   text: "De tunnelroute en het bijbehorende DNS-record worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
   body: (f) => ({ host: s.host, confirm: f.confirm.value, delete_npm: f.delete_npm.checked }) });
+
+// Doorverwijzingen (redirection hosts in NPM)
+function redirectRow(r) {
+  const level = r.broken ? "bad" : r.enabled ? "ok" : "warn";
+  const text = `→ ${r.to} · ${r.code} ${r.kind}${r.keep ? " · pad behouden" : ""}${r.secure ? "" : " · alleen http"}`;
+  const node = row(level, r.domains.join(", "), text, r.enabled ? "" : "uit");
+  if (!data.demo) node.append(el("div", "icons", iconButton("trash", "Verwijderen", "danger", () => askRedirectDelete(r))));
+  return node;
+}
+
+const askRedirectDelete = (r) => ask({ title: `Doorverwijzing ${r.domains[0]} verwijderen`, ok: "Verwijderen",
+  path: "redirect_delete", confirm: r.domains[0],
+  text: "De doorverwijzing wordt uit NPM verwijderd. Bezoekers van deze naam worden daarna niet meer doorgestuurd. Dit kan niet ongedaan worden gemaakt.",
+  body: (f) => ({ host: r.domains[0], id: r.id, confirm: f.confirm.value }) });
+
+function askRedirectAdd() {
+  ask({ title: "Doorverwijzing toevoegen", ok: "Toevoegen", path: "redirect_add", fields: ["redirect"],
+    text: "Cockpit maakt de doorverwijzing aan in NPM. Cloudflare blijft ongewijzigd.",
+    body: (f) => ({ host: f.rname.value.trim().toLowerCase(), to: f.rto.value.trim(), code: f.rcode.value,
+      keep: f.rkeep.checked, certificate: f.rcert.value }) });
+  const form = $("dialogForm");
+  const covers = (c, name) => c.domains.some((d) => d.toLowerCase() === name
+    || (d.startsWith("*.") && name.includes(".") && name.split(".").slice(1).join(".") === d.toLowerCase().slice(2)));
+  const certificates = () => {
+    const name = form.rname.value.trim().toLowerCase();
+    setOptions(form.rcert, [["", "Automatisch (aanbevolen)"],
+      ...data.certificates.filter((c) => c.days >= 0 && covers(c, name)).map((c) => [String(c.id), `${c.name} · nog ${c.days} dagen`]),
+      ["none", "Geen certificaat (alleen http)"]], form.rcert.value);
+  };
+  form.rname.oninput = certificates;
+  certificates();
+}
 
 const MARKS = { ok: "ok", failed: "bad", undone: "warn", skipped: "warn", warn: "note" };
 
@@ -514,6 +551,7 @@ $("pushTypes").addEventListener("change", async () => {
 });
 
 $("addButton").addEventListener("click", () => askAdd());
+$("redirectAdd").addEventListener("click", askRedirectAdd);
 $("stopButton").addEventListener("click", askStop);
 $("resumeButton").addEventListener("click", askResume);
 $("dialogForm").addEventListener("submit", runAction);
