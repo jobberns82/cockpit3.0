@@ -464,6 +464,9 @@ class Actions:
         """Een doorverwijzing (redirection host) maken via de NPM-API. Er verandert niets in Cloudflare."""
         npm, npm_ip = self._npm()
         name = str(body.get("host") or "").strip().lower()
+        if "://" in name:  # een geplakt adres mag: alleen de naam telt
+            name = urlsplit(name).hostname or ""
+        name = name.rstrip("/")
         if not HOSTNAME.fullmatch(name) or len(name) > 253:
             raise Stop("Vul een volledige domeinnaam in die doorverwijst, bijvoorbeeld foto.voorbeeld.nl.")
         target = str(body.get("to") or "").strip().lower()
@@ -471,14 +474,22 @@ class Actions:
         if "://" in target:
             parts = urlsplit(target)
             if parts.scheme not in ("http", "https") or parts.path.strip("/") or parts.query or parts.fragment \
-                    or parts.port or parts.username:
-                raise Stop("NPM verwijst door naar een domein, zonder pad of poort. Vul bijvoorbeeld https://voorbeeld.nl in.")
-            scheme, target = parts.scheme, parts.hostname or ""
+                    or parts.username:
+                raise Stop("NPM verwijst door naar een adres, zonder pad. Vul bijvoorbeeld https://voorbeeld.nl "
+                           "of http://192.168.1.10:8080 in.")
+            scheme, target = parts.scheme, parts.netloc
         if scheme not in ("auto", "http", "https"):
             scheme = "auto"
-        if not HOSTNAME.fullmatch(target):
-            raise Stop("Vul het domein in waar naartoe wordt verwezen, bijvoorbeeld voorbeeld.nl.")
-        if target == name:
+        target = target.rstrip("/")
+        address, _, port = target.partition(":")
+        try:
+            ipaddress.ip_address(address)
+            is_ip = True
+        except ValueError:
+            is_ip = False
+        if not (is_ip or HOSTNAME.fullmatch(address)) or (port and not (port.isdecimal() and 0 < int(port) < 65536)):
+            raise Stop("Vul het adres in waar naartoe wordt verwezen, bijvoorbeeld voorbeeld.nl of 192.168.1.10:8080.")
+        if address == name:
             raise Stop("Een naam kan niet naar zichzelf verwijzen.")
         try:
             code = int(body.get("code") or 301)

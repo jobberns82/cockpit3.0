@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.1.21 (7 december 2026)
+
+- Toegang, doorverwijzingen: het doel mag nu ook een IP-adres met poort zijn (bijvoorbeeld http://192.168.1.10:8080), zoals NPM zelf ook toestaat. Een naam met http:// ervoor wordt gewoon geaccepteerd. Alleen een pad in het doel wordt nog geweigerd.
+
 ## 3.1.20 (7 december 2026)
 
 - Toegang: doorverwijzingen (redirection hosts) in NPM. Onder Diensten staat een lijst met alle doorverwijzingen, je kunt er een aanmaken (naam, doel, soort 301/302/307/308, pad behouden, certificaat) en verwijderen. Alles loopt via de NPM-API en wordt teruggedraaid als het misgaat. Het NPM-account heeft Redirection Hosts nodig (View of Manage, voor aanmaken Manage); ontbreekt dat, dan blijft de rest van Toegang gewoon werken.

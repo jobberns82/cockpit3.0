@@ -423,7 +423,8 @@ class ActionTest(ServerTest):
                      {"host": f"fotos.{demo.DOMAIN}", "to": "voorbeeld.nl"},     # bestaat al als proxy host
                      {"host": "a.voorbeeld.nl", "to": "a.voorbeeld.nl"},         # naar zichzelf
                      {"host": "a.voorbeeld.nl", "to": "https://b.nl/pad"},       # NPM kent geen pad
-                     {"host": "a.voorbeeld.nl", "to": "b.nl:8080"},
+                     {"host": "a.voorbeeld.nl", "to": "b.nl:99999"},
+                     {"host": "a.voorbeeld.nl", "to": "b.nl:abc"},
                      {"host": "a.voorbeeld.nl", "to": "b.nl", "code": 200},
                      {"host": "geen-punt", "to": "b.nl"},
                      {"host": "a.ander.nl", "to": "b.nl"},                       # geen certificaat voor dit domein
@@ -434,6 +435,15 @@ class ActionTest(ServerTest):
         self.assertTrue(self.act("redirect_add", host="a.ander.nl", to="b.nl", certificate="none")["ok"])
         host = D["redirects"][-1]
         self.assertEqual((host["certificate_id"], host["ssl_forced"], host["forward_scheme"]), (0, False, "auto"))
+
+    def test_redirect_to_address_with_port(self):
+        result = self.act("redirect_add", host=f"http://ping.{demo.DOMAIN}", to="http://192.168.2.3:6002", certificate="none")
+        self.assertTrue(result["ok"], result)
+        host = D["redirects"][-1]
+        self.assertEqual((host["domain_names"], host["forward_scheme"], host["forward_domain_name"]),
+                         ([f"ping.{demo.DOMAIN}"], "http", "192.168.2.3:6002"))
+        shown = {r["domains"][0]: r for r in self.call("/api/overview")[1]["redirects"]}
+        self.assertEqual(shown[f"ping.{demo.DOMAIN}"]["to"], "http://192.168.2.3:6002")
 
     def test_redirect_add_rolls_back_and_demo(self):
         FAIL.add(("POST", "redirection-hosts"))
