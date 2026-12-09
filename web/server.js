@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const net = require('net');
 const push = require('./push');
 
-const VERSIE = '3.1.21';
+const VERSIE = '3.1.22';
 const CFG = {
   poort: +process.env.C3_PORT || 5598,
   data: process.env.C3_DATA || '/data',

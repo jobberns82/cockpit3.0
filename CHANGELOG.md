@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.1.22 (9 december 2026)
+
+- Toegang, Dienst toevoegen: bovenaan staat een lijst met je containers. Kies je er een, dan worden naam en poort ingevuld, zodat je de poort niet hoeft te onthouden. De lijst komt uit Lokaal (containers met een gepubliceerde poort). Handmatig invullen blijft kunnen.
+
 ## 3.1.21 (7 december 2026)
 
 - Toegang, doorverwijzingen: het doel mag nu ook een IP-adres met poort zijn (bijvoorbeeld http://192.168.1.10:8080), zoals NPM zelf ook toestaat. Een naam met http:// ervoor wordt gewoon geaccepteerd. Alleen een pad in het doel wordt nog geweigerd.

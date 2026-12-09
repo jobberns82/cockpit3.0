@@ -247,6 +247,27 @@ async function loadLog() {
   } catch (e) { $("logList").replaceChildren(empty(e.message)); }
 }
 
+// De lijst met draaiende containers komt van Lokaal, zodat je geen poort hoeft te onthouden.
+async function fillContainers(form) {
+  let list = [];
+  try {
+    const response = await fetch("/local/api/services");
+    if (response.ok) list = ((await response.json()).services || []).filter((c) => c.source === "docker" && c.ports.length);
+  } catch { /* zonder lijst blijft handmatig invullen gewoon werken */ }
+  list.sort((a, b) => a.name.localeCompare(b.name));
+  $("containerField").hidden = !list.length;
+  setOptions(form.container, [["", "Kies een container…"],
+    ...list.map((c) => [c.name, `${c.name} · poort ${c.ports.join(", ")}`])], "");
+  form.container.onchange = () => {
+    const found = list.find((c) => c.name === form.container.value);
+    if (!found) return;
+    form.elements.name.value = found.name.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
+    form.port.value = found.ports[0];
+    $("portList").replaceChildren(...found.ports.map((p) => { const o = el("option"); o.value = p; return o; }));
+    form.elements.name.oninput();
+  };
+}
+
 function askAdd(service) {
   ask({ title: service ? "Externe toegang inschakelen" : "Dienst toevoegen", text: "", ok: service ? "Inschakelen" : "Toevoegen", path: "add", fields: ["add"],
     body: (f) => ({ outside: f.outside.checked, name: f.elements.name.value, port: f.port.value, scheme: f.scheme.value, host: f.host.value,
@@ -272,6 +293,8 @@ function askAdd(service) {
       : "Intern: alleen een proxy host in NPM. Cloudflare blijft ongewijzigd.";
   };
   $("outsideField").hidden = Boolean(service);
+  $("containerField").hidden = true;
+  if (!service) fillContainers(form);
   form.outside.checked = Boolean(service);
   form.outside.onchange = mode;
   mode();

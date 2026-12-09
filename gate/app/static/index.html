@@ -9,8 +9,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="/schil.css?v=3.1.21">
-<script src="/schil.js?v=3.1.21"></script>
+<link rel="stylesheet" href="/schil.css?v=3.1.22">
+<script src="/schil.js?v=3.1.22"></script>
 <script src="theme.js"></script>
 <title>Toegang · Cockpit</title>
 </head>
@@ -158,9 +158,10 @@
     <h2 id="dialogTitle"></h2>
     <p class="help" id="dialogText"></p>
     <div id="addFields">
+      <label id="containerField" hidden>Container<select name="container"></select></label>
       <label class="check" id="outsideField"><input type="checkbox" name="outside"> Extern bereikbaar (via Cloudflare)</label>
       <label id="nameField">Naam<span class="suffixed"><input name="name" autocapitalize="none" spellcheck="false" placeholder="files"><span id="suffix"></span></span></label>
-      <label>Poort<input name="port" inputmode="numeric" placeholder="8080"></label>
+      <label>Poort<input name="port" inputmode="numeric" placeholder="8080" list="portList"><datalist id="portList"></datalist></label>
       <label>Protocol<select name="scheme"><option value="http">http</option><option value="https">https</option></select></label>
       <label>IP-adres of hostnaam<input name="host" inputmode="decimal"></label>
       <label class="check"><input type="checkbox" name="websockets"> Websockets aan</label>
