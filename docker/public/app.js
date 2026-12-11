@@ -178,7 +178,7 @@ async function refresh() {
       toast(n ? `${n} ${n === 1 ? 'update' : 'updates'} beschikbaar` : 'Alle containers zijn actueel');
     }
     render();
-    if (view === 'settings') loadHistory();
+    if (!$('histModal').classList.contains('hidden')) loadHistory();
   } catch (e) {
     if (e.message !== 'Niet ingelogd') $('summary').textContent = 'Docker is niet bereikbaar: ' + e.message;
   }
@@ -340,22 +340,28 @@ function renderUpdates() {
   }).join('')}</div>`;
 }
 
-/* ---------- geschiedenis ---------- */
+/* ---------- recent bijgewerkt ---------- */
 let histSig = '';
+const fmtDatum = (ms) => { const d = new Date(ms); return d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }); };
 async function loadHistory() {
   try {
     const { history } = await api('GET', 'api/history');
-    const html = history.length ? history.slice(0, 15).map((h) => {
-      let what;
-      if (h.kind === 'rollback') what = h.ok ? 'Teruggezet naar de vorige versie' : 'Terugzetten mislukt';
-      else if (!h.ok) what = 'Bijwerken mislukt';
-      else what = h.from && h.to ? `${esc(verTxt(h.from))}<i class="pijl">→</i>${esc(verTxt(h.to))}` : 'Bijgewerkt';
-      const wie = h.ok && h.kind === 'update' ? (h.auto ? ' · automatisch' : '') : '';
-      return `<div class="histrow"><span class="when">${esc(fmtTime(h.at))}</span><span class="nm" title="${esc(h.name)}">${esc(h.name)}</span><span class="what"${h.msg ? ` title="${esc(h.msg)}"` : ''}>${what}${wie}</span><span class="pill ${h.ok ? 'ok' : 'bad'}"${h.msg ? ` title="${esc(h.msg)}"` : ''}>${h.ok ? 'Gelukt' : 'Mislukt'}</span></div>`;
-    }).join('') : 'Nog geen updates uitgevoerd.';
+    const html = history.length ? history.map((h) => {
+      const wie = h.kind === 'update' && h.ok && h.auto ? ' <small>auto</small>' : '';
+      let van, naar;
+      if (h.kind === 'rollback') { van = h.from ? esc(verTxt(h.from)) : ''; naar = h.ok ? 'Teruggezet' + (h.to ? ' naar ' + esc(verTxt(h.to)) : '') : 'Terugzetten mislukt'; }
+      else if (!h.ok) { van = h.from ? esc(verTxt(h.from)) : ''; naar = '<span class="fout">Mislukt</span>'; }
+      else { van = h.from ? esc(verTxt(h.from)) : '–'; naar = (h.to ? esc(verTxt(h.to)) : '–') + wie; }
+      return `<div class="histrow"><span class="when">${esc(fmtDatum(h.at))}</span><span class="nm" title="${esc(h.name)}">${esc(h.name)}</span><span class="van">${van}</span><i class="pijl">→</i><span class="naar"${h.msg ? ` title="${esc(h.msg)}"` : ''}>${naar}</span></div>`;
+    }).join('') : 'Nog niets bijgewerkt.';
     if (html !== histSig) { histSig = html; $('histList').innerHTML = html; }
-  } catch (_) { /* volgende keer opnieuw */ }
+  } catch (_) { $('histList').textContent = 'Kon de geschiedenis niet laden.'; }
 }
+function closeHist() { $('histModal').classList.add('hidden'); }
+$('histBtn').addEventListener('click', () => { $('histModal').classList.remove('hidden'); loadHistory(); });
+$('histClose').addEventListener('click', closeHist);
+$('histModal').addEventListener('click', (e) => { if (e.target === $('histModal')) closeHist(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('histModal').classList.contains('hidden')) closeHist(); });
 
 /* ---------- instellingen ---------- */
 function renderSettings() {
@@ -413,8 +419,9 @@ function showView(v) {
   sb.title = sb.ariaLabel = view === 'settings' ? 'Terug' : 'Beheer';
   sb.classList.toggle('ikoon', view === 'settings');
   $('search').classList.toggle('hidden', view === 'settings');
+  $('histBtn').classList.toggle('hidden', view === 'settings');
   render();
-  if (view === 'settings') { loadImages(); pushState(); loadHistory(); }
+  if (view === 'settings') { loadImages(); pushState(); }
   window.scrollTo(0, 0);
 }
 $('setBtn').addEventListener('click', () => showView(view === 'settings' ? 'containers' : 'settings'));

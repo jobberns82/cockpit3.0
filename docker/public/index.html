@@ -12,9 +12,9 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="style.css?v=3.2.1">
-<link rel="stylesheet" href="/schil.css?v=3.2.1">
-<script src="/schil.js?v=3.2.1"></script>
+<link rel="stylesheet" href="style.css?v=3.2.2">
+<link rel="stylesheet" href="/schil.css?v=3.2.2">
+<script src="/schil.js?v=3.2.2"></script>
 </head>
 <body>
 
@@ -35,6 +35,7 @@
     <div class="titel"><img src="logo.svg" alt=""><h1>Containers</h1><button id="reloadBtn" class="icoknop" title="Pagina verversen" aria-label="Pagina verversen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></div>
     <div class="kopknoppen">
       <input id="search" class="search" type="search" placeholder="Zoeken op naam of image">
+      <button id="histBtn" class="knop" title="Wat is er recent bijgewerkt, met oude en nieuwe versie">Recent bijgewerkt</button>
       <button id="setBtn" class="knop" title="Updates, geschiedenis en opruimen">Beheer</button>
       <button id="checkBtn" class="knop primair" title="Zoeken naar nieuwere versies van de images">Updates zoeken</button>
     </div>
@@ -42,10 +43,10 @@
 
   <main>
     <section id="view-containers">
+      <div id="list"></div>
       <div class="toolbar">
         <span id="summary" class="summary"></span>
       </div>
-      <div id="list"></div>
     </section>
 
     <section id="view-settings" class="hidden">
@@ -53,10 +54,6 @@
         <h2>Updates per container</h2>
         <p class="muted" id="updInfo"></p>
         <div id="updList" class="updbox"></div>
-      </div>
-      <div class="card pad" id="histCard">
-        <h2>Geschiedenis</h2>
-        <div id="histList" class="muted">Laden…</div>
       </div>
       <div class="card pad c3-weg">
         <h2>Automatisch controleren op updates</h2>
@@ -138,6 +135,14 @@
       <div class="modal-acts"><button id="upClose" class="knop klein">Verbergen</button></div>
     </div>
   </div>
+  <div id="histModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="histTitle">
+    <div class="modal-card breed">
+      <h2 id="histTitle">Recent bijgewerkt</h2>
+      <div class="histkop"><span>Datum en tijd</span><span>Container</span><span>Oude versie</span><span></span><span>Nieuwe versie</span></div>
+      <div id="histList" class="histlijst muted">Laden…</div>
+      <div class="modal-acts"><button id="histClose" class="knop klein">Sluiten</button></div>
+    </div>
+  </div>
   <div id="infoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
     <div class="modal-card">
       <h2 id="infoTitle">Info</h2>
@@ -145,7 +150,7 @@
       <div class="modal-acts"><button id="infoClose" class="knop klein">Sluiten</button></div>
     </div>
   </div>
-  <div class="voet"><span id="checkInfo" class="checkinfo"></span><span id="dockVer">Containers 3.2.1</span>
+  <div class="voet"><span id="checkInfo" class="checkinfo"></span><span id="dockVer">Containers 3.2.2</span>
     <div class="thema" id="thema"><button data-t="auto" title="Volgt de systeeminstelling">Auto</button><button data-t="light" title="Licht">☀︎</button><button data-t="dark" title="Donker">☾</button></div></div>
   </div>
 </div>
@@ -165,6 +170,6 @@
   <pre id="logBody" class="logs-body"></pre>
 </div>
 
-<script src="app.js?v=3.2.1"></script>
+<script src="app.js?v=3.2.2"></script>
 </body>
 </html>

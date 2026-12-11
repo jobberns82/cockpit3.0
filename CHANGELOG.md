@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.2.2 (11 december 2026)
+
+- Containers: nieuwe knop Recent bijgewerkt met datum en tijd, container, oude en nieuwe versie (het blok Geschiedenis bij Beheer is vervallen). De tekst 'x van y actief' staat nu onder de lijst.
+
 ## 3.2.1 (11 december 2026)
 
 - Loginscherm: logo en naam staan naast elkaar bovenin het venster, het venster is even breed als bij de andere apps, en onder het venster staan het versienummer en de Auto/licht/donker-schakelaar. Dock kreeg dezelfde schakelaar.
