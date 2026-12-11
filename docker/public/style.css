@@ -50,7 +50,9 @@ code { background: var(--pillbg); padding: 1px 5px; border-radius: 4px; font-siz
 .login-logo { width: 56px; height: 56px; margin: 0 auto; }
 .login-card h1 { margin: 0 0 4px; font-size: 22px; color: var(--text); }
 .login-card input { background: var(--field); color: var(--text); font: inherit; font-size: 15px; padding: 13px 14px; border: 1px solid var(--line); border-radius: 5px; }
-.login-versie { margin: 16px auto auto; text-align: center; font-size: 0.78rem; color: var(--muted); opacity: .8; font-variant-numeric: tabular-nums; }
+.login-voet { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 16px auto auto; }
+.login-voet .thema, .login-voet .thema button { border-radius: 999px; }
+.login-versie { text-align: center; font-size: 0.78rem; color: var(--muted); opacity: .8; font-variant-numeric: tabular-nums; }
 .err { color: var(--bad); min-height: 1.2em; margin: 0; font-size: 13px; }
 
 /* kop (zoals Faster en MyPad) */

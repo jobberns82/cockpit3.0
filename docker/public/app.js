@@ -578,15 +578,15 @@ function closeLogs() {
 
 /* thema */
 (function () {
-  const root = document.documentElement, box = document.getElementById('thema');
+  const root = document.documentElement, boxen = document.querySelectorAll('.thema');
   const cur = () => { try { return localStorage.getItem('dock_thema') || 'auto'; } catch (e) { return 'auto'; } };
-  const show = () => box.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.t === cur()));
-  box.addEventListener('click', (e) => {
+  const show = () => document.querySelectorAll('.thema button').forEach((b) => b.classList.toggle('on', b.dataset.t === cur()));
+  boxen.forEach((box) => box.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     try { localStorage.setItem('dock_thema', b.dataset.t); } catch (err) {}
     if (b.dataset.t === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', b.dataset.t);
     show();
-  });
+  }));
   show();
 })();
 

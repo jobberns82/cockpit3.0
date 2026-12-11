@@ -17,6 +17,7 @@
     document.querySelectorAll('.c3-thema button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
   }
   zet(lees());
+  window.c3Thema = { zet, lees };   // voor het loginscherm, dat geen menubalk heeft
   const pad = location.pathname;
   const deel = ['gebruik', 'schijven', 'containers', 'local', 'instellingen', 'meldingen', 'login'].find((d) => pad === '/' + d || pad.startsWith('/' + d + '/') || pad.startsWith('/' + d + '.')) || 'dashboard';
   doc.classList.add('c3', 'c3-' + deel);

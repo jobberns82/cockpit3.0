@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.2.1 (11 december 2026)
+
+- Loginscherm: logo en naam staan naast elkaar bovenin het venster, het venster is even breed als bij de andere apps, en onder het venster staan het versienummer en de Auto/licht/donker-schakelaar. Dock kreeg dezelfde schakelaar.
+
 ## 3.2.0 (11 december 2026)
 
 - Toegang (Cloudflare-tunnel en Nginx Proxy Manager, voorheen Gate) is helemaal verwijderd, op verzoek van Job. Weg zijn het tabblad, de container `cockpit3-gate` en alle code en koppelingen daarvan: de Python-motor, de API's onder `/gate/`, de tests, het vak Toegang op het dashboard, de sectie bij Instellingen en de back-up daarvan, de meldingen over tunnels en inlogpogingen, en de stijlen. Python en `cryptography` zitten niet meer in het image.
