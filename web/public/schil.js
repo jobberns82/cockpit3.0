@@ -13,21 +13,20 @@
       localStorage.setItem('disks_thema', JSON.stringify(t));
       localStorage.setItem('dock_thema', t);
       localStorage.setItem('theme', t);
-      localStorage.setItem('gate_thema', t);
     } catch { /* geen opslag */ }
     document.querySelectorAll('.c3-thema button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
   }
   zet(lees());
   const pad = location.pathname;
-  const deel = ['gebruik', 'schijven', 'containers', 'local', 'gate', 'instellingen', 'meldingen', 'login'].find((d) => pad === '/' + d || pad.startsWith('/' + d + '/') || pad.startsWith('/' + d + '.')) || 'dashboard';
+  const deel = ['gebruik', 'schijven', 'containers', 'local', 'instellingen', 'meldingen', 'login'].find((d) => pad === '/' + d || pad.startsWith('/' + d + '/') || pad.startsWith('/' + d + '.')) || 'dashboard';
   doc.classList.add('c3', 'c3-' + deel);
   const naarLogin = () => { if (deel !== 'login') location.replace('/login.html?naar=' + encodeURIComponent(location.pathname)); };
   const echt = window.fetch.bind(window);
   window.fetch = async (...a) => { const r = await echt(...a); if (r.status === 401 && deel !== 'login') naarLogin(); return r; };
   if (deel === 'login') return;
   addEventListener('DOMContentLoaded', () => {
-    const items = [['dashboard', '/', 'Dashboard'], ['gebruik', '/gebruik/', 'Gebruik'], ['schijven', '/schijven/', 'Schijven'], ['containers', '/containers/', 'Containers'], ['gate', '/gate/', 'Toegang'], ['local', '/local/', 'Lokaal']];
-    const nav = document.createElement('div');   // geen <nav>: Gate heeft eigen stijlen en knoppen daarop
+    const items = [['dashboard', '/', 'Dashboard'], ['gebruik', '/gebruik/', 'Gebruik'], ['schijven', '/schijven/', 'Schijven'], ['containers', '/containers/', 'Containers'], ['local', '/local/', 'Lokaal']];
+    const nav = document.createElement('div');   // geen <nav>: de eigen pagina's hebben stijlen en knoppen op <nav>
     nav.setAttribute('role', 'navigation');
     nav.className = 'c3-menu'; nav.setAttribute('aria-label', 'Hoofdmenu');
     nav.innerHTML = `<div class="c3-in"><a class="c3-merk" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M48 15A23 23 0 1 0 48 49" fill="none" stroke="var(--accent)" stroke-width="7.5" stroke-linecap="round"/><path d="M20 32h9l4-11 6 22 5-11h13" fill="none" stroke="var(--ok)" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Cock<b>pit</b></span></a>

@@ -1,5 +1,12 @@
 # Wijzigingen in Cockpit
 
+## 3.2.0 (11 december 2026)
+
+- Toegang (Cloudflare-tunnel en Nginx Proxy Manager, voorheen Gate) is helemaal verwijderd, op verzoek van Job. Weg zijn het tabblad, de container `cockpit3-gate` en alle code en koppelingen daarvan: de Python-motor, de API's onder `/gate/`, de tests, het vak Toegang op het dashboard, de sectie bij Instellingen en de back-up daarvan, de meldingen over tunnels en inlogpogingen, en de stijlen. Python en `cryptography` zitten niet meer in het image.
+- Dashboard: Snel openen is nu dubbel breed, zodat de vijf vakken netjes een rechthoek vormen.
+- Een oude back-up met een onderdeel Toegang kan nog steeds worden teruggezet; dat onderdeel wordt overgeslagen.
+- Op de server: verwijder de container `cockpit3-gate`. De map `/DATA/AppData/cockpit3/gate` (met het Cloudflare-token en NPM-wachtwoord) wordt niet meer gebruikt en kun je zelf verwijderen.
+
 ## 3.1.22 (9 december 2026)
 
 - Toegang, Dienst toevoegen: bovenaan staat een lijst met je containers. Kies je er een, dan worden naam en poort ingevuld, zodat je de poort niet hoeft te onthouden. De lijst komt uit Lokaal (containers met een gepubliceerde poort). Handmatig invullen blijft kunnen.

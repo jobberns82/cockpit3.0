@@ -86,20 +86,6 @@ html.c3-local #lk, html.c3-local #lock, html.c3-local #pinbox, html.c3-local .vo
 html.c3.c3-local { --panel: var(--card); --panel2: var(--hover); --fg: var(--text); --dim: var(--muted); --onacc: #fff; --glow: transparent; --url: var(--muted); --port: var(--text); --logo: var(--text); --sh: none; }
 html.c3-local h1 small { text-transform: none; letter-spacing: 0; font-size: .85rem; font-weight: 500; }
 html.c3-local .c3-menu a:hover { text-decoration: none; }
-/* Gate: eigen tabjes onder de menubalk, in dezelfde kleuren */
-html.c3.c3-gate { --soft: var(--muted); --field: #19212f; --onaccent: #fff; --green: var(--ok); --orange: var(--warn); --red: var(--bad); --grey: var(--muted); --shadow: none; }
-html.c3.c3.c3-gate[data-theme="light"] { --field: #f2f3f5; }
-@media (prefers-color-scheme: light) { html.c3.c3.c3-gate:not([data-theme="dark"]) { --field: #f2f3f5; } }
-html.c3.c3.c3-gate body > header { max-width: var(--c3-breed); margin: 0 auto 16px !important; }
-html.c3.c3.c3-gate body > main { max-width: var(--c3-breed); margin: 0 auto; }
-html.c3-gate body > header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-html.c3-gate body > header .title { flex: 1; }
-html.c3-gate body > header .theme, html.c3.c3 nav [data-tab="settings"], html.c3-gate #menu, html.c3-gate #login { display: none !important; }
-html.c3.c3-gate header nav:not([hidden]) { display: flex; position: static; flex-direction: row; order: 3; flex-basis: 100%; min-width: 0; overflow-x: auto; background: none; border: 0; box-shadow: none; padding: 0; gap: 4px; border-radius: 0; scrollbar-width: none; }
-html.c3.c3-gate header nav button { white-space: nowrap; padding: 7px 14px; border-radius: 6px; font-size: .9rem; border: 1px solid var(--line); }
-html.c3.c3-gate header nav button.active { background: var(--seg-on); color: var(--text); }
-@media (min-width: 900px) { html.c3-gate .halves { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-html.c3.c3-gate .primary { background: var(--accent); color: #fff; }
 
 /* eigen pagina's van het dashboard */
 .c3-pagina { max-width: var(--c3-breed); margin: 0 auto; font-size: 15px; line-height: 1.45; }

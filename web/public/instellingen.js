@@ -77,41 +77,6 @@
     },
   };
 
-  const SOORTEN = [['denied', 'Geweigerde inlogpoging'], ['tunnel', 'Tunnel niet verbonden'], ['open', 'Dienst extern zonder beveiliging'], ['cert', 'Certificaat verloopt binnenkort'], ['success', 'Geslaagde inlog']];
-  const toegang = {
-    knop: 'Opslaan en testen',
-    async laad() {
-      const [s, p] = await Promise.all([vraag('/gate/api/settings'), vraag('/gate/api/push').catch(() => null)]);
-      return { s, p };
-    },
-    teken({ s, p }) {
-      const tekst = (naam, label, extra) => `<label class="veld">${label}<input name="${naam}" ${extra}></label>`;
-      const geheim = (naam, label) => tekst(naam, label, `type="password" autocomplete="new-password" placeholder="${s[naam + '_set'] ? 'Opgeslagen (leeg laten om te houden)' : 'Nog niet ingevuld'}"`);
-      return `<h3>Koppelingen</h3><div class="velden">
-        ${tekst('domain', 'Domein', `value="${esc(s.domain)}" placeholder="voorbeeld.nl" autocapitalize="none" autocomplete="off"`)}
-        ${geheim('cf_token', 'Cloudflare API-token')}
-        ${tekst('npm_url', 'Adres van NPM (zelfde IP-adres als in je tunnelroutes)', `value="${esc(s.npm_url)}" placeholder="http://192.168.1.10:81" autocapitalize="none" autocomplete="off"`)}
-        ${tekst('npm_email', 'E-mailadres van het NPM-account', `type="email" value="${esc(s.npm_email)}" autocomplete="off"`)}
-        ${geheim('npm_password', 'Wachtwoord van het NPM-account')}
-        ${vink('demo', s.demo, 'Demomodus (voorbeeldgegevens)')}</div>
-        <p class="c3-sub" style="margin-top:10px">Nodige rechten van het Cloudflare-token: Cloudflare Tunnel (Edit), Access Apps and Policies (Edit), Access Audit Logs (Read), Access Organizations (Revoke), Zone (Read), DNS (Edit). NPM-account: Proxy Hosts (Manage), Certificates (View Only).</p>
-        <h3>Meldingen</h3>${p ? `<div class="vinken">${SOORTEN.map(([k, t]) => vink('soort:' + k, p.types[k], t)).join('')}</div><p class="c3-sub">De keuze geldt voor alle apparaten. Cockpit controleert elke twee minuten.</p>` : '<p class="c3-sub">De keuzes konden niet worden geladen.</p>'}`;
-    },
-    async bewaar(f, { p }, gewijzigd) {
-      if (p && SOORTEN.some(([k]) => gewijzigd('soort:' + k))) await vraag('/gate/api/push/types', { types: Object.fromEntries(SOORTEN.map(([k]) => [k, aan(f, 'soort:' + k)])) });
-      const velden = ['domain', 'cf_token', 'npm_url', 'npm_email', 'npm_password'];
-      if (![...velden, 'demo'].some(gewijzigd)) return;
-      await vraag('/gate/api/settings', { demo: aan(f, 'demo'), ...Object.fromEntries(velden.map((n) => [n, waarde(f, n)])) });
-      try {
-        let d = await vraag('/gate/api/overview?refresh=1');
-        for (let i = 0; d.updating && i < 20; i++) { await new Promise((r) => setTimeout(r, 1500)); d = await vraag('/gate/api/overview'); }
-        if (d.updating) return 'Opgeslagen. Het uitlezen loopt nog.';
-        if (d.complete) return 'Opgeslagen. Alles is uitgelezen.';
-        return { fout: [d.missing.length ? `Opgeslagen. Nog invullen: ${d.missing.join(', ')}.` : 'Opgeslagen.', ...d.errors].join(' ') };
-      } catch (e) { return { fout: `Opgeslagen, maar testen lukte niet: ${e.message}` }; }
-    },
-  };
-
   // diensten per stack; een stack met één container telt als los
   function groepen(diensten) {
     const docker = diensten.filter((s) => s.source === 'docker'), n = {}, g = new Map();
@@ -195,14 +160,13 @@
   }
   addEventListener('beforeunload', (e) => { if (open.size) { e.preventDefault(); e.returnValue = ''; } });
 
-  const DEF = { schijven, containers, toegang, lokaal };
+  const DEF = { schijven, containers, lokaal };
   const alle = Object.entries(DEF).map(([id, def]) => sectie(id, def));
   // pas na het laden staat de gevraagde sectie op haar uiteindelijke plek
   Promise.allSettled(alle).then(() => { const doel = location.hash && $(location.hash.slice(1)); if (doel) doel.scrollIntoView(); });
 
   /* ---------- back-up: downloaden en terugzetten, zonder wachtwoorden en tokens ---------- */
-  const NAMEN = { schijven: 'Schijven', containers: 'Containers', toegang: 'Toegang', lokaal: 'Lokaal' };
-  const GATE = ['domain', 'npm_url', 'npm_email'];
+  const NAMEN = { schijven: 'Schijven', containers: 'Containers', lokaal: 'Lokaal' };
   const eigenLogo = (f) => /^up-[a-z0-9-]+\.png$/.test(f);
   const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   const aantal = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
@@ -213,10 +177,6 @@
       const { containers: l, meta } = await vraag('/containers/api/containers?stil=1');
       const per = (k) => Object.fromEntries(l.filter((c) => !c.self).map((c) => [c.name, !!c[k]]));
       return { interval: meta.intervalMin, melden: meta.notifyUpdates, venster: meta.autoWindow, auto: per('auto'), herstellen: per('heal') };
-    },
-    async toegang() {
-      const s = await vraag('/gate/api/settings'), p = await vraag('/gate/api/push');
-      return { ...Object.fromEntries(GATE.map((k) => [k, s[k]])), demo: s.demo, meldingen: p.types };
     },
     async lokaal() {
       const s = await vraag('/local/api/services');
@@ -231,7 +191,6 @@
   const omschrijf = {
     schijven: (d) => `uitleesschema en ${aantal(Object.keys(d.namen || {}).length, 'eigen naam', 'eigen namen')}`,
     containers: (d) => `updates, ${Object.values(d.auto || {}).filter(Boolean).length}× Auto en ${Object.values(d.herstellen || {}).filter(Boolean).length}× Herstellen`,
-    toegang: (d) => `${d.domain || 'geen domein'} en meldingskeuzes`,
     lokaal: (d) => `${aantal((d.links || []).length, 'eigen link', 'eigen links')}, ${aantal((d.hidden || []).length, 'verborgen dienst', 'verborgen diensten')}, poorten, logo's en volgorde`,
   };
   // elke functie geeft eventueel een opmerking terug
@@ -252,14 +211,6 @@
         }
       }
       return weg.size ? `niet gevonden en overgeslagen: ${[...weg].join(', ')}` : '';
-    },
-    async toegang(d) {
-      const s = { demo: d.demo === true };
-      for (const k of GATE) if (d[k]) s[k] = d[k];
-      const na = await vraag('/gate/api/settings', s);
-      if (d.meldingen) await vraag('/gate/api/push/types', { types: d.meldingen });
-      const mist = [!na.cf_token_set && 'het Cloudflare-token', !na.npm_password_set && 'het NPM-wachtwoord'].filter(Boolean);
-      return mist.length ? `vul nog ${mist.join(' en ')} in` : '';
     },
     async lokaal(d) {
       for (const [f, data] of Object.entries(d.logos || {})) if (eigenLogo(f)) await vraag('/local/api/logo', { name: f.slice(3, -4), data });

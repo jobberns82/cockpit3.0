@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const net = require('net');
 const push = require('./push');
 
-const VERSIE = '3.1.22';
+const VERSIE = '3.2.0';
 const CFG = {
   poort: +process.env.C3_PORT || 5598,
   data: process.env.C3_DATA || '/data',
@@ -33,7 +33,7 @@ function schrijf(naam, data) {
 }
 
 // de onderdelen: adres in de browser -> motor
-const DELEN = { gebruik: 'cockpit', schijven: 'schijven', containers: 'docker', local: 'local', gate: 'gate' };
+const DELEN = { gebruik: 'cockpit', schijven: 'schijven', containers: 'docker', local: 'local' };
 const socketVan = (motor) => path.join(CFG.sockets, motor + '.sock');
 
 /* ---------- alleen thuis ---------- */
@@ -154,13 +154,13 @@ async function lokaal() {
 const top = (apps, waarde) => apps.map((a) => ({ naam: a.naam, waarde: waarde(a) })).filter((a) => a.waarde > 0).sort((a, b) => b.waarde - a.waarde).slice(0, 4);
 
 async function overzicht() {
-  const [m, s, d, poort, links] = await Promise.all([vraag('cockpit', '/api/nu'), vraag('schijven', '/api/status'), vraag('docker', '/api/containers?stil=1'), vraag('gate', '/api/overview'), lokaal()]);
+  const [m, s, d, links] = await Promise.all([vraag('cockpit', '/api/nu'), vraag('schijven', '/api/status'), vraag('docker', '/api/containers?stil=1'), lokaal()]);
   const aandacht = [];
   const let_ = (niveau, tekst, url) => aandacht.push({ niveau, tekst, url });
   if (!m) let_('fout', 'Metingen zijn niet bereikbaar', '/gebruik/');
   if (!s) let_('fout', 'Schijfcontrole is niet bereikbaar', '/schijven/');
   if (!d) let_('fout', 'Containerbeheer is niet bereikbaar', '/containers/');
-  const uit = { versie: VERSIE, aandacht, systeem: null, gebruik: null, schijven: null, containers: null, apps: null, toegang: null, lokaal: links };
+  const uit = { versie: VERSIE, aandacht, systeem: null, gebruik: null, schijven: null, containers: null, apps: null, lokaal: links };
   if (m) {
     const c = m.cpu || {}, r = m.ram || {}, g = m.gpu || {}, n = m.net || {};
     uit.systeem = { host: (m.systeem || {}).host || null, uptime: (m.systeem || {}).uptime ?? null };
@@ -199,16 +199,6 @@ async function overzicht() {
     for (const c of metFout) let_('let', `${c.name} is gestopt met een fout`, '/containers/');
     if (updates.length) let_('info', `${updates.length} ${updates.length === 1 ? 'update' : 'updates'} beschikbaar`, '/containers/');
   }
-  // Gate telt alleen mee als het is ingesteld; zolang het nog uitleest zegt het dashboard niets
-  if (poort && !poort.demo && !(poort.missing || []).length) {
-    for (const a of (poort.attention || []).slice(0, 5)) let_(a.level === 'bad' ? 'fout' : 'let', `${a.title}: ${a.text}`, '/gate/');
-  }
-  if (poort && !(poort.missing || []).length) {
-    const dienst = poort.services || [], cert = (poort.certificates || []).filter((c) => c.in_use && c.days != null).map((c) => c.days);
-    uit.toegang = { demo: !!poort.demo, extern: dienst.filter((x) => x.where === 'outside').length, intern: dienst.filter((x) => x.where !== 'outside').length,
-      tunnels: (poort.tunnels || []).map((t) => ({ naam: t.name, ok: t.state === 'ok', tekst: t.label })), certificaat: cert.length ? Math.min(...cert) : null,
-      meldingen: (poort.attention || []).length, inlog: (poort.logins || []).slice(0, 6).map((x) => ({ tijd: x.time, wie: x.email, waar: x.app, ok: !!x.allowed })) };
-  }
   const rang = { fout: 0, let: 1, info: 2 };
   aandacht.sort((a, b) => rang[a.niveau] - rang[b.niveau]);
   return uit;
@@ -245,7 +235,7 @@ const meldServer = http.createServer(async (req, res) => {
     if (req.method !== 'POST' || req.url !== '/melding') throw fout(404, 'Onbekend');
     const b = await body(req);
     const kort = (v, n) => String(v || '').slice(0, n);
-    const url = /^\/(gebruik|schijven|containers|local|gate)\//.test(b.url || '') ? kort(b.url, 200) : '/';
+    const url = /^\/(gebruik|schijven|containers|local)\//.test(b.url || '') ? kort(b.url, 200) : '/';
     log('Melding:', kort(b.titel, 100), '-', kort(b.tekst, 300));
     const bericht = { titel: kort(b.titel, 100) || 'Cockpit', tekst: kort(b.tekst, 500), url };
     onthoud(bericht);
@@ -333,7 +323,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { ok: true });
     }
 
-    const m = /^\/(gebruik|schijven|containers|local|gate)(\/.*)?$/.exec(p);
+    const m = /^\/(gebruik|schijven|containers|local)(\/.*)?$/.exec(p);
     if (m) {
       if (!m[2]) return naar(res, `/${m[1]}/`);
       return doorgeven(req, res, DELEN[m[1]], m[2] + url.search);

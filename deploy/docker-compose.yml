@@ -53,7 +53,7 @@ services:
     environment:
       DOCK_SELF: "cockpit3-docker"
       # volgorde: wat achteraan staat wordt het eerst bijgewerkt, het dashboard als laatste
-      DOCK_PROTECT: "cockpit3,cockpit3-metingen,cockpit3-gate"
+      DOCK_PROTECT: "cockpit3,cockpit3-metingen"
       TZ: "Europe/Amsterdam"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -61,22 +61,6 @@ services:
       - /DATA/AppData/cockpit3/run:/run/c3
     healthcheck:
       test: ["CMD", "node", "/app/gemeen/gezond.js", "docker"]
-      interval: 30s
-  # Gate: Cloudflare-tunnel en Nginx Proxy Manager. Geen netwerkpoort: alleen een socket.
-  gate:
-    image: ghcr.io/jobberns82/cockpit3:latest
-    container_name: cockpit3-gate
-    restart: unless-stopped
-    working_dir: /app/gate
-    command: ["python3", "-m", "app.server"]
-    environment:
-      TZ: "Europe/Amsterdam"
-      DATA_DIR: "/data"
-    volumes:
-      - /DATA/AppData/cockpit3/gate:/data
-      - /DATA/AppData/cockpit3/run:/run/c3
-    healthcheck:
-      test: ["CMD", "node", "/app/gemeen/gezond.js", "gate"]
       interval: 30s
 x-casaos:
   main: cockpit3
