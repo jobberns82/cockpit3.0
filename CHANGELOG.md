@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.2.3 (11 december 2026)
+
+- Containers op een smal scherm: de zoekbalk staat op een eigen regel en de knoppen Recent bijgewerkt, Beheer en Updates zoeken zijn even hoog en breken niet meer af.
+
 ## 3.2.2 (11 december 2026)
 
 - Containers: nieuwe knop Recent bijgewerkt met datum en tijd, container, oude en nieuwe versie (het blok Geschiedenis bij Beheer is vervallen). De tekst 'x van y actief' staat nu onder de lijst.
