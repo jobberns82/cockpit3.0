@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const net = require('net');
 const push = require('./push');
 
-const VERSIE = '3.3.0';
+const VERSIE = '3.3.1';
 const CFG = {
   poort: +process.env.C3_PORT || 5598,
   data: process.env.C3_DATA || '/data',
@@ -150,14 +150,22 @@ async function overzicht() {
   const let_ = (niveau, tekst, url) => aandacht.push({ niveau, tekst, url });
   if (!m) let_('fout', 'Metingen zijn niet bereikbaar', '/gebruik/');
   if (!s) let_('fout', 'Schijfcontrole is niet bereikbaar', '/schijven/');
-  const uit = { versie: VERSIE, aandacht, systeem: null, gebruik: null, schijven: null, apps: null };
+  const uit = { versie: VERSIE, aandacht, systeem: null, gebruik: null, schijven: null, containers: null, apps: null };
   if (m) {
     const c = m.cpu || {}, r = m.ram || {}, g = m.gpu || {}, n = m.net || {};
     uit.systeem = { host: (m.systeem || {}).host || null, uptime: (m.systeem || {}).uptime ?? null };
     const io = m.schijven || {};
     uit.gebruik = { cpu: c.totaal ?? null, temp: c.temp ?? null, load: (c.load || [])[0] ?? null, ram: r.pct ?? null, ramGebruikt: r.gebruikt ?? null, ramTotaal: r.totaal ?? null,
       gpu: g.pct ?? null, gpuTemp: g.temp ?? null, in: n.in ?? null, uit: n.uit ?? null, linksnelheid: (n.nic || {}).snelheid ?? null, lezen: io.lezen ?? null, schrijven: io.schrijven ?? null };
-    const apps = (m.apps || []).filter((a) => a.staat === 'running');
+    const alle = m.apps || [];
+    const ongezond = alle.filter((a) => a.staat === 'running' && a.gezondheid === 'unhealthy');
+    const herstart = alle.filter((a) => a.staat === 'restarting');
+    const metFout = alle.filter((a) => (a.staat === 'exited' || a.staat === 'dead') && a.exit && a.exit !== 137 && a.exit !== 143);
+    uit.containers = { totaal: alle.length, actief: alle.filter((a) => a.staat === 'running').length, problemen: ongezond.length + herstart.length + metFout.length };
+    for (const a of ongezond) let_('fout', `${a.naam} is niet gezond`, '/gebruik/');
+    for (const a of herstart) let_('fout', `${a.naam} herstart steeds`, '/gebruik/');
+    for (const a of metFout) let_('let', `${a.naam} is gestopt met een fout`, '/gebruik/');
+    const apps = alle.filter((a) => a.staat === 'running');
     uit.apps = { cpu: top(apps, (a) => a.cpu || 0), ram: top(apps, (a) => a.ram || 0), net: top(apps, (a) => (a.in || 0) + (a.uit || 0)), schijf: top(apps, (a) => (a.lezen || 0) + (a.schrijven || 0)) };
     for (const t of veelVerbruik(apps, r.totaal)) let_('let', t, '/gebruik/');
     if (c.temp >= 90) let_('fout', `Processor te heet (${Math.round(c.temp)} °C)`, '/gebruik/');

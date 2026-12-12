@@ -9,10 +9,10 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.3.0">
-<script src="/schil.js?v=3.3.0"></script>
+<link rel="stylesheet" href="/schil.css?v=3.3.1">
+<script src="/schil.js?v=3.3.1"></script>
 <style>
-  .rij { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .rij { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
   .vakken { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
   .c3-pagina .c3-kaart { margin: 0; padding: 14px 16px; }
   /* bovenste rij: ringen; een hele ring is 100%, bij netwerk en schijf de maximale snelheid */
@@ -51,8 +51,8 @@
     .vakken { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
     html.c3.c3-dashboard body { padding-bottom: 0; }
   }
-  @media (max-width: 1099px) { .rij { grid-template-columns: repeat(6, minmax(0, 1fr)); } .rij > * { grid-column: span 2; } .rij > :nth-child(n+4) { grid-column: span 3; } .vakken { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; } .vakken > :last-child { grid-column: 1 / -1; } }
-  @media (max-width: 700px) { .rij { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rij > *, .rij > :nth-child(n+4) { grid-column: auto; } .rij > :last-child { grid-column: 1 / -1; } .vakken > :last-child { grid-column: auto; } .tegelrij { flex-direction: column; gap: 6px; } .waarden { flex: none; max-width: 100%; text-align: center; } .vakken { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1099px) { .rij { grid-template-columns: repeat(3, minmax(0, 1fr)); } .vakken { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; } .vakken > :last-child { grid-column: 1 / -1; } }
+  @media (max-width: 700px) { .rij { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vakken > :last-child { grid-column: auto; } .tegelrij { flex-direction: column; gap: 6px; } .waarden { flex: none; max-width: 100%; text-align: center; } .vakken { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -88,14 +88,15 @@
   const regel = (stip, naam, rechts, url) => `<a class="regel" href="${esc(url)}"${url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}><span class="stip ${stip}"></span><span class="naam">${esc(naam)}</span><span class="r">${rechts}</span></a>`;
 
   function cijfers(d) {
-    const u = d.gebruik || {};
+    const u = d.gebruik || {}, c = d.containers;
     const netmax = u.linksnelheid || 1000;
     const procent = (titel, v, waarden) => kaart('/gebruik/', titel, ring([[v / 100, niveau(v)]], g(v) + '<small>%</small>'), waarden);
     return procent('CPU', u.cpu, [u.temp == null ? null : g(u.temp) + ' °C', u.load == null ? null : 'load ' + g(u.load, 2)])
       + procent('RAM', u.ram, u.ramTotaal ? [gib(u.ramGebruikt), 'van ' + gib(u.ramTotaal)] : [])
       + procent('GPU', u.gpu, u.gpuTemp == null ? [] : [g(u.gpuTemp) + ' °C', 'temp'])
       + kaart('/gebruik/', 'Netwerk', ring([[u.in / netmax, 'in'], [u.uit / netmax, 'uit']], snel_(u.in), 'Mbps ↓'), ['↑ ' + snel_(u.uit), 'upload'], `Buitenste ring download, binnenste upload. Vol is ${g(netmax)} Mbps.`)
-      + kaart('/gebruik/', 'Disk I/O', ring([[u.lezen / SCHIJFMAX, 'in'], [u.schrijven / SCHIJFMAX, 'uit']], snel_(u.lezen), 'MB/s lezen'), [snel_(u.schrijven), 'schrijven'], `Buitenste ring lezen, binnenste schrijven. Vol is ${SCHIJFMAX} MB/s.`);
+      + kaart('/gebruik/', 'Disk I/O', ring([[u.lezen / SCHIJFMAX, 'in'], [u.schrijven / SCHIJFMAX, 'uit']], snel_(u.lezen), 'MB/s lezen'), [snel_(u.schrijven), 'schrijven'], `Buitenste ring lezen, binnenste schrijven. Vol is ${SCHIJFMAX} MB/s.`)
+      + kaart('/gebruik/', 'Containers', ring([[c && c.totaal ? c.actief / c.totaal : 0, c && c.problemen ? 'let' : '']], c ? `${c.actief}<small>/${c.totaal}</small>` : '–', c ? 'actief' : ''), !c ? [] : [c.problemen ? `${c.problemen} ${c.problemen === 1 ? 'probleem' : 'problemen'}` : 'Alles goed']);
   }
   function verbruikers(a) {
     if (!a) return leeg('Niet bereikbaar');

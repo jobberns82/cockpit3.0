@@ -1,5 +1,10 @@
 # Wijzigingen in Cockpit
 
+## 3.3.1 (12 december 2026)
+
+- De tegel Containers staat weer op het dashboard (aantal actief en of er problemen zijn), en containerproblemen (niet gezond, herstart steeds, gestopt met een fout) staan weer bij Aandacht. Dit komt nu uit de metingen en verwijst naar Gebruik, waar je het verbruik per container ziet.
+- Het tabblad Containers (beheer en updates) en Lokaal blijven weg.
+
 ## 3.3.0 (12 december 2026)
 
 - Cockpit is nu puur inkijken: het tabblad Containers en het tabblad Lokaal zijn weggehaald, met alles wat eraan vastzat. Containers beheer je voortaan in Dock (bijwerken, herstarten, logs en terminal).
