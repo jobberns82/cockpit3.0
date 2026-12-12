@@ -45,7 +45,11 @@
   h1 .accent { background: linear-gradient(120deg, var(--accent2), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rechts { display: flex; align-items: center; gap: 10px; }
-  .stat { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); white-space: nowrap; margin-right: 10px; }
+  .stat { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); white-space: nowrap; margin-right: 10px; position: relative; cursor: pointer; }
+  .statlijst { position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; min-width: 220px; max-width: min(360px, 86vw); padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.25); white-space: normal; color: var(--text); }
+  @media (max-width: 640px) { .statlijst { right: auto; left: 0; } }
+  .statlijst div { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: 0.82rem; }
+  .statlijst i { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--warn); } .statlijst .e2 i { background: var(--bad); }
   .stat i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
   .stat.letop { color: var(--warn); } .stat.letop i { background: var(--warn); }
   .stat.fout { color: var(--bad); } .stat.fout i { background: var(--bad); }
@@ -325,8 +329,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.3.1">
-<script src="/schil.js?v=3.3.1"></script>
+<link rel="stylesheet" href="/schil.css?v=3.4.0">
+<script src="/schil.js?v=3.4.0"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -352,7 +356,7 @@
         <div style="min-width:0"><h1>Gebruik</h1><div class="sub" id="subtitel"></div></div>
       </div>
       <div class="rechts">
-        <span class="stat" id="stat" hidden><i></i><span id="statTekst"></span></span>
+        <span class="stat" id="stat" hidden><i></i><span id="statTekst"></span><div class="statlijst" id="statLijst" hidden></div></span>
         <span class="live" id="live"><i></i><span id="liveTekst">Live</span></span>
         <div class="thema" id="weergave" role="group" aria-label="Weergave">
           <button data-w="kolommen" title="Weergave met kolommen" aria-label="Kolommen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg><span>Kolommen</span></button>
@@ -495,8 +499,13 @@ function tekenStatusregel(d) {
   const el = $('stat'), hoogste = items.length ? items[0].e : 0;
   el.hidden = false; el.className = 'stat' + (hoogste === 2 ? ' fout' : hoogste === 1 ? ' letop' : '');
   $('statTekst').textContent = items.length ? items.slice(0, 2).map(i => i.tekst).join(' · ') + (items.length > 2 ? ` · +${items.length - 2}` : '') : 'Alles in orde';
-  el.title = items.length ? items.map(i => i.tekst).join('\n') : 'Geen bijzonderheden';
+  el.title = items.length ? 'Klik voor alle punten' : 'Geen bijzonderheden';
+  const lijst = $('statLijst');
+  lijst.innerHTML = items.map(i => `<div class="e${i.e}"><i></i>${esc(i.tekst)}</div>`).join('');
+  if (!items.length) lijst.hidden = true;
 }
+$('stat').addEventListener('click', (e) => { const l = $('statLijst'); if (l.innerHTML) l.hidden = !l.hidden; e.stopPropagation(); });
+document.addEventListener('click', () => { $('statLijst').hidden = true; });
 
 /* ---------- apps ---------- */
 const KLEIN = { cpu: 0.5, in: 0.05, uit: 0.05, lezen: 0.05, schrijven: 0.05 };
@@ -801,7 +810,7 @@ zetThema(thema());
 
 addEventListener('DOMContentLoaded', () => fetch('api/ik', { cache: 'no-store' }).then(r => { r.clone().json().then(j => { if (j && j.versie) $('inlogVersie').textContent = 'Cockpit ' + j.versie; }).catch(() => {}); return r.ok ? start() : toonInlog(); }).catch(toonInlog));   // pas nadat stapel.js geladen is
 </script>
-<script src="kolommen.js?v=3.3.1"></script>
-<script src="stapel.js?v=3.3.1"></script>
+<script src="kolommen.js?v=3.4.0"></script>
+<script src="stapel.js?v=3.4.0"></script>
 </body>
 </html>

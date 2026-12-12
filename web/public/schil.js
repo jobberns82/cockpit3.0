@@ -26,7 +26,7 @@
   window.fetch = async (...a) => { const r = await echt(...a); if (r.status === 401 && deel !== 'login') naarLogin(); return r; };
   if (deel === 'login') return;
   addEventListener('DOMContentLoaded', () => {
-    const items = [['dashboard', '/', 'Dashboard'], ['gebruik', '/gebruik/', 'Gebruik'], ['schijven', '/schijven/', 'Schijven']];
+    const items = [['gebruik', '/gebruik/', 'Gebruik'], ['schijven', '/schijven/', 'Schijven']];
     const nav = document.createElement('div');   // geen <nav>: de eigen pagina's hebben stijlen en knoppen op <nav>
     nav.setAttribute('role', 'navigation');
     nav.className = 'c3-menu'; nav.setAttribute('aria-label', 'Hoofdmenu');

@@ -1,5 +1,11 @@
 # Wijzigingen in Cockpit
 
+## 3.4.0 (12 december 2026)
+
+- Het Dashboard is weggehaald: het dubbelde Gebruik en Schijven. Gebruik is nu de beginpagina (`/` stuurt erheen) en het menu heeft Gebruik en Schijven.
+- De statusregel op Gebruik (bijvoorbeeld "2 containers met een probleem") is klikbaar en toont dan alle punten die aandacht vragen, ook op een telefoon.
+- Weg: `web/public/index.html` en de API `/api/overzicht` met alles wat alleen daarvoor diende.
+
 ## 3.3.1 (12 december 2026)
 
 - De tegel Containers staat weer op het dashboard (aantal actief en of er problemen zijn), en containerproblemen (niet gezond, herstart steeds, gestopt met een fout) staan weer bij Aandacht. Dit komt nu uit de metingen en verwijst naar Gebruik, waar je het verbruik per container ziet.

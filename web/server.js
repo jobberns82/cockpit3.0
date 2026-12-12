@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const net = require('net');
 const push = require('./push');
 
-const VERSIE = '3.3.1';
+const VERSIE = '3.4.0';
 const CFG = {
   poort: +process.env.C3_PORT || 5598,
   data: process.env.C3_DATA || '/data',
@@ -124,75 +124,10 @@ function vraag(motor, pad, headers = {}) {
   });
 }
 
-/* ---------- startscherm: samengevat uit de motoren ---------- */
-// een app valt op bij langdurig veel processor (deel van de hele processor) of veel geheugen
-const VEEL = { cpu: 50, cpuSeconden: 30, ram: 25 };
-const druk = new Map(); // app -> { sinds, laatst }
-function veelVerbruik(apps, ramTotaal) {
-  const nu = Date.now(), uit = [];
-  for (const a of apps) {
-    if (a.cpu >= VEEL.cpu) {
-      let x = druk.get(a.naam);
-      if (!x || nu - x.laatst > 20000) x = { sinds: nu };
-      x.laatst = nu; druk.set(a.naam, x);
-      if (nu - x.sinds >= VEEL.cpuSeconden * 1000) uit.push(`${a.naam} gebruikt veel CPU (${Math.round(a.cpu)}%)`);
-    } else druk.delete(a.naam);
-    const deel = ramTotaal ? 100 * a.ram / ramTotaal : 0;
-    if (deel >= VEEL.ram) uit.push(`${a.naam} gebruikt veel geheugen (${Math.round(deel)}%)`);
-  }
-  return uit;
-}
-const top = (apps, waarde) => apps.map((a) => ({ naam: a.naam, waarde: waarde(a) })).filter((a) => a.waarde > 0).sort((a, b) => b.waarde - a.waarde).slice(0, 4);
-
-async function overzicht() {
-  const [m, s] = await Promise.all([vraag('cockpit', '/api/nu'), vraag('schijven', '/api/status')]);
-  const aandacht = [];
-  const let_ = (niveau, tekst, url) => aandacht.push({ niveau, tekst, url });
-  if (!m) let_('fout', 'Metingen zijn niet bereikbaar', '/gebruik/');
-  if (!s) let_('fout', 'Schijfcontrole is niet bereikbaar', '/schijven/');
-  const uit = { versie: VERSIE, aandacht, systeem: null, gebruik: null, schijven: null, containers: null, apps: null };
-  if (m) {
-    const c = m.cpu || {}, r = m.ram || {}, g = m.gpu || {}, n = m.net || {};
-    uit.systeem = { host: (m.systeem || {}).host || null, uptime: (m.systeem || {}).uptime ?? null };
-    const io = m.schijven || {};
-    uit.gebruik = { cpu: c.totaal ?? null, temp: c.temp ?? null, load: (c.load || [])[0] ?? null, ram: r.pct ?? null, ramGebruikt: r.gebruikt ?? null, ramTotaal: r.totaal ?? null,
-      gpu: g.pct ?? null, gpuTemp: g.temp ?? null, in: n.in ?? null, uit: n.uit ?? null, linksnelheid: (n.nic || {}).snelheid ?? null, lezen: io.lezen ?? null, schrijven: io.schrijven ?? null };
-    const alle = m.apps || [];
-    const ongezond = alle.filter((a) => a.staat === 'running' && a.gezondheid === 'unhealthy');
-    const herstart = alle.filter((a) => a.staat === 'restarting');
-    const metFout = alle.filter((a) => (a.staat === 'exited' || a.staat === 'dead') && a.exit && a.exit !== 137 && a.exit !== 143);
-    uit.containers = { totaal: alle.length, actief: alle.filter((a) => a.staat === 'running').length, problemen: ongezond.length + herstart.length + metFout.length };
-    for (const a of ongezond) let_('fout', `${a.naam} is niet gezond`, '/gebruik/');
-    for (const a of herstart) let_('fout', `${a.naam} herstart steeds`, '/gebruik/');
-    for (const a of metFout) let_('let', `${a.naam} is gestopt met een fout`, '/gebruik/');
-    const apps = alle.filter((a) => a.staat === 'running');
-    uit.apps = { cpu: top(apps, (a) => a.cpu || 0), ram: top(apps, (a) => a.ram || 0), net: top(apps, (a) => (a.in || 0) + (a.uit || 0)), schijf: top(apps, (a) => (a.lezen || 0) + (a.schrijven || 0)) };
-    for (const t of veelVerbruik(apps, r.totaal)) let_('let', t, '/gebruik/');
-    if (c.temp >= 90) let_('fout', `Processor te heet (${Math.round(c.temp)} °C)`, '/gebruik/');
-    if (c.totaal >= 95) let_('let', `Processor zwaar belast (${Math.round(c.totaal)}%)`, '/gebruik/');
-    if (r.pct >= 95) let_('let', `Geheugen bijna vol (${Math.round(r.pct)}%)`, '/gebruik/');
-  }
-  if (s) {
-    uit.schijven = s.schijven.map((x) => {
-      const maten = (x.partities || []).filter((p) => p.totaal);
-      const totaal = maten.reduce((a, p) => a + p.totaal, 0), vrij = maten.reduce((a, p) => a + p.vrij, 0);
-      return { id: x.id, naam: x.naam, totaal: totaal || null, vrij: totaal ? vrij : null, temp: x.temp ?? null, slaapt: !!x.slaapt, smart: (x.extra || {}).smart || null, bezet: totaal ? Math.round(100 * (totaal - vrij) / totaal) : null };
-    });
-    for (const x of uit.schijven) {
-      if (x.smart === 'FAILED' && !(s.meldingen || []).some((m) => m.schijf === x.id && /gefaald/i.test(m.tekst))) let_('fout', `${x.naam}: S.M.A.R.T. gefaald`, '/schijven/#/schijf/' + x.id);
-      if (x.bezet >= 95) let_('let', `${x.naam} is bijna vol (${x.bezet}%)`, '/schijven/#/schijf/' + x.id);
-    }
-    for (const x of (s.meldingen || []).slice(0, 5)) let_(x.niveau === 'fout' ? 'fout' : 'let', `${x.naam}: ${x.tekst}`, '/schijven/#/schijf/' + x.schijf);
-  }
-  const rang = { fout: 0, let: 1, info: 2 };
-  aandacht.sort((a, b) => rang[a.niveau] - rang[b.niveau]);
-  return uit;
-}
-
 /* ---------- geschiedenis van de meldingen: de laatste 200, ook als geen apparaat is aangemeld ---------- */
 const MAX_MELDINGEN = 200;
 const geschiedenis = { volgende: 1, gezien: 0, lijst: [], ...lees('meldingen.json', {}) };
-// oude meldingen over Containers en Lokaal verwijzen naar pagina's die er niet meer zijn: die gaan naar het dashboard
+// oude meldingen over Containers en Lokaal verwijzen naar pagina's die er niet meer zijn: die gaan naar de beginpagina
 for (const m of geschiedenis.lijst) if (/^\/(containers|local)(\/|$)/.test(m.url || '')) m.url = '/';
 function onthoud(m) {
   geschiedenis.lijst.unshift({ id: geschiedenis.volgende++, tijd: Date.now(), ...m });
@@ -272,7 +207,6 @@ const server = http.createServer(async (req, res) => {
       throw fout(401, 'Niet ingelogd');
     }
     if (p === '/api/uitloggen' && req.method === 'POST') { sessies.delete(sessie); bewaarSessies(); res.setHeader('Set-Cookie', cookie(req, '', 0)); return json(res, 200, { ok: true }); }
-    if (p === '/api/overzicht') return json(res, 200, await overzicht());
     if (p === '/api/meldingen' && req.method === 'GET') return json(res, 200, { meldingen: geschiedenis.lijst, gezien: geschiedenis.gezien, maximum: MAX_MELDINGEN });
     if (p === '/api/meldingen/nieuw' && req.method === 'GET') return json(res, 200, { aantal: ongelezen() });
     if (p === '/api/meldingen/gezien' && req.method === 'POST') {
@@ -316,7 +250,7 @@ const server = http.createServer(async (req, res) => {
       return doorgeven(req, res, DELEN[m[1]], m[2] + url.search);
     }
     if (req.method !== 'GET') throw fout(404, 'Onbekend verzoek');
-    if (p === '/') return bestand(res, 'index.html');
+    if (p === '/') return naar(res, '/gebruik/');
     if (p === '/instellingen') return bestand(res, 'instellingen.html');
     if (p === '/meldingen') return bestand(res, 'meldingen.html');
     return bestand(res, p.slice(1));
