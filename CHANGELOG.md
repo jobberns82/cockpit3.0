@@ -1,5 +1,10 @@
 # Wijzigingen in Cockpit
 
+## 3.2.4 (12 december 2026)
+
+- Logo: in het menu en op het inlogscherm heeft het logo nu vaste kleuren (blauwe C, groene hartslijn), dus gelijk in licht en donker, zoals het tabbladicoon.
+- Apple touch icon en de iconen voor het manifest (192 en 512 px): opnieuw gemaakt met het logo op een heel licht vierkant, in plaats van transparant.
+
 ## 3.2.3 (11 december 2026)
 
 - Containers op een smal scherm: de zoekbalk staat op een eigen regel en de knoppen Recent bijgewerkt, Beheer en Updates zoeken zijn even hoog en breken niet meer af.
