@@ -19,14 +19,14 @@
   zet(lees());
   window.c3Thema = { zet, lees };   // voor het loginscherm, dat geen menubalk heeft
   const pad = location.pathname;
-  const deel = ['gebruik', 'schijven', 'containers', 'local', 'instellingen', 'meldingen', 'login'].find((d) => pad === '/' + d || pad.startsWith('/' + d + '/') || pad.startsWith('/' + d + '.')) || 'dashboard';
+  const deel = ['gebruik', 'schijven', 'instellingen', 'meldingen', 'login'].find((d) => pad === '/' + d || pad.startsWith('/' + d + '/') || pad.startsWith('/' + d + '.')) || 'dashboard';
   doc.classList.add('c3', 'c3-' + deel);
   const naarLogin = () => { if (deel !== 'login') location.replace('/login.html?naar=' + encodeURIComponent(location.pathname)); };
   const echt = window.fetch.bind(window);
   window.fetch = async (...a) => { const r = await echt(...a); if (r.status === 401 && deel !== 'login') naarLogin(); return r; };
   if (deel === 'login') return;
   addEventListener('DOMContentLoaded', () => {
-    const items = [['dashboard', '/', 'Dashboard'], ['gebruik', '/gebruik/', 'Gebruik'], ['schijven', '/schijven/', 'Schijven'], ['containers', '/containers/', 'Containers'], ['local', '/local/', 'Lokaal']];
+    const items = [['dashboard', '/', 'Dashboard'], ['gebruik', '/gebruik/', 'Gebruik'], ['schijven', '/schijven/', 'Schijven']];
     const nav = document.createElement('div');   // geen <nav>: de eigen pagina's hebben stijlen en knoppen op <nav>
     nav.setAttribute('role', 'navigation');
     nav.className = 'c3-menu'; nav.setAttribute('aria-label', 'Hoofdmenu');
@@ -48,24 +48,6 @@
     document.addEventListener('click', (e) => { if (!nav.contains(e.target)) open(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
     addEventListener('pageshow', () => open(false));
-    // rood bolletje bij Containers zolang er een update klaarstaat
-    const tab = nav.querySelector('.c3-tabs a[href="/containers/"]');
-    async function updates() {
-      if (document.hidden) return;
-      try {
-        const r = await fetch('/containers/api/containers?stil=1', { cache: 'no-store' });
-        if (!r.ok) return;
-        const n = ((await r.json()).containers || []).filter((c) => c.update && c.update.status === 'update').length;
-        const tekst = n ? `${n} ${n === 1 ? 'update' : 'updates'} beschikbaar` : '';
-        let stip = tab.querySelector('.c3-stip');
-        nav.classList.toggle('c3-heeft-update', n > 0);
-        if (!n) { if (stip) stip.remove(); tab.removeAttribute('title'); return; }
-        if (!stip) { stip = document.createElement('i'); stip.className = 'c3-stip'; stip.setAttribute('role', 'img'); tab.append(stip); }
-        stip.setAttribute('aria-label', tekst); tab.title = tekst;
-      } catch { /* geen verbinding: laat staan wat er stond */ }
-    }
-    updates(); setInterval(updates, 30000);
-    document.addEventListener('visibilitychange', updates);
     // rood bolletje bij het belletje zolang er een melding is die je nog niet hebt bekeken
     const bel = nav.querySelector('.c3-bel');
     async function meldingen() {

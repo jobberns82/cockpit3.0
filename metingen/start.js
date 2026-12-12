@@ -1,4 +1,4 @@
-// Start de onderdelen die de server uitlezen (metingen, schijven en Local), elk als eigen proces.
+// Start de onderdelen die de server uitlezen (metingen en schijven), elk als eigen proces.
 // Stopt er één, dan stopt de container en start Docker hem opnieuw.
 'use strict';
 const { spawn } = require('child_process');
@@ -7,7 +7,6 @@ const basis = (n) => path.join(process.env.C3_DATA || '/data', n);
 const delen = [
   ['cockpit', { COCKPIT_DATA: basis('cockpit') }],
   ['schijven', { DISKS_DATA: basis('schijven') }],
-  ['local', { DATA_DIR: basis('local') }],
 ];
 let stoppen = false;
 const kinderen = delen.map(([naam, env]) => {

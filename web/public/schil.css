@@ -39,7 +39,6 @@ html.c3.ios-app body::before, html.c3.ios-app::before { display: none; }
 .c3-tabs a:hover { color: var(--text); background: var(--hover); }
 .c3-tabs a.on { color: var(--text); background: var(--seg-on); box-shadow: inset 0 0 0 1px var(--line); }
 .c3-rechts { display: flex; align-items: center; gap: 8px; }
-.c3-menu .c3-tabs a { position: relative; } .c3-menu .c3-stip { position: absolute; top: 4px; right: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
 .c3-menu .c3-thema { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 3px; }
 .c3-menu .c3-thema button { border: 0; background: transparent; border-radius: 6px; padding: 5px 9px; font: inherit; font-size: .78rem; color: var(--muted); cursor: pointer; }
 .c3-menu .c3-thema button.on { background: var(--seg-on); color: var(--text); }
@@ -58,12 +57,11 @@ html.c3.ios-app body::before, html.c3.ios-app::before { display: none; }
   .c3-in { flex-wrap: wrap; gap: 0; min-height: 56px; justify-content: space-between; }
   .c3-menu .c3-ham { display: grid; place-items: center; position: relative; width: 40px; height: 40px; margin-right: -9px; padding: 0; background: transparent; border: 0; border-radius: 6px; color: var(--text); cursor: pointer; }
   .c3-menu .c3-ham svg { width: 24px; height: 24px; } .c3-menu .c3-ham .open, .c3-menu.open .c3-ham .dicht { display: none; } .c3-menu.open .c3-ham .open { display: inline; }
-  .c3-menu:is(.c3-heeft-update, .c3-heeft-melding):not(.open) .c3-ham::after { content: ""; position: absolute; top: 7px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
+  .c3-menu.c3-heeft-melding:not(.open) .c3-ham::after { content: ""; position: absolute; top: 7px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
   .c3-menu .c3-tabs, .c3-menu .c3-rechts { display: none; }
   .c3-menu.open { box-shadow: var(--schaduw); }
   .c3-menu.open .c3-tabs { display: flex; flex-direction: column; flex-basis: 100%; gap: 2px; overflow: visible; padding: 4px 0 8px; border-top: 1px solid var(--line); }
   .c3-menu.open .c3-tabs a { padding: 12px; font-size: 1rem; }
-  .c3-menu .c3-tabs .c3-stip { top: 50%; right: 14px; margin-top: -4px; }
   .c3-menu.open .c3-rechts { display: flex; flex-direction: column; align-items: stretch; flex-basis: 100%; gap: 2px; padding: 8px 0 12px; border-top: 1px solid var(--line); }
   .c3-menu .c3-tand, .c3-menu .c3-uit, .c3-menu .c3-rechts .c3-uit { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; height: auto; margin: 0; padding: 12px; font: inherit; font-size: 1rem; font-weight: 600; text-decoration: none; }
   .c3-menu .c3-label { display: inline; }
@@ -77,16 +75,6 @@ html.c3.ios-app body::before, html.c3.ios-app::before { display: none; }
 html.c3-gebruik #app .kop .logo, html.c3-gebruik #app .kop #thema, html.c3-gebruik #bel, html.c3-gebruik #uitloggen, html.c3-gebruik #inlog, html.c3-gebruik #inlogVersie { display: none !important; }
 /* Schijven */
 html.c3-schijven #loginView, html.c3-schijven #logo2, html.c3-schijven #uitlogKnop, html.c3-schijven .voet #thema, html.c3-schijven #instKnop { display: none !important; }
-/* Containers */
-html.c3-containers #login, html.c3-containers .kop .titel img, html.c3-containers .voet #thema, html.c3-containers .card:has(#logout), html.c3-containers #pushBtn, html.c3-containers #pushTest, html.c3-containers #pushInfo, html.c3-containers .c3-weg { display: none !important; }
-html.c3-containers .logs { z-index: 60; }
-
-/* Local */
-html.c3-local #lk, html.c3-local #lock, html.c3-local #pinbox, html.c3-local .voetrij, html.c3-local #ip, html.c3-local #pick, html.c3-local header h1 svg { display: none !important; }
-html.c3.c3-local { --panel: var(--card); --panel2: var(--hover); --fg: var(--text); --dim: var(--muted); --onacc: #fff; --glow: transparent; --url: var(--muted); --port: var(--text); --logo: var(--text); --sh: none; }
-html.c3-local h1 small { text-transform: none; letter-spacing: 0; font-size: .85rem; font-weight: 500; }
-html.c3-local .c3-menu a:hover { text-decoration: none; }
-
 /* eigen pagina's van het dashboard */
 .c3-pagina { max-width: var(--c3-breed); margin: 0 auto; font-size: 15px; line-height: 1.45; }
 .c3-pagina h2 { font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }

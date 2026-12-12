@@ -3,21 +3,21 @@
 - Eigenaar: Job. Altijd Nederlands. Rustig, één kleine genummerde stap tegelijk bij handelingen op de server; wacht op "done"/"check".
 - Job werkt zelf niet in deze repository: Claude doet alle wijzigingen, commits en versies.
 - Nooit wachtwoorden, tokens of gebruikersdata in de repository. In `deploy/docker-compose.yml` staan alleen voorbeeldwaarden.
-- Wat het is: Cockpit, Disks, Dock en Local samengevoegd (tabbladen Dashboard, Gebruik, Schijven, Containers, Lokaal; Instellingen sinds 3.1.4 als tandwiel rechtsboven). Local heet sinds 3.1.2 in het scherm Lokaal (map en adres bleven `local`); zichtbare diensten kies je per stack bij Instellingen. Gate (Toegang, Cloudflare en NPM) zat er van 3.1.0 tot 3.2.0 in en is op verzoek van Job helemaal weggehaald; niet terugbrengen zonder zijn verzoek.
-- Instellingen (sinds 3.1.9): alles staat op `web/public/instellingen.html` + `instellingen.js`, op volle breedte met een sectie per onderdeel. Niets wordt direct toegepast: pas na Opslaan. Nieuwe instellingen horen hier, niet op de losse pagina's. Containers heeft nog de knop Beheer (updates, geschiedenis, opruimen).
+- Wat het is: puur inkijken in de server (tabbladen Dashboard, Gebruik en Schijven; Instellingen sinds 3.1.4 als tandwiel rechtsboven). Containerbeheer (bijwerken, herstarten, logs, terminal) doet Dock, niet Cockpit. Gate (Toegang, Cloudflare en NPM) zat er van 3.1.0 tot 3.2.0 in, Containers en Lokaal (Local) van 3.1.0 tot 3.3.0; alles is op verzoek van Job helemaal weggehaald (ook de docker-motor en `metingen/local`); niet terugbrengen zonder zijn verzoek.
+- Instellingen (sinds 3.1.9): alles staat op `web/public/instellingen.html` + `instellingen.js`, op volle breedte met een sectie per onderdeel. Niets wordt direct toegepast: pas na Opslaan. Nieuwe instellingen horen hier, niet op de losse pagina's.
 - Meldingen (sinds 3.1.12): de hub bewaart de laatste 200 in `meldingen.json`, pagina `/meldingen` achter het belletje. Pauzeren van meldingen wil Job niet.
-- Back-up (sinds 3.1.12): downloaden en terugzetten bij Instellingen, via de bestaande API's van de motoren. Nooit wachtwoorden of tokens in dat bestand. Nieuwe instellingen ook hierin opnemen.
-- Dashboard (sinds 3.1.5): zes tegels en vijf vakken (Snel openen dubbel breed, sinds 3.2.0) die op een groot scherm samen in één venster passen, niets scrolt; wat niet past staat achter "nog … meer" (testen met 8 schijven, veel meldingen, updates en diensten, ook 1366×690).
+- Back-up (sinds 3.1.12): downloaden en terugzetten bij Instellingen, via de bestaande API's van de motoren (nu alleen Schijven; een oude back-up met Containers of Lokaal wordt dus voor dat deel genegeerd). Nooit wachtwoorden of tokens in dat bestand. Nieuwe instellingen ook hierin opnemen.
+- Dashboard (sinds 3.1.5): vijf tegels (CPU, RAM, GPU, Netwerk, Disk I/O) en drie vakken (Aandacht, Grootste verbruikers, Schijven; sinds 3.3.0) die op een groot scherm samen in één venster passen, niets scrolt; wat niet past staat achter "nog … meer" (testen met 8 schijven en veel meldingen, ook 1366×690).
 - Dashboard bovenste rij (sinds 3.1.14, door Job gekozen uit klokjes, ringen en grafiekjes): ringen. Netwerk vol = snelheid van de netwerkkaart (anders 1000 Mbps), Disk I/O vol = 500 MB/s. Op lage schermen kleinere ringen. Sinds 3.1.15 waarden rechts naast de ring (vaste breedte zodat de ringen uitlijnen), op een telefoon twee tegels naast elkaar met de waarde eronder.
 - Alle pagina's even breed (`--c3-breed` in `schil.css`), zelfde lettertype en de titel op dezelfde plek. Zo houden.
 - Tot 960 px breed (sinds 3.1.7): hamburgermenu rechtsboven.
 - Alleen lokaal: de controle op privé-adressen en Cloudflare-headers in `web/server.js` blijft.
-- Opbouw: `web/` (hub, enige poort, 5598 in de container, geen rechten), `metingen/cockpit`, `metingen/schijven` en `metingen/local`, `docker/`, `gemeen/` (sockets). Motoren krijgen nooit een netwerkpoort in de compose.
+- Opbouw: `web/` (hub, enige poort, 5598 in de container, geen rechten), `metingen/cockpit` en `metingen/schijven` (draaien samen in `cockpit3-metingen`; die leest ook de containers alleen-lezen voor de cijfers per container), `gemeen/` (sockets). Motoren krijgen nooit een netwerkpoort in de compose.
 - Eén menu en stijl via `web/public/schil.js` en `schil.css` (sinds 3.1.11 zakelijk: lichtgrijs in licht, sinds 3.1.13 heel donker blauwgrijs in donker (puur zwartgrijs beviel niet), kleine hoeken van 4 tot 10 px, geen pilvormen of kleurverloop op knoppen). Geen iframes.
 - Node zonder extra pakketten.
 - Meldingen lopen allemaal via de hub (`meldingen.sock`).
 - Schijven: alleen lezen, nooit iets op de schijven schrijven, slapende schijven niet wekken.
-- Na elke wijziging: versie ophogen (`VERSIE`, `web/server.js`, de serverbestanden van de motoren, `docker/package.json`, versies in de html en `?v=`), sectie `## X.Y.Z (datum)` bovenaan CHANGELOG.md, testen, commit + push, de GitHub-run controleren.
+- Na elke wijziging: versie ophogen (`VERSIE`, `web/server.js`, de serverbestanden van de motoren, versies in de html en `?v=`), sectie `## X.Y.Z (datum)` bovenaan CHANGELOG.md, testen, commit + push, de GitHub-run controleren.
 - Zichtbare wijzigingen eerst met een screenshot laten zien (licht en donker). Testen kan met `COCKPIT_DEMO=1`.
 - Image: `ghcr.io/jobberns82/cockpit3` (`latest` en versie) bij elke push naar main en elke 1e van de maand.
-- Op de server: containers `cockpit3`, `cockpit3-metingen`, `cockpit3-docker`, map `/DATA/AppData/cockpit3`, poort 5599 (5598 is bezet door Watch).
+- Op de server: containers `cockpit3` en `cockpit3-metingen` (de oude `cockpit3-docker` en `cockpit3-gate` bestaan niet meer), map `/DATA/AppData/cockpit3`, poort 5599 (5598 is bezet door Watch).

@@ -7,8 +7,7 @@ WORKDIR /app
 COPY gemeen/ /app/gemeen/
 COPY web/ /app/web/
 COPY metingen/ /app/metingen/
-COPY docker/ /app/docker/
-ENV TZ=Europe/Amsterdam C3_SOCKET_DIR=/run/c3 C3_DATA=/data DOCK_DATA=/data
+ENV TZ=Europe/Amsterdam C3_SOCKET_DIR=/run/c3 C3_DATA=/data
 LABEL org.opencontainers.image.title="Cockpit" org.opencontainers.image.version=$VERSIE \
       org.opencontainers.image.source="https://github.com/jobberns82/cockpit3.0" \
       org.opencontainers.image.vendor="© 2026 jobberns82. Alle rechten voorbehouden."

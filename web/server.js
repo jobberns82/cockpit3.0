@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const net = require('net');
 const push = require('./push');
 
-const VERSIE = '3.2.4';
+const VERSIE = '3.3.0';
 const CFG = {
   poort: +process.env.C3_PORT || 5598,
   data: process.env.C3_DATA || '/data',
@@ -33,7 +33,7 @@ function schrijf(naam, data) {
 }
 
 // de onderdelen: adres in de browser -> motor
-const DELEN = { gebruik: 'cockpit', schijven: 'schijven', containers: 'docker', local: 'local' };
+const DELEN = { gebruik: 'cockpit', schijven: 'schijven' };
 const socketVan = (motor) => path.join(CFG.sockets, motor + '.sock');
 
 /* ---------- alleen thuis ---------- */
@@ -142,25 +142,15 @@ function veelVerbruik(apps, ramTotaal) {
   }
   return uit;
 }
-// Lokaal kijkt per container in Docker; voor het startscherm hoeft dat niet elke paar seconden
-let lokaalBewaard = { tijd: 0, data: null };
-async function lokaal() {
-  if (Date.now() - lokaalBewaard.tijd > 30000) lokaalBewaard = { tijd: Date.now(), data: await vraag('local', '/api/services') };
-  const l = lokaalBewaard.data;
-  if (!l) { lokaalBewaard.tijd = 0; return null; }
-  const diensten = (l.services || []).filter((x) => !x.hidden).map((x) => ({ naam: x.name, poort: (l.overrides || {})[x.name] || (x.ports || [])[0] || null }));
-  return { ip: l.ip || '', diensten: diensten.filter((x) => x.poort), links: (l.links || []).map((x) => ({ naam: x.name, url: x.url, logo: x.logo })), logos: l.logos || [], logoMap: l.logoMap || {} };
-}
 const top = (apps, waarde) => apps.map((a) => ({ naam: a.naam, waarde: waarde(a) })).filter((a) => a.waarde > 0).sort((a, b) => b.waarde - a.waarde).slice(0, 4);
 
 async function overzicht() {
-  const [m, s, d, links] = await Promise.all([vraag('cockpit', '/api/nu'), vraag('schijven', '/api/status'), vraag('docker', '/api/containers?stil=1'), lokaal()]);
+  const [m, s] = await Promise.all([vraag('cockpit', '/api/nu'), vraag('schijven', '/api/status')]);
   const aandacht = [];
   const let_ = (niveau, tekst, url) => aandacht.push({ niveau, tekst, url });
   if (!m) let_('fout', 'Metingen zijn niet bereikbaar', '/gebruik/');
   if (!s) let_('fout', 'Schijfcontrole is niet bereikbaar', '/schijven/');
-  if (!d) let_('fout', 'Containerbeheer is niet bereikbaar', '/containers/');
-  const uit = { versie: VERSIE, aandacht, systeem: null, gebruik: null, schijven: null, containers: null, apps: null, lokaal: links };
+  const uit = { versie: VERSIE, aandacht, systeem: null, gebruik: null, schijven: null, apps: null };
   if (m) {
     const c = m.cpu || {}, r = m.ram || {}, g = m.gpu || {}, n = m.net || {};
     uit.systeem = { host: (m.systeem || {}).host || null, uptime: (m.systeem || {}).uptime ?? null };
@@ -186,19 +176,6 @@ async function overzicht() {
     }
     for (const x of (s.meldingen || []).slice(0, 5)) let_(x.niveau === 'fout' ? 'fout' : 'let', `${x.naam}: ${x.tekst}`, '/schijven/#/schijf/' + x.schijf);
   }
-  if (d) {
-    const l = d.containers;
-    const ongezond = l.filter((c) => c.state === 'running' && /\(unhealthy\)/.test(c.status || ''));
-    const herstart = l.filter((c) => c.state === 'restarting');
-    const metFout = l.filter((c) => c.state !== 'running' && c.state !== 'restarting' && /^Exited \((?!0\)|137\)|143\))\d+\)/.test(c.status || ''));
-    const updates = l.filter((c) => c.update && c.update.status === 'update');
-    uit.containers = { totaal: l.length, actief: l.filter((c) => c.state === 'running').length, updates: updates.length, bijwerken: updates.map((c) => c.name).sort(), gecontroleerd: (d.meta || {}).lastCheck || null,
-      problemen: ongezond.length + herstart.length + metFout.length };
-    for (const c of ongezond) let_('fout', `${c.name} is niet gezond`, '/containers/');
-    for (const c of herstart) let_('fout', `${c.name} herstart steeds`, '/containers/');
-    for (const c of metFout) let_('let', `${c.name} is gestopt met een fout`, '/containers/');
-    if (updates.length) let_('info', `${updates.length} ${updates.length === 1 ? 'update' : 'updates'} beschikbaar`, '/containers/');
-  }
   const rang = { fout: 0, let: 1, info: 2 };
   aandacht.sort((a, b) => rang[a.niveau] - rang[b.niveau]);
   return uit;
@@ -207,6 +184,8 @@ async function overzicht() {
 /* ---------- geschiedenis van de meldingen: de laatste 200, ook als geen apparaat is aangemeld ---------- */
 const MAX_MELDINGEN = 200;
 const geschiedenis = { volgende: 1, gezien: 0, lijst: [], ...lees('meldingen.json', {}) };
+// oude meldingen over Containers en Lokaal verwijzen naar pagina's die er niet meer zijn: die gaan naar het dashboard
+for (const m of geschiedenis.lijst) if (/^\/(containers|local)(\/|$)/.test(m.url || '')) m.url = '/';
 function onthoud(m) {
   geschiedenis.lijst.unshift({ id: geschiedenis.volgende++, tijd: Date.now(), ...m });
   geschiedenis.lijst.length = Math.min(geschiedenis.lijst.length, MAX_MELDINGEN);
@@ -235,7 +214,7 @@ const meldServer = http.createServer(async (req, res) => {
     if (req.method !== 'POST' || req.url !== '/melding') throw fout(404, 'Onbekend');
     const b = await body(req);
     const kort = (v, n) => String(v || '').slice(0, n);
-    const url = /^\/(gebruik|schijven|containers|local)\//.test(b.url || '') ? kort(b.url, 200) : '/';
+    const url = /^\/(gebruik|schijven)\//.test(b.url || '') ? kort(b.url, 200) : '/';
     log('Melding:', kort(b.titel, 100), '-', kort(b.tekst, 300));
     const bericht = { titel: kort(b.titel, 100) || 'Cockpit', tekst: kort(b.tekst, 500), url };
     onthoud(bericht);
@@ -323,7 +302,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { ok: true });
     }
 
-    const m = /^\/(gebruik|schijven|containers|local)(\/.*)?$/.exec(p);
+    const m = /^\/(gebruik|schijven)(\/.*)?$/.exec(p);
     if (m) {
       if (!m[2]) return naar(res, `/${m[1]}/`);
       return doorgeven(req, res, DELEN[m[1]], m[2] + url.search);

@@ -325,8 +325,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.2.4">
-<script src="/schil.js?v=3.2.4"></script>
+<link rel="stylesheet" href="/schil.css?v=3.3.0">
+<script src="/schil.js?v=3.3.0"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -801,7 +801,7 @@ zetThema(thema());
 
 addEventListener('DOMContentLoaded', () => fetch('api/ik', { cache: 'no-store' }).then(r => { r.clone().json().then(j => { if (j && j.versie) $('inlogVersie').textContent = 'Cockpit ' + j.versie; }).catch(() => {}); return r.ok ? start() : toonInlog(); }).catch(toonInlog));   // pas nadat stapel.js geladen is
 </script>
-<script src="kolommen.js?v=3.2.4"></script>
-<script src="stapel.js?v=3.2.4"></script>
+<script src="kolommen.js?v=3.3.0"></script>
+<script src="stapel.js?v=3.3.0"></script>
 </body>
 </html>

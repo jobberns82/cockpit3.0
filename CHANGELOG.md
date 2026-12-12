@@ -1,5 +1,13 @@
 # Wijzigingen in Cockpit
 
+## 3.3.0 (12 december 2026)
+
+- Cockpit is nu puur inkijken: het tabblad Containers en het tabblad Lokaal zijn weggehaald, met alles wat eraan vastzat. Containers beheer je voortaan in Dock (bijwerken, herstarten, logs en terminal).
+- Weg: de docker-motor en de container `cockpit3-docker`, de motor Local (`metingen/local`), de tegel Containers, de vakken Updates en Snel openen, het rode bolletje bij Containers, de secties Containers en Lokaal bij Instellingen en dat deel van de back-up.
+- Het dashboard heeft nu vijf tegels (CPU, RAM, GPU, Netwerk, Disk I/O) en drie vakken (Aandacht, Grootste verbruikers, Schijven).
+- Gebruik blijft de cijfers per container tonen; daarvoor leest `cockpit3-metingen` de Docker-socket nog steeds alleen-lezen.
+- De compose heeft nog twee containers: `cockpit3` en `cockpit3-metingen`. Oude meldingen die naar Containers of Lokaal verwezen, openen nu het dashboard. Een oude back-up met Containers of Lokaal kun je nog terugzetten; die delen worden overgeslagen.
+
 ## 3.2.4 (12 december 2026)
 
 - Logo: in het menu en op het inlogscherm heeft het logo nu vaste kleuren (blauwe C, groene hartslijn), dus gelijk in licht en donker, zoals het tabbladicoon.

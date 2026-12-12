@@ -37,79 +37,6 @@
     },
   };
 
-  const containers = {
-    knop: 'Opslaan',
-    laad: () => vraag('/containers/api/containers?stil=1'),
-    teken({ containers: lijst, meta }) {
-      const w = meta.autoWindow || { on: false, from: '03:00', to: '05:00' };
-      const kanAuto = (c) => !c.self && c.update && ['update', 'actueel', 'fout', 'overgeslagen'].includes(c.update.status);
-      const kanHeel = (c) => !c.self && ((c.state === 'running' && /\((healthy|unhealthy|health: starting)\)/.test(c.status || '')) || c.heal);
-      const rijen = lijst.filter((c) => !c.self).sort((a, b) => a.name.localeCompare(b.name)).map((c) => {
-        const a = kanAuto(c) || c.auto, h = kanHeel(c);
-        if (!a && !h) return '';
-        return `<div class="regel"><span title="${esc(c.name)}">${esc(c.name)}</span><span>${a ? vink('auto:' + c.name, c.auto, 'Auto', `data-soort="auto" data-naam="${esc(c.name)}" aria-label="${esc(c.name)} automatisch bijwerken"`) : ''}</span><span>${h ? vink('heal:' + c.name, c.heal, 'Herstellen', `data-soort="heal" data-naam="${esc(c.name)}" aria-label="${esc(c.name)} herstellen bij ongezond"`) : ''}</span></div>`;
-      }).join('');
-      return `${meta.persistent === false ? '<p style="color:var(--warn)">Er is geen map gekoppeld voor opslag: deze instellingen gaan verloren bij een herstart van de containermotor.</p>' : ''}
-        <h3>Updates</h3><div class="velden">
-        <label class="veld">Zoeken naar updates${keuze('interval', meta.intervalMin ?? 60, [[0, 'Uit (alleen handmatig)'], [15, 'Elke 15 minuten'], [30, 'Elke 30 minuten'], [60, 'Elk uur'], [180, 'Elke 3 uur'], [360, 'Elke 6 uur'], [1440, 'Elke dag']])}</label>
-        <label class="veld">Nieuwe updates melden${keuze('melden', meta.notifyUpdates || 'uit', [['uit', 'Uit'], ['direct', 'Direct'], ['dagelijks', 'Eén keer per dag']])}</label>
-        ${vink('venster', w.on, 'Automatisch bijwerken alleen binnen een tijdvenster')}
-        <label class="veld">Van<input type="time" name="van" required value="${esc(w.from)}"></label>
-        <label class="veld">Tot<input type="time" name="tot" required value="${esc(w.to)}"></label></div>
-        <h3>Per container</h3>
-        <p class="c3-sub"><b>Auto</b> werkt de container bij zodra er een update is. <b>Herstellen</b> herstart hem als hij na 90 seconden nog ongezond is, hooguit 3 keer per uur.</p>
-        ${rijen ? `<div class="tabel">${rijen}</div>` : '<p class="c3-sub">Nog niets te kiezen. Zoek eerst naar updates op de pagina Containers.</p>'}
-        <p class="c3-sub" style="margin-top:12px">Bijwerken, geschiedenis en opruimen vind je op <a href="/containers/">Containers</a>, knop Beheer.</p>`;
-    },
-    na(f) {
-      const v = () => { f.elements.van.disabled = f.elements.tot.disabled = !aan(f, 'venster'); };
-      f.elements.venster.addEventListener('change', v); v();
-    },
-    async bewaar(f, data, gewijzigd) {
-      const algemeen = {};
-      if (gewijzigd('interval')) algemeen.intervalMin = +waarde(f, 'interval');
-      if (gewijzigd('melden')) algemeen.notifyUpdates = waarde(f, 'melden');
-      if (['venster', 'van', 'tot'].some(gewijzigd)) algemeen.autoWindow = { on: aan(f, 'venster'), from: waarde(f, 'van'), to: waarde(f, 'tot'), tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '' };
-      if (Object.keys(algemeen).length) await vraag('/containers/api/settings', algemeen);
-      for (const x of f.querySelectorAll('[data-soort]')) {
-        if (gewijzigd(x.name)) await vraag('/containers/api/' + x.dataset.soort, { name: x.dataset.naam, enabled: x.checked });
-      }
-    },
-  };
-
-  // diensten per stack; een stack met één container telt als los
-  function groepen(diensten) {
-    const docker = diensten.filter((s) => s.source === 'docker'), n = {}, g = new Map();
-    for (const s of docker) if (s.stack) n[s.stack] = (n[s.stack] || 0) + 1;
-    for (const s of docker) { const k = s.stack && n[s.stack] > 1 ? s.stack : ''; if (!g.has(k)) g.set(k, []); g.get(k).push(s); }
-    return [...g].sort((a, b) => (!a[0]) - (!b[0]) || a[0].localeCompare(b[0])).map(([stack, lijst]) => ({ stack, lijst: lijst.sort((a, b) => a.name.localeCompare(b.name)) }));
-  }
-  const lokaal = {
-    knop: 'Opslaan',
-    laad: () => vraag('/local/api/services'),
-    teken(s) {
-      return `<h3>Adres</h3><div class="velden"><label class="veld">Lokaal IP-adres<input name="ip" value="${esc(s.ip)}" placeholder="leeg = adres van deze pagina" autocapitalize="none" autocomplete="off"></label></div>
-        <h3>Zichtbare diensten</h3><p class="c3-sub">Vink uit wat je niet in het overzicht wilt zien. De containers zelf blijven gewoon draaien.</p>
-        ${groepen(s.services).map((g) => `<fieldset><div class="groepkop"><b>${g.stack ? 'Stack ' + esc(g.stack) : 'Losse diensten'}</b>${g.stack ? '<button type="button" class="c3-knop klein" data-alles="1">Alles tonen</button><button type="button" class="c3-knop klein" data-alles="">Alles verbergen</button>' : ''}</div><div class="vinken">${g.lijst.map((d) => vink('dienst:' + d.name, !d.hidden, esc(d.name), `data-dienst="${esc(d.name)}"`)).join('')}</div></fieldset>`).join('') || '<p class="c3-sub">Nog geen diensten gevonden.</p>'}
-        <p class="c3-sub" style="margin-top:12px">Eigen links, poorten, logo's en de volgorde pas je aan op <a href="/local/">Lokaal</a>.</p>`;
-    },
-    na(f, klaar) {
-      f.addEventListener('click', (e) => {
-        const b = e.target.closest('[data-alles]'); if (!b) return;
-        b.closest('fieldset').querySelectorAll('[data-dienst]').forEach((x) => { x.checked = !!b.dataset.alles; });
-        klaar();
-      });
-    },
-    async bewaar(f, data, gewijzigd) {
-      // eerst de actuele stand ophalen, zodat links en volgorde die intussen zijn aangepast blijven staan
-      const nu = await vraag('/local/api/services');
-      if (nu.dockerOk === false) throw new Error('Docker is niet bereikbaar. Probeer het zo opnieuw.');
-      const verborgen = new Set(nu.hidden);
-      for (const x of f.querySelectorAll('[data-dienst]')) if (gewijzigd(x.name)) { if (x.checked) verborgen.delete(x.dataset.dienst); else verborgen.add(x.dataset.dienst); }
-      await vraag('/local/api/config', { ip: gewijzigd('ip') ? waarde(f, 'ip').trim() : nu.ip, manual: nu.manual, hidden: [...verborgen], overrides: nu.overrides, logoMap: nu.logoMap, order: nu.order || [], links: nu.links || [] });
-    },
-  };
-
   /* ---------- gedeeld gedrag ---------- */
   const open = new Set(); // secties met niet-opgeslagen wijzigingen
   const stand = (form) => Object.fromEntries([...form.elements].filter((x) => x.name).map((x) => [x.name, x.type === 'checkbox' ? x.checked : x.value]));
@@ -160,62 +87,24 @@
   }
   addEventListener('beforeunload', (e) => { if (open.size) { e.preventDefault(); e.returnValue = ''; } });
 
-  const DEF = { schijven, containers, lokaal };
+  const DEF = { schijven };
   const alle = Object.entries(DEF).map(([id, def]) => sectie(id, def));
   // pas na het laden staat de gevraagde sectie op haar uiteindelijke plek
   Promise.allSettled(alle).then(() => { const doel = location.hash && $(location.hash.slice(1)); if (doel) doel.scrollIntoView(); });
 
   /* ---------- back-up: downloaden en terugzetten, zonder wachtwoorden en tokens ---------- */
-  const NAMEN = { schijven: 'Schijven', containers: 'Containers', lokaal: 'Lokaal' };
-  const eigenLogo = (f) => /^up-[a-z0-9-]+\.png$/.test(f);
+  const NAMEN = { schijven: 'Schijven' };
   const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   const aantal = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
-  const alsData = (blob) => new Promise((ok, mis) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => mis(r.error); r.readAsDataURL(blob); });
   const lees = {
     async schijven() { const i = (await vraag('/schijven/api/status')).instellingen; return { frequentie: i.frequentie, bewaren: i.bewaren, nietWekken: i.nietWekken, namen: i.namen }; },
-    async containers() {
-      const { containers: l, meta } = await vraag('/containers/api/containers?stil=1');
-      const per = (k) => Object.fromEntries(l.filter((c) => !c.self).map((c) => [c.name, !!c[k]]));
-      return { interval: meta.intervalMin, melden: meta.notifyUpdates, venster: meta.autoWindow, auto: per('auto'), herstellen: per('heal') };
-    },
-    async lokaal() {
-      const s = await vraag('/local/api/services');
-      if (s.dockerOk === false) throw new Error('Docker is niet bereikbaar');
-      const logos = {};
-      for (const f of new Set([...Object.values(s.logoMap || {}), ...(s.links || []).map((x) => x.logo)].filter(eigenLogo))) {
-        const r = await fetch('/local/logo/' + f); if (r.ok) logos[f] = await alsData(await r.blob());
-      }
-      return { ip: s.ip, manual: s.manual, hidden: s.hidden, overrides: s.overrides, logoMap: s.logoMap, order: s.order, links: s.links, logos };
-    },
   };
   const omschrijf = {
     schijven: (d) => `uitleesschema en ${aantal(Object.keys(d.namen || {}).length, 'eigen naam', 'eigen namen')}`,
-    containers: (d) => `updates, ${Object.values(d.auto || {}).filter(Boolean).length}× Auto en ${Object.values(d.herstellen || {}).filter(Boolean).length}× Herstellen`,
-    lokaal: (d) => `${aantal((d.links || []).length, 'eigen link', 'eigen links')}, ${aantal((d.hidden || []).length, 'verborgen dienst', 'verborgen diensten')}, poorten, logo's en volgorde`,
   };
   // elke functie geeft eventueel een opmerking terug
   const zet = {
     schijven: async (d) => { await vraag('/schijven/api/instellingen', { frequentie: d.frequentie, bewaren: d.bewaren, nietWekken: d.nietWekken, namen: d.namen || {} }); },
-    async containers(d) {
-      const algemeen = {};
-      if (d.interval != null) algemeen.intervalMin = d.interval;
-      if (d.melden) algemeen.notifyUpdates = d.melden;
-      if (d.venster) algemeen.autoWindow = d.venster;
-      await vraag('/containers/api/settings', algemeen);
-      const l = (await vraag('/containers/api/containers?stil=1')).containers, weg = new Set();
-      for (const [soort, pad, veld] of [['auto', 'auto', 'auto'], ['herstellen', 'heal', 'heal']]) {
-        for (const [naam, wil] of Object.entries(d[soort] || {})) {
-          const c = l.find((x) => x.name === naam);
-          if (!c) { if (wil) weg.add(naam); continue; }
-          if (!c.self && !!c[veld] !== !!wil) await vraag('/containers/api/' + pad, { name: naam, enabled: !!wil });
-        }
-      }
-      return weg.size ? `niet gevonden en overgeslagen: ${[...weg].join(', ')}` : '';
-    },
-    async lokaal(d) {
-      for (const [f, data] of Object.entries(d.logos || {})) if (eigenLogo(f)) await vraag('/local/api/logo', { name: f.slice(3, -4), data });
-      await vraag('/local/api/config', { ip: d.ip || '', manual: d.manual || [], hidden: d.hidden || [], overrides: d.overrides || {}, logoMap: d.logoMap || {}, order: d.order || [], links: d.links || [] });
-    },
   };
   const bzeg = (t, kleur = '') => { $('bstaat').textContent = t; $('bstaat').style.color = kleur; };
   $('exporteer').addEventListener('click', async () => {
