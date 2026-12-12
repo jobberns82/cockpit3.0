@@ -85,7 +85,7 @@ const KVAK = {
       const h = gezondVoor(x), [tekst, kl] = h ? staatVan(h) : ['', ''], delen = h && h.partities ? h.partities.filter(p => p.totaal) : [];
       const totaal = delen.reduce((t, p) => t + p.totaal, 0), vrij = delen.reduce((t, p) => t + p.vrij, 0), pct = totaal ? (totaal - vrij) / totaal * 100 : null, vol = pct == null ? '' : status(pct, RUIMTE);
       const titel = delen.length === 1 ? delen[0].naam : (x.model || x.naam), temp = h && h.temp != null && !h.slaapt ? nl(h.temp) + ' °C' : '–';
-      return `<div class="ksch" data-schijf="${esc(x.naam)}" role="button" tabindex="0" title="${esc(x.model || x.naam)} · klik voor SMART en gezondheid"><b>${esc(titel)}</b><span class="num ${vol}">${pct == null ? '–' : nl(pct) + '%'}</span><span class="num">${temp}</span>${h ? `<span class="chip ${kl}"><i></i><span>${tekst}</span></span>` : '<span class="num">–</span>'}</div>`;
+      return `<div class="ksch" data-schijf="${esc(x.naam)}" role="button" tabindex="0" title="${esc(x.model || x.naam)} · klik voor alle schijfgegevens"><b>${esc(titel)}</b><span class="num ${vol}">${pct == null ? '–' : nl(pct) + '%'}</span><span class="num">${temp}</span>${h ? `<span class="chip ${kl}"><i></i><span>${tekst}</span></span>` : '<span class="num">–</span>'}</div>`;
     }).join('')}</div>` };
   },
   temp(d) {
@@ -163,7 +163,7 @@ function kKlik(e) {
   else if (e.target.closest('#filter')) { verberg = !verberg; bewaarApps(); tekenKolommen(); }
   else if (so) { sorteer = so.dataset.sort; bewaarApps(); tekenKolommen(); }
   else if (app) openVenster({ soort: 'app', id: app.dataset.app });
-  else if (sch) openVenster({ soort: 'schijf', naam: sch.dataset.schijf });
+  else if (sch) naarSchijf(sch.dataset.schijf);
   else if (open) openVenster({ soort: open.dataset.open });
 }
 $('kolommen').addEventListener('click', kKlik);

@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.4.1 (12 december 2026)
+
+- Een schijf aanklikken op Gebruik opent nu de pagina van die schijf bij Schijven, in plaats van een eigen venster. Daar staan alle gegevens, de zelftests en de geschiedenis, op één plek.
+
 ## 3.4.0 (12 december 2026)
 
 - Het Dashboard is weggehaald: het dubbelde Gebruik en Schijven. Gebruik is nu de beginpagina (`/` stuurt erheen) en het menu heeft Gebruik en Schijven.

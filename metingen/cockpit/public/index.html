@@ -187,7 +187,6 @@
   .chip.ok { color: var(--ok); } .chip.ok i { background: var(--ok); }
   .chip.warn { color: var(--warn); } .chip.warn i { background: var(--warn); }
   .chip.bad { color: var(--bad); } .chip.bad i { background: var(--bad); }
-  .schijfstaat { margin: -6px 0 6px; font-size: 0.9rem; }
   .venster .gezond { margin-top: 14px; }
   .gezond { margin: 8px 0 2px; padding: 11px 13px; border-radius: 6px; background: var(--hover); font-size: 0.82rem; }
   .gezond .meta { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 0.76rem; margin-bottom: 8px; }
@@ -329,8 +328,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.4.0">
-<script src="/schil.js?v=3.4.0"></script>
+<link rel="stylesheet" href="/schil.css?v=3.4.1">
+<script src="/schil.js?v=3.4.1"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -636,14 +635,6 @@ function vensterInhoud(d) {
     ['Maximale snelheid', nic ? link(nic.snelheid) : null],  ['Duplex', nic && /full|half/.test(nic.duplex || '') ? nic.duplex : null], ['Verbinding', nic && nic.status]] : []); }
   if (openV.soort === 'schijven') return kop('Schijven') + bk + grafiek('Snelheid', 'MB/s', [{ k: 'dr', naam: 'Lezen' }, { k: 'dw', naam: 'Schrijven' }], bron, mooi(maxVan(bron, ['dr', 'dw']))) + dl(s ? s.lijst.map(x =>
     [esc(x.model || x.naam) + ` <span style="opacity:.7">(${esc(x.naam)})</span>`, `${esc(x.soort)} · ${schijfGrootte(x.grootte)} · lezen ${snel(x.lezen)} · schrijven ${snel(x.schrijven)} MB/s · ${nl(x.bezet)} % bezet` + (gezondVoor(x) ? ` · gezondheid: ${staatVan(gezondVoor(x))[0].toLowerCase()}` : '')]) : []);
-  if (openV.soort === 'schijf') {
-    const x = s && s.lijst.find(y => y.naam === openV.naam);
-    if (!x) return kop('Schijf') + '<div class="leeg">Deze schijf is niet meer gevonden.</div>';
-    const h = gezondVoor(x), [tekst, kl] = h ? staatVan(h) : ['', ''];
-    return kop(esc(x.model || x.naam)) + (h ? `<div class="schijfstaat"><span class="chip ${kl}"><i></i><span>${tekst}</span></span></div>` : '')
-      + dl([['Apparaat', esc(x.naam)], ['Soort', `${esc(x.soort)} · ${schijfGrootte(x.grootte)}`], ['Lezen nu', snel(x.lezen) + ' MB/s'], ['Schrijven nu', snel(x.schrijven) + ' MB/s'], ['Bezet', nl(x.bezet) + ' %']])
-      + gezondPaneel(x);
-  }
   if (openV.soort === 'systeem') return systeemInhoud(kop, d);
   if (openV.soort === 'app') { const x = (d.apps || []).find(y => y.id === openV.id); if (!x) return kop('App') + '<div class="leeg">Deze app draait niet meer.</div>';
     let gr = bk;
@@ -667,6 +658,12 @@ function vensterInhoud(d) {
 }
 function tekenVenster() { if (!openV || !laatste) return; const v = $('venster'), b = v.scrollTop; v.innerHTML = vensterInhoud(laatste); v.scrollTop = b; }
 let terugNaar = null;
+// een schijf openen we op de pagina Schijven: daar staan alle gegevens, de zelftests en de geschiedenis
+function naarSchijf(naam) {
+  const l = laatste && laatste.schijven ? laatste.schijven.lijst : [];
+  const s = l.find(y => y.naam === naam), h = s ? gezondVoor(s) : null;
+  location.href = '/schijven/' + (h && h.id ? '#/schijf/' + h.id : '');
+}
 function openVenster(o) {
   if (!openV) { const e = document.activeElement, k = e && e.dataset ? (e.dataset.open ? 'open' : e.dataset.schijf ? 'schijf' : null) : null; terugNaar = k ? { k, v: e.dataset[k] } : null; }   // de tegel wordt steeds opnieuw getekend: onthoud welke, niet het element
   openV = o; hover = null;
@@ -810,7 +807,7 @@ zetThema(thema());
 
 addEventListener('DOMContentLoaded', () => fetch('api/ik', { cache: 'no-store' }).then(r => { r.clone().json().then(j => { if (j && j.versie) $('inlogVersie').textContent = 'Cockpit ' + j.versie; }).catch(() => {}); return r.ok ? start() : toonInlog(); }).catch(toonInlog));   // pas nadat stapel.js geladen is
 </script>
-<script src="kolommen.js?v=3.4.0"></script>
-<script src="stapel.js?v=3.4.0"></script>
+<script src="kolommen.js?v=3.4.1"></script>
+<script src="stapel.js?v=3.4.1"></script>
 </body>
 </html>
