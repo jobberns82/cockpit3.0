@@ -245,7 +245,7 @@ function zetWeergave(w) {
   weergave = w; try { localStorage.setItem('cockpit_weergave', w); } catch {}
   document.querySelectorAll('#weergave button').forEach(b => b.classList.toggle('on', b.dataset.w === w));
   const stapel = w === 'stapel';
-  $('stapel').hidden = !stapel; $('kolommen').hidden = stapel; hovId = hovF = null;
+  $('stapel').hidden = !stapel; $('kolommen').hidden = stapel; $('kBereik').hidden = stapel; hovId = hovF = null;
   if (laatste) teken(laatste);
   bovenKnop();
   if (stapel && !$('app').hidden) { haalDag(); stapelBereik(); }

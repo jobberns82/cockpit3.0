@@ -9,7 +9,7 @@ const crypto = require('crypto');
 const { execFile } = require('child_process');
 const Push = require('./push');
 
-const VERSIE = '3.4.1';
+const VERSIE = '3.4.2';
 const motor = require('../../gemeen/motor');
 const CFG = {
   poort: +process.env.DISKS_PORT || 8080,

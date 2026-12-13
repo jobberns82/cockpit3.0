@@ -10,7 +10,7 @@ let kRij = 340, kRij2 = 340, kHov = null;
 function bouwKolommen() {
   const el = $('kolommen'); if (el.firstChild) return;
   const vak = k => `<section class="card kt kt-${k}" id="kt-${k}"${OPENT[k] ? ` data-open="${OPENT[k]}" role="button" tabindex="0" title="Klik voor details"` : ''}></section>`;
-  el.innerHTML = '<div class="kbalk" id="kBereik"></div><div class="kgrid" id="kgrid">' + BOVEN.map(vak).join('') + `<div class="klinks">${LINKS.map(vak).join('')}</div>` + vak('apps') + '</div>';
+  el.innerHTML = '<div class="kgrid" id="kgrid">' + BOVEN.map(vak).join('') + `<div class="klinks">${LINKS.map(vak).join('')}</div>` + vak('apps') + '</div>';
 }
 const kAantal = () => innerWidth > 1250 ? 4 : innerWidth > 640 ? 2 : 1;
 const APPS_KOP = 70, APPS_RIJ = 20;
@@ -158,15 +158,15 @@ function zetKaart(el, html) {   // alleen tekenen als er iets verandert; toetsen
   if (fk) { const f = el.querySelector(`[data-${fk}="${CSS.escape(fv)}"]`); if (f) f.focus({ preventScroll: true }); }
 }
 function kKlik(e) {
-  const bk = e.target.closest('[data-bereik]'), so = e.target.closest('[data-sort]'), app = e.target.closest('[data-app]'), sch = e.target.closest('[data-schijf]'), open = e.target.closest('[data-open]');
-  if (bk) zetBereik(bk.dataset.bereik);
-  else if (e.target.closest('#filter')) { verberg = !verberg; bewaarApps(); tekenKolommen(); }
+  const so = e.target.closest('[data-sort]'), app = e.target.closest('[data-app]'), sch = e.target.closest('[data-schijf]'), open = e.target.closest('[data-open]');
+  if (e.target.closest('#filter')) { verberg = !verberg; bewaarApps(); tekenKolommen(); }
   else if (so) { sorteer = so.dataset.sort; bewaarApps(); tekenKolommen(); }
   else if (app) openVenster({ soort: 'app', id: app.dataset.app });
   else if (sch) naarSchijf(sch.dataset.schijf);
   else if (open) openVenster({ soort: open.dataset.open });
 }
 $('kolommen').addEventListener('click', kKlik);
+$('kBereik').addEventListener('click', e => { const bk = e.target.closest('[data-bereik]'); if (bk) zetBereik(bk.dataset.bereik); });
 $('kolommen').addEventListener('keydown', e => {   // vakken en schijfregels zijn met het toetsenbord te openen
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); e.target.click(); }
 });

@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.4.2 (13 december 2026)
+
+- Gebruik: de knoppen 5 min, 1 uur en 24 uur staan nu in de kopregel, naast de titel, in plaats van op een eigen regel erboven. De vakken beginnen daardoor zo'n 44 px hoger. In de weergave Onder elkaar blijven de bereikknoppen in de vaste balk.
+
 ## 3.4.1 (12 december 2026)
 
 - Een schijf aanklikken op Gebruik opent nu de pagina van die schijf bij Schijven, in plaats van een eigen venster. Daar staan alle gegevens, de zelftests en de geschiedenis, op één plek.

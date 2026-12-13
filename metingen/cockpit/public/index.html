@@ -82,6 +82,7 @@
 
   /* ---------- weergave kolommen: vierkante vakken (sinds 2.2.0) ---------- */
   #kolommen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .kop > .kbalk { margin: 0 auto 0 12px; }   /* de bereikknoppen staan in de kop, naast de titel */
   .kbalk .bereik { margin: 0; background: var(--card); } .kbalk .bereik button { font-size: 0.82rem; padding: 5px 14px; } .kbalk .bereik button.aan { background: var(--accent); color: #fff; }
   .kgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
   .kt { display: flex; flex-direction: column; gap: 7px; padding: 11px 14px; text-align: left; transition: border-color 0.15s; }
@@ -328,8 +329,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.4.1">
-<script src="/schil.js?v=3.4.1"></script>
+<link rel="stylesheet" href="/schil.css?v=3.4.2">
+<script src="/schil.js?v=3.4.2"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -354,6 +355,7 @@
         <svg class="logo"><use href="#logo"/></svg>
         <div style="min-width:0"><h1>Gebruik</h1><div class="sub" id="subtitel"></div></div>
       </div>
+      <div class="kbalk" id="kBereik" hidden></div>
       <div class="rechts">
         <span class="stat" id="stat" hidden><i></i><span id="statTekst"></span><div class="statlijst" id="statLijst" hidden></div></span>
         <span class="live" id="live"><i></i><span id="liveTekst">Live</span></span>
@@ -807,7 +809,7 @@ zetThema(thema());
 
 addEventListener('DOMContentLoaded', () => fetch('api/ik', { cache: 'no-store' }).then(r => { r.clone().json().then(j => { if (j && j.versie) $('inlogVersie').textContent = 'Cockpit ' + j.versie; }).catch(() => {}); return r.ok ? start() : toonInlog(); }).catch(toonInlog));   // pas nadat stapel.js geladen is
 </script>
-<script src="kolommen.js?v=3.4.1"></script>
-<script src="stapel.js?v=3.4.1"></script>
+<script src="kolommen.js?v=3.4.2"></script>
+<script src="stapel.js?v=3.4.2"></script>
 </body>
 </html>
