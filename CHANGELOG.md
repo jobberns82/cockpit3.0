@@ -1,5 +1,10 @@
 # Wijzigingen in Cockpit
 
+## 3.5.0 (13 december 2026)
+
+- Nieuw tabblad Terminal: een terminal in de browser naar de server zelf, via SSH. Je typt zelf je gebruikersnaam en wachtwoord van de server; Cockpit bewaart niets. SSH moet aan staan op de server. Het blijft alleen thuis bereikbaar en vraagt om de gewone inlog.
+- Nieuw onderdeel `metingen/terminal` in `cockpit3-metingen`; het image krijgt `openssh-client`. De hub geeft de verbinding alleen door en krijgt er geen rechten bij. Voor het starten van de ssh-sessie gebruikt het onderdeel de Docker-socket (`docker exec` in de eigen container), dus niet alleen lezen zoals bij de cijfers.
+
 ## 3.4.2 (13 december 2026)
 
 - Gebruik: de knoppen 5 min, 1 uur en 24 uur staan nu in de kopregel, naast de titel, in plaats van op een eigen regel erboven. De vakken beginnen daardoor zo'n 44 px hoger. In de weergave Onder elkaar blijven de bereikknoppen in de vaste balk.
