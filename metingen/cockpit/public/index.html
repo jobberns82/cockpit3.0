@@ -329,8 +329,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.5.0">
-<script src="/schil.js?v=3.5.0"></script>
+<link rel="stylesheet" href="/schil.css?v=3.5.1">
+<script src="/schil.js?v=3.5.1"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -739,9 +739,9 @@ function meldingenInhoud(kop) {
     ? `<button class="knop" data-push="test" ${pushS.bezig ? 'disabled' : ''}>Testmelding sturen</button><button class="knop" data-push="uit" ${pushS.bezig ? 'disabled' : ''}>Uitzetten op dit apparaat</button>`
     : `<button class="knop prim" data-push="aan" ${pushS.bezig || !pushS.publiek ? 'disabled' : ''}>Meldingen aanzetten op dit apparaat</button>`;
   return kop('Meldingen') + `<div class="schijfstaat"><span class="chip ${pushS.aan ? 'ok' : ''}"><i></i><span>${pushS.aan ? 'Aan op dit apparaat' : 'Uit op dit apparaat'}</span></span></div>
-    <div class="uitleg" style="margin-top:6px">Cockpit stuurt alleen een melding als er echt iets aan de hand is, en niet bij een korte piek:</div>
+    <div class="uitleg" style="margin-top:6px">Alleen bij echte problemen, niet bij een korte piek:</div>
     <ul class="lijstje"><li>een schijf meldt een probleem</li><li>een app is gestopt met een fout, niet gezond of herstart steeds</li><li>de processor zit langdurig boven 95%, of is te heet (90 °C)</li><li>het geheugen zit langdurig boven 95%</li><li>de GPU is te heet (95 °C)</li><li>als alles weer rustig is, één melding dat het opgelost is</li></ul>
-    <div class="uitleg">Tegen een stortvloed: meldingen komen gebundeld in één bericht, hooguit één per kwartier, dezelfde melding hooguit één keer per 6 uur en tussen ${uur(pushS.stil.van)} en ${uur(pushS.stil.tot)} is het helemaal stil. Wat dan speelt en daarna nog niet is opgelost, hoor je 's ochtends in één bericht.</div>
+    <div class="uitleg">Gebundeld, hooguit één bericht per kwartier en stil tussen ${uur(pushS.stil.van)} en ${uur(pushS.stil.tot)}.</div>
     ${pushS.abonnees ? `<div class="uitleg">${pushS.abonnees} ${pushS.abonnees === 1 ? 'apparaat is' : 'apparaten zijn'} aangemeld.</div>` : ''}
     ${uitleg ? `<div class="melding">${esc(uitleg)}</div>` : ''}${pushS.fout ? `<div class="melding bad">${esc(pushS.fout)}</div>` : ''}${pushS.test ? `<div class="melding">${esc(pushS.test)}</div>` : ''}
     ${knoppen ? `<div class="acties">${knoppen}</div>` : ''}`;
@@ -809,7 +809,7 @@ zetThema(thema());
 
 addEventListener('DOMContentLoaded', () => fetch('api/ik', { cache: 'no-store' }).then(r => { r.clone().json().then(j => { if (j && j.versie) $('inlogVersie').textContent = 'Cockpit ' + j.versie; }).catch(() => {}); return r.ok ? start() : toonInlog(); }).catch(toonInlog));   // pas nadat stapel.js geladen is
 </script>
-<script src="kolommen.js?v=3.5.0"></script>
-<script src="stapel.js?v=3.5.0"></script>
+<script src="kolommen.js?v=3.5.1"></script>
+<script src="stapel.js?v=3.5.1"></script>
 </body>
 </html>

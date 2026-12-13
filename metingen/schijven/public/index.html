@@ -230,8 +230,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.5.0">
-<script src="/schil.js?v=3.5.0"></script>
+<link rel="stylesheet" href="/schil.css?v=3.5.1">
+<script src="/schil.js?v=3.5.1"></script>
 </head>
 <body>
 <div class="wrap">
@@ -278,7 +278,7 @@
         <label class="veld">Temperatuur bewaren<div class="eenhvak"><input id="iBewaren" type="number" min="1" max="365" inputmode="numeric"><span>dagen</span></div></label>
       </div>
       <label class="vink" style="margin-top:14px"><input type="checkbox" id="iWekken"> Slapende schijven niet wekken</label>
-      <p class="hint">De snelheid wordt elke 2 seconden gemeten en wekt een schijf nooit. Een schijf in de slaapstand wordt bij het uitlezen overgeslagen; je ziet dan de laatst uitgelezen gegevens.</p>
+      <p class="hint">De snelheid wordt elke 2 seconden gemeten en wekt een schijf nooit.</p>
     </div>
     <div class="groep"><h4>Pushmeldingen</h4>
       <p class="hint" id="pushUitleg" style="margin-top:0"></p>
@@ -286,7 +286,6 @@
     </div>
     <div class="groep"><h4>Schijven</h4>
       <div class="schijflijst" id="iSchijven"></div>
-      <p class="hint">Laat een naam leeg om de naam van de map te gebruiken.</p>
     </div>
     <div class="knoppen"><button type="button" class="knop" id="instAnnuleer">Annuleren</button><button type="submit" class="knop primair">Opslaan</button></div>
   </form>
@@ -294,7 +293,7 @@
 
 <script>
 'use strict';
-const VERSIE = '3.5.0';
+const VERSIE = '3.5.1';
 { const lv = document.getElementById('loginVersie'); if (lv) lv.textContent = 'Cockpit ' + VERSIE; }
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -516,7 +515,7 @@ function tekenDetail() {
       <div>
         <section class="card"><div class="kaartkop"><h2>Gezondheid, zoals de schijf het meldt</h2></div>
           ${d.slaapt && !d.smartTijd ? '<div class="leeg">Nog geen gegevens. De schijf sliep tijdens elke uitlezing tot nu toe.</div>' : `<div class="regels">${regels.map(([k, v, mis]) => `<div><span>${esc(k)}</span><b class="${mis ? 'mis' : ''}">${esc(v)}</b></div>`).join('')}</div>`}
-          ${d.slaapt ? '<p class="hint">De schijf slaapt en is niet gewekt; dit zijn de laatst uitgelezen gegevens.</p>' : ''}
+          
         </section>
         <section class="card"><div class="kaartkop"><h2>Capaciteit</h2></div>
           ${d.partities.length ? d.partities.map(p => `<div class="partitie"><div class="pk">${esc(p.naam)} <small>${esc(p.map)} · ${esc(p.type)}${p.alleenLezen ? ' · alleen-lezen gekoppeld' : ''}</small></div>${p.totaal ? balk({ totaal: p.totaal, vrij: p.vrij, pct: Math.round((p.totaal - p.vrij) / p.totaal * 100) }) + `<div class="hint" style="margin-top:6px">${nl(p.totaal - p.vrij)} van ${nl(p.totaal)} bytes gebruikt · ${nl(p.vrij)} vrij</div>` : ''}</div>`).join('') : '<div class="leeg">Deze schijf is niet gekoppeld in een van de gevolgde mappen.</div>'}
@@ -528,7 +527,6 @@ function tekenDetail() {
             <div class="testknoppen"><button class="knop klein" data-zt="kort"${d.zelftest || d.slaapt ? ' disabled' : ''}>Korte zelftest</button><button class="knop klein" data-zt="lang"${d.zelftest || d.slaapt ? ' disabled' : ''}>Lange zelftest</button></div></div>
           ${d.zelftest ? `<div class="testlive" style="margin-bottom:14px"><div class="label">Zelftest bezig</div><div style="font-size:.86rem;color:var(--muted)">Nog ${d.zelftest.rest}% te gaan</div><div class="voortgang"><i style="width:${100 - d.zelftest.rest}%"></i></div></div>` : ''}
           ${zt.length ? `<div class="tabelvak"><table class="tabel"><thead><tr><th>Test</th><th>Resultaat</th><th class="r">Bij draaiuur</th></tr></thead><tbody>${zt.map(z => `<tr class="${z.ok ? '' : 'foutrij'}"><td>${esc((z.soort || '').replace('Short offline', 'Kort').replace('Extended offline', 'Lang').replace(/^Short$/, 'Kort').replace(/^Extended$/, 'Lang'))}</td><td>${z.ok ? 'Geslaagd' : esc(z.status || 'Mislukt')}</td><td class="r m">${nl(z.uren)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="leeg">Er zijn nog geen zelftesten gedaan.</div>'}
-          <p class="hint">De schijf test zichzelf terwijl je hem gewoon kunt blijven gebruiken.</p>
         </section>
       </div>
     </div>

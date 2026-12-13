@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.5.1 (13 december 2026)
+
+- Overbodige uitleg weggehaald of ingekort: Terminal, Instellingen, Schijven en de uitleg bij meldingen.
+
 ## 3.5.0 (13 december 2026)
 
 - Nieuw tabblad Terminal: een terminal in de browser naar de server zelf, via SSH. Je typt zelf je gebruikersnaam en wachtwoord van de server; Cockpit bewaart niets. SSH moet aan staan op de server. Het blijft alleen thuis bereikbaar en vraagt om de gewone inlog.
