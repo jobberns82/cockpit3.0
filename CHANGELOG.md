@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.5.2 (13 december 2026)
+
+- Alle teksten nagelopen: korter, zakelijker en neutraal geformuleerd (geen aanspreekvorm), met behoud van de inhoud. Betreft meldingen, terugzetten van instellingen, foutmeldingen en uitleg bij Gebruik, Schijven, Instellingen en Meldingen.
+
 ## 3.5.1 (13 december 2026)
 
 - Overbodige uitleg weggehaald of ingekort: Terminal, Instellingen, Schijven en de uitleg bij meldingen.

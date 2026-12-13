@@ -329,8 +329,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.5.1">
-<script src="/schil.js?v=3.5.1"></script>
+<link rel="stylesheet" href="/schil.css?v=3.5.2">
+<script src="/schil.js?v=3.5.2"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -530,13 +530,13 @@ function gezondPaneel(x) {
   if (!h) {
     const b = gez && gez.bron;
     return `<div class="gezond"><div class="leeg">${b === 'geen-smartctl' ? 'smartctl ontbreekt in de app. Werk Cockpit bij naar de nieuwste versie.'
-      : b === 'geen-toegang' ? 'Cockpit mag de schijven niet uitlezen. Zet in de compose <code>privileged: true</code> bij cockpit.'
+      : b === 'geen-toegang' ? 'Geen toegang tot de schijven. Zet <code>privileged: true</code> in de compose.'
       : b === 'fout' ? 'Het uitlezen van de schijven is niet gelukt. Er wordt over een paar minuten opnieuw geprobeerd.' : b === 'ok' ? 'Van deze schijf zijn geen SMART-gegevens beschikbaar.' : 'De schijven worden uitgelezen…'}</div></div>`;
   }
   const meta = [['Model', h.model], ['Serienummer', h.serie], ['Firmware', h.firmware], ['Aan', h.uren != null ? duur(h.uren * 3600) : null], ['Temperatuur', h.temp != null ? nl(h.temp) + ' °C' : null], ['Gemeten', wanneer(h.gemeten)]]
     .filter(m => m[1]).map(([a, b]) => `<span>${a} <b>${esc(b)}</b></span>`).join('');
   return `<div class="gezond"><div class="meta">${meta}</div>
-    ${h.slaapt ? '<div class="leeg">De schijf slaapt en wordt niet gewekt. Dit zijn de laatst gemeten waarden.</div>' : ''}
+    ${h.slaapt ? '<div class="leeg">Schijf in slaapstand, laatst gemeten waarden.</div>' : ''}
     <div class="ctl">${h.controles.map(c => `<i class="${esc(c.status)}"></i><span title="${esc(c.uitleg)}">${esc(c.naam)}</span><em title="${esc(c.uitleg)}">${esc(c.waarde)}</em>`).join('')}</div>
     ${h.partities.length ? '<h4>Ruimte</h4>' + h.partities.map(p => { const pct = (p.totaal - p.vrij) / p.totaal * 100; return `<div class="ruimte"><span>${esc(p.naam)}</span><span class="num">${nl(pct)}% van ${schijfGrootte(p.totaal)} · ${schijfGrootte(p.vrij)} vrij</span>${seg(pct, 'dun ' + status(pct, RUIMTE), 40)}</div>`; }).join('') : ''}</div>`;
 }
@@ -638,7 +638,7 @@ function vensterInhoud(d) {
   if (openV.soort === 'schijven') return kop('Schijven') + bk + grafiek('Snelheid', 'MB/s', [{ k: 'dr', naam: 'Lezen' }, { k: 'dw', naam: 'Schrijven' }], bron, mooi(maxVan(bron, ['dr', 'dw']))) + dl(s ? s.lijst.map(x =>
     [esc(x.model || x.naam) + ` <span style="opacity:.7">(${esc(x.naam)})</span>`, `${esc(x.soort)} · ${schijfGrootte(x.grootte)} · lezen ${snel(x.lezen)} · schrijven ${snel(x.schrijven)} MB/s · ${nl(x.bezet)} % bezet` + (gezondVoor(x) ? ` · gezondheid: ${staatVan(gezondVoor(x))[0].toLowerCase()}` : '')]) : []);
   if (openV.soort === 'systeem') return systeemInhoud(kop, d);
-  if (openV.soort === 'app') { const x = (d.apps || []).find(y => y.id === openV.id); if (!x) return kop('App') + '<div class="leeg">Deze app draait niet meer.</div>';
+  if (openV.soort === 'app') { const x = (d.apps || []).find(y => y.id === openV.id); if (!x) return kop('App') + '<div class="leeg">Deze app draait niet.</div>';
     let gr = bk;
     if (!appG || appG.id !== x.id) gr += '<div class="leeg">Grafieken worden geladen…</div>';
     else {
@@ -716,7 +716,7 @@ async function pushDoe(wat) {
   try {
     if (wat === 'aan') {
       const toest = await Notification.requestPermission();           // moet direct na de klik gevraagd worden
-      if (toest !== 'granted') throw new Error('Meldingen zijn niet toegestaan. Zet ze aan in de instellingen van je browser of telefoon voor deze site.');
+      if (toest !== 'granted') throw new Error('Meldingen zijn niet toegestaan. Sta ze toe in de browser- of apparaatinstellingen.');
       const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: naarBytes(pushS.publiek) });
@@ -725,7 +725,7 @@ async function pushDoe(wat) {
       const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
       if (sub) { const e = sub.endpoint; await sub.unsubscribe(); const r = await post('push/uit', { endpoint: e }); pushS.abonnees = r.abonnees; }
       pushS.aan = false;
-    } else if (wat === 'test') { await post('push/test'); pushS.test = 'Testmelding verstuurd. Die komt zo op je apparaat.'; }
+    } else if (wat === 'test') { await post('push/test'); pushS.test = 'Testmelding verstuurd.'; }
   } catch (e) { pushS.fout = e.message === 'Niet ingelogd' ? '' : e.message; }
   pushS.bezig = false; zetBel(); tekenVenster();
 }
@@ -733,8 +733,8 @@ function meldingenInhoud(kop) {
   const ios = /iPhone|iPad/.test(navigator.userAgent), standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const uur = h => String(h).padStart(2, '0') + ':00';
   let uitleg = '';
-  if (!pushKan()) uitleg = ios && !standalone ? 'Op een iPhone of iPad werken meldingen alleen als Cockpit op het beginscherm staat (iOS 16.4 of nieuwer). Tik op Deel, kies Zet op beginscherm, open Cockpit daar en kom hier terug.' : 'Deze browser ondersteunt geen meldingen van een website. Probeer een recente versie van Chrome, Firefox of Safari.';
-  else if (Notification.permission === 'denied') uitleg = 'Meldingen zijn voor deze site geblokkeerd. Zet ze aan in de instellingen van je browser of telefoon en probeer het opnieuw.';
+  if (!pushKan()) uitleg = ios && !standalone ? 'Op iPhone en iPad werken meldingen alleen vanaf het beginscherm (iOS 16.4 of nieuwer). Voeg Cockpit toe via Deel en open de app daar.' : 'Deze browser ondersteunt geen meldingen. Gebruik een recente versie van Chrome, Firefox of Safari.';
+  else if (Notification.permission === 'denied') uitleg = 'Meldingen zijn geblokkeerd. Sta ze toe in de browser- of apparaatinstellingen.';
   const knoppen = !pushKan() ? '' : pushS.aan
     ? `<button class="knop" data-push="test" ${pushS.bezig ? 'disabled' : ''}>Testmelding sturen</button><button class="knop" data-push="uit" ${pushS.bezig ? 'disabled' : ''}>Uitzetten op dit apparaat</button>`
     : `<button class="knop prim" data-push="aan" ${pushS.bezig || !pushS.publiek ? 'disabled' : ''}>Meldingen aanzetten op dit apparaat</button>`;
@@ -793,7 +793,7 @@ function toonInlog() { clearInterval(timer); clearInterval(timer2); sluitVenster
 $('inlogForm').addEventListener('submit', async e => {
   e.preventDefault(); $('inlogFout').textContent = '';
   try { await api('login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ gebruiker: $('gebruiker').value, wachtwoord: $('wachtwoord').value }) }); $('wachtwoord').value = ''; start(); }
-  catch (er) { $('inlogFout').textContent = er.message !== 'Niet ingelogd' ? er.message : 'Gebruikersnaam of wachtwoord klopt niet'; }
+  catch (er) { $('inlogFout').textContent = er.message !== 'Niet ingelogd' ? er.message : 'Onjuiste gebruikersnaam of wachtwoord'; }
 });
 $('uitloggen').addEventListener('click', async () => { try { await fetch('api/uitloggen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch {} toonInlog(); });
 
@@ -809,7 +809,7 @@ zetThema(thema());
 
 addEventListener('DOMContentLoaded', () => fetch('api/ik', { cache: 'no-store' }).then(r => { r.clone().json().then(j => { if (j && j.versie) $('inlogVersie').textContent = 'Cockpit ' + j.versie; }).catch(() => {}); return r.ok ? start() : toonInlog(); }).catch(toonInlog));   // pas nadat stapel.js geladen is
 </script>
-<script src="kolommen.js?v=3.5.1"></script>
-<script src="stapel.js?v=3.5.1"></script>
+<script src="kolommen.js?v=3.5.2"></script>
+<script src="stapel.js?v=3.5.2"></script>
 </body>
 </html>

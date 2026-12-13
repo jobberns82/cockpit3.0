@@ -230,8 +230,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.5.1">
-<script src="/schil.js?v=3.5.1"></script>
+<link rel="stylesheet" href="/schil.css?v=3.5.2">
+<script src="/schil.js?v=3.5.2"></script>
 </head>
 <body>
 <div class="wrap">
@@ -293,7 +293,7 @@
 
 <script>
 'use strict';
-const VERSIE = '3.5.1';
+const VERSIE = '3.5.2';
 { const lv = document.getElementById('loginVersie'); if (lv) lv.textContent = 'Cockpit ' + VERSIE; }
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -393,7 +393,7 @@ function nieuweMetingen() {
 function tekenLive() {
   const el = $('liveGraf'); if (!el || !detail) return;
   const h = historie[detail.id] || [];
-  if (h.length < 2) { el.innerHTML = '<div class="leeg">De grafiek vult zich terwijl je deze pagina open hebt.</div>'; return; }
+  if (h.length < 2) { el.innerHTML = '<div class="leeg">De grafiek vult zich terwijl de pagina open staat.</div>'; return; }
   const W = 600, H = 150, L = 0, B = 4, T = 14, nu = Date.now(), venster = Math.max(20000, Math.min(MAX_METINGEN * 2000, nu - h[0].t));
   const max = Math.max(1, ...h.map(p => Math.max(p.l, p.s)));
   const x = t => L + (1 - (nu - t) / venster) * (W - L), y = v => (H - B) - v / max * (H - B - T);
@@ -418,7 +418,7 @@ function tekenOverzicht() {
       <div><span class="label">Opslag</span><b>${grootte(t.g)} <small>van ${grootte(t.t)}</small></b></div>
       <div><span class="label">Uitgelezen</span><b>${status.bezig ? 'Bezig…' : geleden(status.laatsteControle)}</b></div>
     </div>
-    <div class="schijven">${s.length ? s.map(kaart).join('') : `<div class="leeg">${status.bezig ? 'De schijven worden uitgelezen…' : 'Er zijn nog geen schijven gevonden. Controleer of de container toegang heeft tot de schijven (zie de README).'}</div>`}</div>`;
+    <div class="schijven">${s.length ? s.map(kaart).join('') : `<div class="leeg">${status.bezig ? 'De schijven worden uitgelezen…' : 'Geen schijven gevonden. Controleer of de container toegang heeft tot de schijven.'}</div>`}</div>`;
   zetSnelheid();
 }
 function meldingenBlok(lijst) {
@@ -481,7 +481,7 @@ function attrTabel(d) {
   const faalt = d.attributen.some(a => a.faalt);
   return `<div class="tabelvak"><table class="tabel"><thead><tr><th>ID</th><th>Attribuut</th><th class="r verberg">Waarde</th><th class="r verberg">Slechtste</th><th class="r verberg">Drempel</th><th class="verberg">Type</th>${faalt ? '<th>Gefaald</th>' : ''}<th class="r">Ruwe waarde</th></tr></thead><tbody>${d.attributen.map(a =>
     `<tr class="${a.faalt ? 'foutrij' : ''}"><td class="m">${a.id}</td><td title="${esc(a.engels)}">${esc(a.naam)}</td><td class="r verberg">${a.waarde}</td><td class="r verberg">${a.slechtste}</td><td class="r verberg m">${a.drempel}</td><td class="verberg m">${esc(a.type)}</td>${faalt ? `<td>${esc(a.faalt)}</td>` : ''}<td class="r">${esc(a.ruw)}</td></tr>`).join('')}</tbody></table></div>
-    <p class="hint">Waarde, slechtste en drempel zijn genormaliseerd door de fabrikant (meestal 100 of 200 = nieuw); de ruwe waarde is het werkelijke aantal.</p>`;
+    <p class="hint">Waarde, slechtste en drempel zijn door de fabrikant genormaliseerd (meestal 100 of 200 = nieuw). De ruwe waarde is het werkelijke aantal.</p>`;
 }
 function tekenDetail() {
   const d = detail, e = d.extra || {}, ruw = d.ruw || {};
@@ -514,7 +514,7 @@ function tekenDetail() {
     <div class="twee">
       <div>
         <section class="card"><div class="kaartkop"><h2>Gezondheid, zoals de schijf het meldt</h2></div>
-          ${d.slaapt && !d.smartTijd ? '<div class="leeg">Nog geen gegevens. De schijf sliep tijdens elke uitlezing tot nu toe.</div>' : `<div class="regels">${regels.map(([k, v, mis]) => `<div><span>${esc(k)}</span><b class="${mis ? 'mis' : ''}">${esc(v)}</b></div>`).join('')}</div>`}
+          ${d.slaapt && !d.smartTijd ? '<div class="leeg">Nog geen gegevens: de schijf sliep bij elke uitlezing.</div>' : `<div class="regels">${regels.map(([k, v, mis]) => `<div><span>${esc(k)}</span><b class="${mis ? 'mis' : ''}">${esc(v)}</b></div>`).join('')}</div>`}
           
         </section>
         <section class="card"><div class="kaartkop"><h2>Capaciteit</h2></div>
@@ -552,7 +552,7 @@ function tekenTemp() {
     <div class="legenda"><span>Nu <b>${detail.temp ?? '–'} °C</b></span><span>Laagste <b>${Math.min(...ws)} °C</b></span><span>Hoogste <b>${Math.max(...ws)} °C</b></span><span>Gemiddeld <b>${nl(ws.reduce((a, b) => a + b, 0) / ws.length, 1)} °C</b></span></div>`;
 }
 async function zelftest(soort) {
-  if (soort === 'lang' && !confirm('Een lange zelftest kan bij grote schijven 10 uur of langer duren. De schijf blijft bruikbaar, maar is iets trager. Starten?')) return;
+  if (soort === 'lang' && !confirm('Een lange zelftest kan bij grote schijven meer dan 10 uur duren en de schijf iets trager maken. Starten?')) return;
   try { await api('zelftest', { methode: 'POST', body: { id: detail.id, soort } }); toast('Zelftest gestart'); setTimeout(() => laadDetail(detail.id), 6000); }
   catch (e) { toast(e.message); }
 }
@@ -622,14 +622,14 @@ async function zetPushUI() {
   aan.hidden = false; aan.disabled = false; test.hidden = true;
   if (!pushKan()) {
     aan.hidden = true;
-    uitleg.textContent = !window.isSecureContext ? 'Pushmeldingen werken alleen via https. Open Cockpit via je eigen domein in plaats van via het IP-adres met poortnummer.'
-      : 'Deze browser ondersteunt hier geen pushmeldingen. Op een iPhone of iPad: zet Cockpit eerst op je beginscherm (Deel, Zet op beginscherm; iOS 16.4 of nieuwer) en open hem daar.';
+    uitleg.textContent = !window.isSecureContext ? 'Meldingen vereisen https. Open Cockpit via een domeinnaam in plaats van een IP-adres.'
+      : 'Deze browser ondersteunt geen meldingen. Op iPhone en iPad (iOS 16.4 of nieuwer): voeg Cockpit toe aan het beginscherm en open de app daar.';
     return;
   }
-  if (Notification.permission === 'denied') { aan.hidden = true; uitleg.textContent = 'Meldingen zijn voor deze site geblokkeerd in de browser. Sta ze toe in de sitesinstellingen van de browser.'; return; }
+  if (Notification.permission === 'denied') { aan.hidden = true; uitleg.textContent = 'Meldingen zijn geblokkeerd. Sta ze toe in de browserinstellingen.'; return; }
   const sub = await pushAbonnement(), n = status.push ? status.push.aantal : 0;
   aan.textContent = sub ? 'Uitzetten op dit apparaat' : 'Aanzetten op dit apparaat'; test.hidden = !sub;
-  uitleg.textContent = 'Je krijgt een melding als de schijf zelf iets meldt: een foutenteller stijgt, een kritieke waarschuwing, S.M.A.R.T. gefaald, een mislukte zelftest of een schijf die niet meer gevonden wordt. ' + (n ? `Aangemeld: ${n} ${n === 1 ? 'apparaat' : 'apparaten'}.` : 'Nog geen apparaten aangemeld.');
+  uitleg.textContent = 'Melding bij een stijgende foutenteller, kritieke waarschuwing, S.M.A.R.T.-fout, mislukte zelftest of ontbrekende schijf. ' + (n ? `Aangemeld: ${n} ${n === 1 ? 'apparaat' : 'apparaten'}.` : 'Nog geen apparaten aangemeld.');
 }
 async function pushAanUit() {
   $('pushAan').disabled = true;

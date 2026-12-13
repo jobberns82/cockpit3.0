@@ -10,7 +10,7 @@ const zlib = require('zlib');
 const push = require('./push');
 const { execFile } = require('child_process');
 
-const VERSIE = '3.5.1';
+const VERSIE = '3.5.2';
 const motor = require('../../gemeen/motor');
 const CFG = {
   poort: +process.env.COCKPIT_PORT || 5597,
@@ -792,7 +792,7 @@ const server = http.createServer(async (req, res) => {
     if (sleutel === 'POST /api/push/test') {
       if (Date.now() - laatsteTest < 5000) throw fout(429, 'Even wachten voor een volgende testmelding');
       laatsteTest = Date.now();
-      await stuurAllen({ titel: 'Cockpit: testmelding', tekst: 'Meldingen werken. Je krijgt alleen een bericht bij een echt probleem.', tag: 'cockpit-test' });
+      await stuurAllen({ titel: 'Cockpit: testmelding', tekst: 'Meldingen werken.', tag: 'cockpit-test' });
       return stuurJson(req, res, 200, { ok: true });
     }
     throw fout(404, 'Onbekend verzoek');

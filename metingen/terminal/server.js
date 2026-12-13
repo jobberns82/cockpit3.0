@@ -9,7 +9,7 @@ const path = require('path');
 const { luister } = require('../../gemeen/motor');
 const docker = require('../../gemeen/docker').make(process.env.COCKPIT_DOCKER || '/var/run/docker.sock');
 
-const VERSIE = '3.5.1';
+const VERSIE = '3.5.2';
 const SOCK = process.env.COCKPIT_DOCKER || '/var/run/docker.sock';
 const ZELF = process.env.C3_SELF || 'cockpit3-metingen';          // de container waarin ssh draait
 const SSH_HOST = process.env.C3_SSH_HOST || '127.0.0.1';          // deze container deelt het netwerk van de server

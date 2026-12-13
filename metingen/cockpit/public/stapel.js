@@ -185,7 +185,7 @@ function stapelG(id, titel, eenh, waarde, fmt, d) {
 }
 function appsInhoud(d) {
   const a = d.apps;
-  if (!a) return '<div class="leeg">De apps konden niet worden uitgelezen via de Docker-socket.</div>';
+  if (!a) return '<div class="leeg">Containers konden niet worden uitgelezen.</div>';
   const som = (x, y) => x == null && y == null ? null : (x || 0) + (y || 0);
   let h = appsH && appsH.bereik === bereik ? raster([
     stapelG('acpu', 'CPU per container', '% van totaal', p => p.cpu, v => nl(v, v < 10 ? 1 : 0) + '%', d),
@@ -197,7 +197,7 @@ function appsInhoud(d) {
   const tNu = d.tijd, kop = [['naam', 'Container'], ['cpu', 'CPU'], ['ram', 'RAM'], ['in', 'RX'], ['uit', 'TX'], ['lezen', 'Read'], ['schrijven', 'Write']];
   const cel = (x, k, cls = 'kolB') => x.hostnet && (k === 'in' || k === 'uit') ? `<td class="stil ${cls}" title="Gebruikt het netwerk van de server zelf">host</td>` : `<td class="${cls}">${k === 'in' || k === 'uit' ? bits(x[k]) : snel(x[k]) + '<span class="eenh">MB/s</span>'}</td>`;
   h += `<div class="atabel"><table><thead><tr>${kop.map(([k, t], i) => `<th class="${i > 2 ? 'kolB' : ''}${sorteer === k ? ' sort' : ''}"><button data-sort="${k}">${t}</button></th>`).join('')}<th class="kolB">Uptime</th></tr></thead><tbody>${rijen.map(x => { const ts = appToestand(x);
-    return `<tr data-app="${esc(x.id)}" class="${x.staat === 'running' ? '' : 'gestopt'}"><td class="naam" title="${esc(x.naam)} · ${esc(ts.tekst)}"><span class="cdot ${ts.kl}"></span>${esc(x.naam)}</td><td>${lijntje(x.naam, 'cpu')}${x.cpu == null ? '–' : nl(x.cpu, 1) + '%'}</td><td>${lijntje(x.naam, 'ram')}${gb(x.ram)}</td>${cel(x, 'in')}${cel(x, 'uit')}${cel(x, 'lezen')}${cel(x, 'schrijven')}<td class="stil kolB">${x.staat === 'running' && x.startte ? duur((tNu - x.startte) / 1000) : '–'}</td></tr>`; }).join('')}</tbody></table></div><div class="voetregel">Klik op een container voor al zijn grafieken.</div>`;
+    return `<tr data-app="${esc(x.id)}" class="${x.staat === 'running' ? '' : 'gestopt'}"><td class="naam" title="${esc(x.naam)} · ${esc(ts.tekst)}"><span class="cdot ${ts.kl}"></span>${esc(x.naam)}</td><td>${lijntje(x.naam, 'cpu')}${x.cpu == null ? '–' : nl(x.cpu, 1) + '%'}</td><td>${lijntje(x.naam, 'ram')}${gb(x.ram)}</td>${cel(x, 'in')}${cel(x, 'uit')}${cel(x, 'lezen')}${cel(x, 'schrijven')}<td class="stil kolB">${x.staat === 'running' && x.startte ? duur((tNu - x.startte) / 1000) : '–'}</td></tr>`; }).join('')}</tbody></table></div><div class="voetregel">Klik op een container voor alle grafieken.</div>`;
   return h;
 }
 /* ---------- schijven en SMART ---------- */

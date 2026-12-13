@@ -18,12 +18,12 @@
     catch { if (!getekend) $('sub').textContent = 'De meldingen konden niet worden geladen.'; return; }
     if (toonNieuw === null) toonNieuw = j.gezien;
     const l = j.meldingen;
-    $('sub').textContent = `De laatste ${j.maximum} meldingen van alle onderdelen`;
+    $('sub').textContent = `Laatste ${j.maximum} meldingen`;
     $('wis').hidden = !l.length;
     const groepen = [];
     for (const m of l) { const d = dag(m.tijd); if (!groepen.length || groepen[groepen.length - 1][0] !== d) groepen.push([d, []]); groepen[groepen.length - 1][1].push(m); }
     const html = groepen.map(([d, lijst]) => `<section class="c3-kaart"><h2>${esc(d)}</h2>${lijst.map((m) => `<a class="melding${/weer in orde/i.test(m.titel) ? ' goed' : ''}${m.id > toonNieuw ? ' nieuw' : ''}" href="${esc(m.url)}"><i></i><time>${new Date(m.tijd).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}</time><div><b>${esc(m.titel)}</b><span>${esc(m.tekst)}</span></div></a>`).join('')}</section>`).join('')
-      || '<section class="c3-kaart"><p class="c3-sub">Nog geen meldingen. Zodra Cockpit iets meldt, zie je het hier terug.</p></section>';
+      || '<section class="c3-kaart"><p class="c3-sub">Nog geen meldingen.</p></section>';
     if (html !== getekend) { getekend = html; $('lijst').innerHTML = html; }
     if (l.length && l[0].id > j.gezien) {
       await fetch('/api/meldingen/gezien', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tot: l[0].id }) });

@@ -122,8 +122,8 @@ const KVAK = {
     const knop = `<button class="schakel${verberg ? ' on' : ''}" id="filter" title="Containers die bijna niets doen verbergen"><i></i>Kleine waarden verbergen</button>`;
     const kop = t => `<div class="kk"><h2>Containers</h2><small>${t}</small>${a ? knop : ''}</div>`;
     if (!a) return { st: '', html: kop('') + `<div class="leeg">${d.appsFout === 'geen-socket'
-      ? 'De cijfers per container zijn nog niet beschikbaar. Koppel in de compose de Docker-socket alleen-lezen:<br><code>/var/run/docker.sock:/var/run/docker.sock:ro</code>'
-      : 'De containers konden niet worden uitgelezen via Docker.'}</div>` };
+      ? 'Geen cijfers per container. Koppel de Docker-socket alleen-lezen in de compose:<br><code>/var/run/docker.sock:/var/run/docker.sock:ro</code>'
+      : 'Containers konden niet worden uitgelezen.'}</div>` };
     let rijen = [...a];
     if (verberg) rijen = rijen.filter(x => ['warn', 'bad'].includes(appToestand(x).kl) || (sorteer === 'ram' ? (x.ram || 0) >= 50 * 1024 ** 2 : bezig(x)));
     const kolKop = [['naam', 'Naam'], ['cpu', 'CPU'], ['ram', 'RAM'], ['in', 'RX'], ['uit', 'TX'], ['lezen', 'Read'], ['schrijven', 'Write']];
@@ -137,7 +137,7 @@ const KVAK = {
     const tabel = `<table><thead><tr>${kolKop.map(([k, t]) => `<th class="${op === k ? 'sort' : ''}"><button data-sort="${k}">${t}</button></th>`).join('')}</tr></thead><tbody>${rijen.map(rij).join('')}</tbody></table>`;
     const draaien = a.filter(x => x.staat === 'running').length, weg = a.length - rijen.length, p = appsProbleem(a);
     return { st: p.fout.length ? 'fout' : p.letop.length ? 'letop' : '', html: kop(`${draaien} van ${a.length} running${weg ? ` · ${weg} verborgen` : ''}`)
-      + (rijen.length ? `<div class="ktabel" style="--rh:${Math.max(APPS_RIJ, Math.min(24, Math.floor((2 * kRij2 + 14 - APPS_KOP) / rijen.length)))}px">${tabel}</div>` : '<div class="leeg">Op dit moment is geen enkele container merkbaar bezig.</div>') };
+      + (rijen.length ? `<div class="ktabel" style="--rh:${Math.max(APPS_RIJ, Math.min(24, Math.floor((2 * kRij2 + 14 - APPS_KOP) / rijen.length)))}px">${tabel}</div>` : '<div class="leeg">Geen container merkbaar actief.</div>') };
   },
 };
 

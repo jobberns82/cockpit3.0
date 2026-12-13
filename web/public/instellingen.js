@@ -27,7 +27,7 @@
         <label class="veld">Temperatuur bewaren (dagen)<input type="number" name="bewaren" min="1" max="365" required value="${esc(i.bewaren)}"></label>
         ${vink('nietWekken', i.nietWekken, 'Slapende schijven niet wekken')}</div>
         <h3>Namen</h3><div class="velden">${s.schijven.map((d) => `<label class="veld">${esc(d.apparaat)} · ${esc(d.model)}<input type="text" maxlength="40" data-schijf="${esc(d.id)}" name="naam:${esc(d.id)}" value="${esc(i.namen[d.id] || '')}" placeholder="${esc((d.partities[0] && d.partities[0].naam) || d.model)}"></label>`).join('') || '<p class="c3-sub">Nog geen schijven gevonden.</p>'}</div>
-        <p class="c3-sub" style="margin-top:8px">Laat een naam leeg om de naam van de map te gebruiken.</p>`;
+        <p class="c3-sub" style="margin-top:8px"></p>`;
     },
     async bewaar(f, s) {
       // namen van schijven die nu niet zichtbaar zijn blijven bewaard
@@ -133,7 +133,7 @@
       if (!delen.length) throw new Error('leeg');
     } catch { return bzeg('Dit is geen bruikbaar back-upbestand van Cockpit.', 'var(--bad)'); }
     const gemaakt = new Date(d.gemaakt);
-    vak.innerHTML = `<h3>Wat wil je terugzetten?</h3><p class="c3-sub">${esc(f.name)}${isNaN(gemaakt) ? '' : ', gemaakt op ' + gemaakt.toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' })}</p>
+    vak.innerHTML = `<h3>Terugzetten</h3><p class="c3-sub">${esc(f.name)}${isNaN(gemaakt) ? '' : ', gemaakt op ' + gemaakt.toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' })}</p>
       ${delen.map(([id, t]) => vink('terug:' + id, true, `<b>${NAMEN[id]}</b>: ${esc(t)}`, `data-deel="${id}"`)).join('')}
       <div class="acties"><button type="button" class="c3-knop" id="annuleer">Annuleren</button><button type="button" class="c3-knop prim" id="doe">Terugzetten</button></div>`;
     vak.hidden = false;
@@ -142,7 +142,7 @@
     $('annuleer').onclick = () => { vak.hidden = true; };
     $('doe').onclick = async () => {
       const lijst = kozen();
-      if (!confirm(`De huidige instellingen van ${lijst.map((id) => NAMEN[id]).join(', ')} worden overschreven${lijst.some((id) => open.has(id)) ? ', ook wat je nog niet had opgeslagen' : ''}. Doorgaan?`)) return;
+      if (!confirm(`De huidige instellingen van ${lijst.map((id) => NAMEN[id]).join(', ')} worden overschreven${lijst.some((id) => open.has(id)) ? ', inclusief niet-opgeslagen wijzigingen' : ''}. Doorgaan?`)) return;
       vak.hidden = true; $('kies').disabled = true; bzeg('Terugzetten…');
       const goed = [], mis = [];
       for (const id of lijst) {
@@ -162,7 +162,7 @@
   const kan = window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   let publiek = null, sub = null, tekst = '';
   async function toon() {
-    if (!kan) { $('uitleg').textContent = !window.isSecureContext ? 'Meldingen werken alleen via https. Open Cockpit via je eigen interne domeinnaam in plaats van via het IP-adres.' : 'Deze browser ondersteunt hier geen meldingen. Op een iPhone: zet Cockpit eerst op het beginscherm en open hem daar.'; return; }
+    if (!kan) { $('uitleg').textContent = !window.isSecureContext ? 'Meldingen werken alleen via https. Open Cockpit via een domeinnaam in plaats van een IP-adres.' : 'Deze browser ondersteunt geen meldingen. Op iPhone en iPad: voeg Cockpit toe aan het beginscherm en open de app daar.'; return; }
     const j = await vraag('/api/push'); publiek = j.publiek;
     const reg = await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
     sub = await reg.pushManager.getSubscription();
@@ -177,7 +177,7 @@
       const reg = await navigator.serviceWorker.ready;
       if (sub) { const e = sub.endpoint; await sub.unsubscribe(); await vraag('/api/push/uit', { endpoint: e }); }
       else {
-        if ((await Notification.requestPermission()) !== 'granted') throw new Error('Meldingen zijn niet toegestaan. Zet ze aan in de instellingen van je browser of telefoon.');
+        if ((await Notification.requestPermission()) !== 'granted') throw new Error('Meldingen zijn niet toegestaan. Sta ze toe in de browser- of apparaatinstellingen.');
         const key = Uint8Array.from(atob(publiek.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - publiek.length % 4) % 4)), (c) => c.charCodeAt(0));
         const nieuw = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
         await vraag('/api/push/aan', { abonnement: nieuw.toJSON() });
