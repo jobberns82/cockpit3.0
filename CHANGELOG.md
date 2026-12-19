@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.7.2 (19 december 2026)
+
+- Geen balk meer achter naam en menu.
+
 ## 3.7.1 (19 december 2026)
 
 - Menubalk zonder rand eromheen; de regel onder het menu (servernaam, bereikknoppen, status, weergave) staat netjes op één lijn.
