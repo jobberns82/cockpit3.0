@@ -252,10 +252,10 @@
   .boven svg { width: 16px; height: 16px; color: var(--accent); }
   .boven:hover { border-color: var(--accent); }
   #stapel:not([hidden]) ~ .voet { padding-bottom: 56px; }   /* ruimte zodat de knop niets bedekt */
-  .sbalk { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; margin: -8px 0; background: var(--bg); }
+  .sbalk { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; margin: -8px 0; background: var(--menu); border-radius: 14px; -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); }
   html.ios-app .sbalk { top: env(safe-area-inset-top, 0px); }
   .sbalk .bereik { margin: 0; background: var(--card); } .sbalk .bereik button { font-size: 0.82rem; padding: 5px 14px; }
-  .sbalk .bereik button.aan { background: var(--accent); color: #fff; }
+  .sbalk .bereik button.aan { background: var(--accent); color: var(--opacc, #fff); }
   .sec { overflow: visible; }
   .seck { display: flex; align-items: center; gap: 14px; width: 100%; padding: 15px 20px; border: none; background: transparent; text-align: left; border-radius: 8px; }
   .seck h2 { font-size: 0.95rem; font-weight: 800; color: var(--text); }
@@ -310,8 +310,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.7.5">
-<script src="/schil.js?v=3.7.5"></script>
+<link rel="stylesheet" href="/schil.css?v=3.7.6">
+<script src="/schil.js?v=3.7.6"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -747,7 +747,7 @@ zetThema(thema());
 
 addEventListener('DOMContentLoaded', () => fetch('api/ik', { cache: 'no-store' }).then(r => { r.clone().json().then(j => { if (j && j.versie) $('inlogVersie').textContent = 'Cockpit ' + j.versie; }).catch(() => {}); return r.ok ? start() : toonInlog(); }).catch(toonInlog));   // pas nadat stapel.js geladen is
 </script>
-<script src="kolommen.js?v=3.7.5"></script>
-<script src="stapel.js?v=3.7.5"></script>
+<script src="kolommen.js?v=3.7.6"></script>
+<script src="stapel.js?v=3.7.6"></script>
 </body>
 </html>

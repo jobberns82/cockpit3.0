@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.7.6 (19 december 2026)
+
+- Onder elkaar: de balk met bereikknoppen en Alles uitklappen heeft nu dezelfde glasstijl in plaats van een vlak donker vlak.
+
 ## 3.7.5 (19 december 2026)
 
 - Logo precies op de rand van de kolommen; op smallere schermen breekt de regel onder het menu netjes af in plaats van knoppen en servernaam te verkleinen.
