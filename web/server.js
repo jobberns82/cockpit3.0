@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const net = require('net');
 const push = require('./push');
 
-const VERSIE = '3.5.2';
+const VERSIE = '3.6.0';
 const CFG = {
   poort: +process.env.C3_PORT || 5598,
   data: process.env.C3_DATA || '/data',
@@ -252,32 +252,12 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'GET') throw fout(404, 'Onbekend verzoek');
     if (p === '/') return naar(res, '/gebruik/');
     if (p === '/instellingen') return bestand(res, 'instellingen.html');
-    if (p === '/terminal') return bestand(res, 'terminal.html');
     if (p === '/meldingen') return bestand(res, 'meldingen.html');
     return bestand(res, p.slice(1));
   } catch (e) {
     if (!res.headersSent) json(res, e.status || 500, { fout: e.status ? e.message : 'Er ging iets mis op de server.', error: e.status ? e.message : 'Er ging iets mis op de server.' });
     if (!e.status) log('Onverwachte fout:', e.stack || e.message);
   }
-});
-// De terminal is een WebSocket. De hub controleert alleen wie er aanklopt (thuis, ingelogd, vanaf de eigen pagina) en geeft de verbinding
-// ongelezen door aan het terminal-onderdeel; dat doet het eigenlijke werk. De hub zelf krijgt er geen rechten bij.
-server.on('upgrade', (req, socket, head) => {
-  const weiger = (code, tekst) => socket.end(`HTTP/1.1 ${code} ${tekst}\r\nConnection: close\r\n\r\n`);
-  socket.on('error', () => socket.destroy());
-  if (new URL(req.url, 'http://x').pathname !== '/api/terminal' || String(req.headers.upgrade).toLowerCase() !== 'websocket') return weiger(404, 'Not Found');
-  if (vanBuiten(req)) return weiger(403, 'Forbidden');
-  if (!sessieVan(req)) return weiger(401, 'Unauthorized');
-  if (!eigenPagina(req) || !req.headers.origin) return weiger(403, 'Forbidden');
-  const kop = { ...req.headers, host: 'motor' }; delete kop.cookie;
-  const naarMotor = net.connect(socketVan('terminal'));
-  naarMotor.on('error', (e) => { log('Terminal niet bereikbaar:', e.code || e.message); weiger(502, 'Bad Gateway'); });
-  naarMotor.on('connect', () => {
-    naarMotor.write('GET /ws HTTP/1.1\r\n' + Object.entries(kop).map(([n, v]) => `${n}: ${v}`).join('\r\n') + '\r\n\r\n');
-    if (head && head.length) naarMotor.write(head);
-    socket.pipe(naarMotor); naarMotor.pipe(socket);
-    naarMotor.on('error', () => socket.destroy()); socket.on('close', () => naarMotor.destroy()); naarMotor.on('close', () => socket.destroy());
-  });
 });
 server.listen(CFG.poort, () => log(`Cockpit ${VERSIE} draait op poort ${CFG.poort}`));
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => process.exit(0));

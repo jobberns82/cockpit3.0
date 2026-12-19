@@ -34,12 +34,11 @@ services:
     volumes:
       - /DATA/AppData/cockpit3/metingen:/data
       - /DATA/AppData/cockpit3/run:/run/c3
-      # Docker-socket: voor de cijfers per container, en voor de Terminal (daarmee start een ssh-sessie in deze container). De :ro op een socket beperkt de API niet.
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /media:/media:ro,rslave
       - /DATA:/DATA:ro
     healthcheck:
-      test: ["CMD", "node", "/app/gemeen/gezond.js", "cockpit", "schijven", "terminal"]
+      test: ["CMD", "node", "/app/gemeen/gezond.js", "cockpit", "schijven"]
       interval: 30s
       start_period: 20s
 

@@ -1,6 +1,6 @@
 # Cockpit 3.0
 
-Eén dashboard voor de thuisserver, met Gebruik (live statistieken, ook per container) en Schijven (SMART en ruimte). Daarnaast een webterminal naar de server zelf (SSH). Verder alleen inkijken: containers beheer je in Dock. **Alleen voor thuis:** verzoeken van buiten het eigen netwerk worden geweigerd.
+Eén dashboard voor de thuisserver, met Gebruik (live statistieken, ook per container) en Schijven (SMART en ruimte). Alleen inkijken: containers beheer je in Dock. **Alleen voor thuis:** verzoeken van buiten het eigen netwerk worden geweigerd.
 
 ## Opbouw
 
@@ -9,7 +9,7 @@ Eén image, twee containers:
 | Container | Taak | Rechten |
 |---|---|---|
 | `cockpit3` | scherm, inloggen, meldingen (poort 5599) | geen rechten op schijven of Docker |
-| `cockpit3-metingen` | Gebruik, Schijven en Terminal | privileged, host-netwerk, schijven alleen-lezen; de Docker-socket wordt gelezen voor de cijfers en gebruikt om één ssh-sessie te starten voor de Terminal |
+| `cockpit3-metingen` | Gebruik en Schijven | privileged, host-netwerk, schijven en Docker-socket alleen-lezen |
 
 Alleen `cockpit3` heeft een netwerkpoort. De andere is uitsluitend bereikbaar via sockets in de map `run`.
 

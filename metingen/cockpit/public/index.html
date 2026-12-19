@@ -329,8 +329,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.5.2">
-<script src="/schil.js?v=3.5.2"></script>
+<link rel="stylesheet" href="/schil.css?v=3.6.0">
+<script src="/schil.js?v=3.6.0"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -490,9 +490,8 @@ function tekenStatusregel(d) {
   if (c) { zet(status(c.totaal, GRENS.cpu), status(c.totaal, GRENS.cpu) === 'fout' ? 'CPU zwaar belast' : 'CPU druk'); zet(status(c.temp, GRENS.temp), status(c.temp, GRENS.temp) === 'fout' ? 'CPU te heet' : 'CPU warm'); }
   if (r) zet(status(r.pct, GRENS.ram), status(r.pct, GRENS.ram) === 'fout' ? 'geheugen vol' : 'geheugen bijna vol');
   if (g) zet(status(g.temp, GRENS.gtemp), 'GPU warm');
-  const gs = gezondSamenvatting(d.schijven);
-  if (gs && gs.fout) items.push({ e: 2, tekst: `${gs.fout} schijf${gs.fout > 1 ? 'ven' : ''} met een probleem` });
-  if (gs && gs.letop) items.push({ e: 1, tekst: `${gs.letop} schijf${gs.letop > 1 ? 'ven' : ''}: let op` });
+  if (gez && gez.bron === 'ok' && d.schijven) for (const h of (gez.lijst || []).filter(h => !h.slaapt && (h.status === 'fout' || h.status === 'letop')))
+    items.push({ e: h.status === 'fout' ? 2 : 1, tekst: `${h.model || h.sleutel}: ${h.controles.filter(c => c.status === h.status).map(c => c.naam).join(', ')}` });
   if (d.apps) { const p = appsProbleem(d.apps);
     if (p.fout.length) items.push({ e: 2, tekst: p.fout.length === 1 ? `${p.fout[0].naam} ${p.fout[0].staat === 'running' ? 'niet gezond' : 'gestopt'}` : `${p.fout.length} containers met een probleem` });
     if (p.letop.length) items.push({ e: 1, tekst: p.letop.length === 1 ? `${p.letop[0].naam} herstart` : `${p.letop.length} containers herstarten` }); }
@@ -809,7 +808,7 @@ zetThema(thema());
 
 addEventListener('DOMContentLoaded', () => fetch('api/ik', { cache: 'no-store' }).then(r => { r.clone().json().then(j => { if (j && j.versie) $('inlogVersie').textContent = 'Cockpit ' + j.versie; }).catch(() => {}); return r.ok ? start() : toonInlog(); }).catch(toonInlog));   // pas nadat stapel.js geladen is
 </script>
-<script src="kolommen.js?v=3.5.2"></script>
-<script src="stapel.js?v=3.5.2"></script>
+<script src="kolommen.js?v=3.6.0"></script>
+<script src="stapel.js?v=3.6.0"></script>
 </body>
 </html>

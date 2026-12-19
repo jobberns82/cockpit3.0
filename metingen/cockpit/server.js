@@ -10,7 +10,7 @@ const zlib = require('zlib');
 const push = require('./push');
 const { execFile } = require('child_process');
 
-const VERSIE = '3.5.2';
+const VERSIE = '3.6.0';
 const motor = require('../../gemeen/motor');
 const CFG = {
   poort: +process.env.COCKPIT_PORT || 5597,
@@ -337,16 +337,18 @@ const draai = (cmd, args, timeout = 60000) => new Promise(ok => execFile(cmd, ar
 const ATA = { 5: 'Herplaatste sectoren', 10: 'Opstartpogingen', 183: 'Slechte blokken tijdens gebruik', 184: 'End-to-end-fouten', 187: 'Onherstelbare fouten', 188: 'Time-outs van opdrachten',
   196: 'Herplaatsingen', 197: 'Wachtende sectoren', 198: 'Offline onherstelbaar', 199: 'CRC-fouten (kabel)' };
 const GRENZEN = { 5: { letop: 1, fout: 100, groeiFout: 10 }, 196: { letop: 1, fout: 100, groeiFout: 10 }, 197: { letop: 1, fout: 10, groeiFout: 1 }, 198: { letop: 1, fout: 10, groeiFout: 1 },
-  187: { letop: 1, fout: 10, groeiFout: 1 }, 188: { letop: 1, fout: 100 }, 10: { letop: 1, fout: 10 }, 184: { letop: 1, fout: 1 }, 183: { alleenGroei: true }, 199: { alleenGroei: true } };
+  187: { letop: 1, fout: 10, groeiFout: 1 }, 188: { alleenGroei: true }, 10: { letop: 1, fout: 10 }, 184: { letop: 1, fout: 1 }, 183: { alleenGroei: true }, 199: { alleenGroei: true } };
 const UITLEG = {
   5: 'Beschadigde sectoren die de schijf heeft vervangen door reservesectoren. Een stijgend aantal is een vroeg teken van slijtage.',
   10: 'Keren dat de schijf meer dan één poging nodig had om op toeren te komen. Wijst op een mechanisch probleem of te weinig stroom.',
   183: 'Blokken die tijdens gebruik als slecht zijn gemarkeerd en vervangen door reserveruimte. Wat dit precies telt, verschilt per merk; alleen een stijging is een signaal.',
   184: 'Fouten in de gegevensoverdracht binnen de schijf zelf.', 187: 'Fouten die de schijf niet met foutcorrectie kon herstellen. Sterke voorspeller van uitval.',
-  188: 'Opdrachten die niet op tijd werden afgerond. Vaak een kabel- of stroomprobleem.', 196: 'Pogingen om sectoren te herplaatsen.',
+  188: 'Opdrachten die niet op tijd werden afgerond. Vaak een kabel- of stroomprobleem. De stand verschilt per merk; alleen een stijging is een signaal.', 196: 'Pogingen om sectoren te herplaatsen.',
   197: 'Sectoren die niet goed leesbaar zijn en wachten op herplaatsing. Sterke voorspeller van uitval.', 198: 'Sectoren die bij een offline-scan niet leesbaar bleken.',
   199: 'Fouten in de overdracht via de SATA-kabel. Meestal een losse of slechte kabel, niet de schijf zelf. Alleen een stijging is een signaal.' };
 const soortVan = j => j.device && /nvme/i.test(j.device.type || j.device.protocol || '') ? 'NVMe' : j.rotation_rate === 0 || /ssd|solid/i.test(j.model_name || '') ? 'SSD' : j.rotation_rate > 0 ? 'HDD' : 'Schijf';
+// Teller van een attribuut. Sommige schijven (o.a. Seagate bij 188) stellen één getal samen uit meerdere delen ("23 23 23"); smartctl leest dat in de ruwe waarde als één groot getal. Dan telt het eerste deel.
+const telling = a => { const r = a.raw; if (!r) return 0; const m = /^(\d+) \d+( \d+)?$/.exec(String(r.string || '').trim()); return m ? Number(m[1]) : r.value; };
 function groeiVan(id, attr, raw) {
   const g = smartHist[id]; if (!g) return 0;
   const grens = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10), oud = Object.keys(g).sort().find(d => d >= grens);
@@ -368,7 +370,7 @@ function beoordeel(d) {
   if (temp != null) { const [w, b] = isSsd ? TEMP.ssd : TEMP.hdd; c.push({ naam: 'Temperatuur', waarde: temp + ' °C', status: temp >= b ? 'fout' : temp >= w ? 'letop' : 'goed', uitleg: `Let op vanaf ${w} °C, te warm vanaf ${b} °C.` }); }
   for (const a of (j.ata_smart_attributes && j.ata_smart_attributes.table) || []) {
     const g = GRENZEN[a.id]; if (!g) continue;
-    const raw = a.raw ? a.raw.value : 0, groei = groeiVan(d.id, a.id, raw);
+    const raw = telling(a), groei = groeiVan(d.id, a.id, raw);
     let s = g.alleenGroei ? 'goed' : raw >= g.fout ? 'fout' : raw >= g.letop ? 'letop' : 'goed';
     if (groei > 0 && s === 'goed') s = 'letop';
     if (g.groeiFout && groei >= g.groeiFout) s = 'fout';
@@ -443,7 +445,7 @@ async function controleerSchijven() {
       d.soort = d.smart ? soortVan(s) : (oud.soort || 'Schijf'); d.uren = s.power_on_time ? s.power_on_time.hours : (oud.uren ?? null); d.temp = s.temperature ? s.temperature.current : null;
       if (!slaapt) {   // ruwe foutentellers van vandaag onthouden: dat is de basis voor "gestegen deze week"
         const at = (s.ata_smart_attributes && s.ata_smart_attributes.table) || [], h = smartHist[id] || (smartHist[id] = {});
-        if (at.length && !h[dag]) h[dag] = Object.fromEntries(at.filter(a => GRENZEN[a.id]).map(a => [a.id, a.raw ? a.raw.value : 0]));
+        if (at.length && !h[dag]) h[dag] = Object.fromEntries(at.filter(a => GRENZEN[a.id]).map(a => [a.id, telling(a)]));
         for (const x of Object.keys(h)) if (x < new Date(Date.now() - 40 * 86400000).toISOString().slice(0, 10)) delete h[x];
       }
       const b = beoordeel(d);

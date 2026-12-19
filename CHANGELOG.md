@@ -1,5 +1,11 @@
 # Wijzigingen in Cockpit
 
+## 3.6.0 (19 december 2026)
+
+- Tabblad Terminal weggehaald, want de terminal zit nu in glassOS. Daarmee is ook `openssh-client` uit het image, `terminal` uit de healthcheck en de bijbehorende Docker-toegang voor de terminal verdwenen.
+- Schijven: een attribuut dat uit meerdere delen bestaat ("23 23 23", zoals Time-outs van opdrachten bij Seagate) wordt nu goed gelezen. Eerder gaf dat ten onrechte "Probleem". Bij Time-outs telt alleen een stijging.
+- De statusregel noemt nu de schijf en de controle waarom die aandacht vraagt.
+
 ## 3.5.2 (13 december 2026)
 
 - Alle teksten nagelopen: korter, zakelijker en neutraal geformuleerd (geen aanspreekvorm), met behoud van de inhoud. Betreft meldingen, terugzetten van instellingen, foutmeldingen en uitleg bij Gebruik, Schijven, Instellingen en Meldingen.
