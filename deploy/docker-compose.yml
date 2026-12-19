@@ -19,7 +19,7 @@ services:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5598/gezond"]
       interval: 30s
 
-  # Leest de hardware en de containers uit (CPU, RAM, GPU, netwerk, schijven, per container). Alleen lezen. Geen netwerkpoort: alleen een socket.
+  # Leest de hardware en de containers uit (CPU, RAM, GPU, netwerk, schijfsnelheid, per container). Alleen lezen. Geen netwerkpoort: alleen een socket.
   metingen:
     image: ghcr.io/jobberns82/cockpit3:latest
     container_name: cockpit3-metingen
@@ -27,7 +27,7 @@ services:
     command: ["node", "/app/metingen/start.js"]
     # host-netwerk: om het echte netwerkverkeer van de server te zien
     network_mode: host
-    # privileged: om SMART te lezen en zelftests te starten; er wordt niets naar de schijven geschreven
+    # privileged: voor de sensoren (temperatuur, GPU) van de server; er wordt niets geschreven
     privileged: true
     environment:
       TZ: "Europe/Amsterdam"
@@ -36,10 +36,8 @@ services:
       - /DATA/AppData/cockpit3/run:/run/c3
       # Docker-socket: voor de cijfers per container, en voor de Terminal (daarmee start een ssh-sessie in deze container). De :ro op een socket beperkt de API niet.
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /media:/media:ro,rslave
-      - /DATA:/DATA:ro
     healthcheck:
-      test: ["CMD", "node", "/app/gemeen/gezond.js", "cockpit", "schijven", "terminal"]
+      test: ["CMD", "node", "/app/gemeen/gezond.js", "cockpit", "terminal"]
       interval: 30s
       start_period: 20s
 

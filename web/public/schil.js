@@ -10,7 +10,6 @@
     try {
       localStorage.setItem('c3_thema', t);
       localStorage.setItem('cockpit_thema', JSON.stringify(t === 'auto' ? null : t));
-      localStorage.setItem('disks_thema', JSON.stringify(t));
       localStorage.setItem('dock_thema', t);
       localStorage.setItem('theme', t);
     } catch { /* geen opslag */ }
@@ -19,14 +18,14 @@
   zet(lees());
   window.c3Thema = { zet, lees };   // voor het loginscherm, dat geen menubalk heeft
   const pad = location.pathname;
-  const deel = ['gebruik', 'schijven', 'terminal', 'instellingen', 'meldingen', 'login'].find((d) => pad === '/' + d || pad.startsWith('/' + d + '/') || pad.startsWith('/' + d + '.')) || 'dashboard';
+  const deel = ['gebruik', 'terminal', 'instellingen', 'meldingen', 'login'].find((d) => pad === '/' + d || pad.startsWith('/' + d + '/') || pad.startsWith('/' + d + '.')) || 'dashboard';
   doc.classList.add('c3', 'c3-' + deel);
   const naarLogin = () => { if (deel !== 'login') location.replace('/login.html?naar=' + encodeURIComponent(location.pathname)); };
   const echt = window.fetch.bind(window);
   window.fetch = async (...a) => { const r = await echt(...a); if (r.status === 401 && deel !== 'login') naarLogin(); return r; };
   if (deel === 'login') return;
   addEventListener('DOMContentLoaded', () => {
-    const items = [['gebruik', '/gebruik/', 'Gebruik'], ['schijven', '/schijven/', 'Schijven'], ['terminal', '/terminal', 'Terminal']];
+    const items = [['gebruik', '/gebruik/', 'Gebruik'], ['terminal', '/terminal', 'Terminal']];
     const nav = document.createElement('div');   // geen <nav>: de eigen pagina's hebben stijlen en knoppen op <nav>
     nav.setAttribute('role', 'navigation');
     nav.className = 'c3-menu'; nav.setAttribute('aria-label', 'Hoofdmenu');

@@ -1,4 +1,4 @@
-// Cockpit: live statistieken van de thuisserver (CPU, RAM, GPU, netwerk, schijven en apps) met een korte geschiedenis.
+// Cockpit: live statistieken van de thuisserver (CPU, RAM, GPU, netwerk, schijfsnelheid en apps) met een korte geschiedenis.
 // Geen extra Node-pakketten: alleen Node zelf. De gegevens komen uit /proc en /sys van de host.
 'use strict';
 const http = require('http');
@@ -8,9 +8,8 @@ const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
 const push = require('./push');
-const { execFile } = require('child_process');
 
-const VERSIE = '3.5.2';
+const VERSIE = '3.6.0';
 const motor = require('../../gemeen/motor');
 const CFG = {
   poort: +process.env.COCKPIT_PORT || 5597,
@@ -20,9 +19,6 @@ const CFG = {
   proc: process.env.COCKPIT_PROC || '/proc',
   sys: process.env.COCKPIT_SYS || '/sys',
   docker: process.env.COCKPIT_DOCKER || '/var/run/docker.sock',
-  smartctl: process.env.COCKPIT_SMARTCTL || 'smartctl',
-  mappen: (process.env.COCKPIT_MAPPEN || '/media,/DATA').split(',').map(s => s.trim()).filter(Boolean),   // mappen waarin naar schijven wordt gezocht
-  mountinfo: process.env.COCKPIT_MOUNTINFO || '/proc/self/mountinfo',
   demo: process.env.COCKPIT_DEMO === '1',          // alleen voor testen en screenshots: verzonnen waarden
 };
 if (!motor.SOCKET && (!CFG.gebruiker || !CFG.wachtwoord)) { console.error('COCKPIT_USER en COCKPIT_PASS moeten in de compose staan. Gestopt.'); process.exit(1); }
@@ -324,156 +320,6 @@ async function meetApps() {
 }
 
 
-/* ---------- schijfgezondheid (SMART): gelezen met smartctl, alleen-lezen; slapende schijven worden niet gewekt ---------- */
-// De beoordeling is gelijk aan die van de Disks-app: alleen wat de schijf zelf meldt (SMART, drempels van de fabrikant, ruwe foutentellers).
-const TEMP = { hdd: [50, 60], ssd: [65, 75] }, RUIMTE = [90, 97];          // let op / te warm of vol (°C of % gebruikt)
-let gezond = { bron: CFG.demo ? 'ok' : 'wacht', tijd: null, lijst: [] };
-let smartHist = lees('smart-geschiedenis.json', {});                      // per schijf per dag de ruwe foutentellers, voor de groei over een week
-const bekend = {};                                                         // laatste uitkomst per schijf, voor slapende schijven
-const draai = (cmd, args, timeout = 60000) => new Promise(ok => execFile(cmd, args, { timeout, maxBuffer: 20 * 1024 * 1024 },
-  (e, so, se) => ok({ code: e ? (typeof e.code === 'number' ? e.code : -1) : 0, uit: so || '', fout: (se || (e && e.message) || '').trim() })));
-// belangrijkste ATA-attributen: [naam]; GRENZEN: let op / fout vanaf deze ruwe waarde; groeiFout = stijging binnen een week die direct fout is;
-// alleenGroei = de stand zegt weinig (verschilt per merk), alleen een stijging telt. Elke stijging binnen een week is minstens "let op".
-const ATA = { 5: 'Herplaatste sectoren', 10: 'Opstartpogingen', 183: 'Slechte blokken tijdens gebruik', 184: 'End-to-end-fouten', 187: 'Onherstelbare fouten', 188: 'Time-outs van opdrachten',
-  196: 'Herplaatsingen', 197: 'Wachtende sectoren', 198: 'Offline onherstelbaar', 199: 'CRC-fouten (kabel)' };
-const GRENZEN = { 5: { letop: 1, fout: 100, groeiFout: 10 }, 196: { letop: 1, fout: 100, groeiFout: 10 }, 197: { letop: 1, fout: 10, groeiFout: 1 }, 198: { letop: 1, fout: 10, groeiFout: 1 },
-  187: { letop: 1, fout: 10, groeiFout: 1 }, 188: { letop: 1, fout: 100 }, 10: { letop: 1, fout: 10 }, 184: { letop: 1, fout: 1 }, 183: { alleenGroei: true }, 199: { alleenGroei: true } };
-const UITLEG = {
-  5: 'Beschadigde sectoren die de schijf heeft vervangen door reservesectoren. Een stijgend aantal is een vroeg teken van slijtage.',
-  10: 'Keren dat de schijf meer dan één poging nodig had om op toeren te komen. Wijst op een mechanisch probleem of te weinig stroom.',
-  183: 'Blokken die tijdens gebruik als slecht zijn gemarkeerd en vervangen door reserveruimte. Wat dit precies telt, verschilt per merk; alleen een stijging is een signaal.',
-  184: 'Fouten in de gegevensoverdracht binnen de schijf zelf.', 187: 'Fouten die de schijf niet met foutcorrectie kon herstellen. Sterke voorspeller van uitval.',
-  188: 'Opdrachten die niet op tijd werden afgerond. Vaak een kabel- of stroomprobleem.', 196: 'Pogingen om sectoren te herplaatsen.',
-  197: 'Sectoren die niet goed leesbaar zijn en wachten op herplaatsing. Sterke voorspeller van uitval.', 198: 'Sectoren die bij een offline-scan niet leesbaar bleken.',
-  199: 'Fouten in de overdracht via de SATA-kabel. Meestal een losse of slechte kabel, niet de schijf zelf. Alleen een stijging is een signaal.' };
-const soortVan = j => j.device && /nvme/i.test(j.device.type || j.device.protocol || '') ? 'NVMe' : j.rotation_rate === 0 || /ssd|solid/i.test(j.model_name || '') ? 'SSD' : j.rotation_rate > 0 ? 'HDD' : 'Schijf';
-function groeiVan(id, attr, raw) {
-  const g = smartHist[id]; if (!g) return 0;
-  const grens = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10), oud = Object.keys(g).sort().find(d => d >= grens);
-  return oud && g[oud][attr] != null ? raw - g[oud][attr] : 0;
-}
-function laatsteZelftest(j) {
-  const t = j.ata_smart_self_test_log && j.ata_smart_self_test_log.standard && j.ata_smart_self_test_log.standard.table;
-  if (t && t.length) { const x = t[0]; return { ok: !!(x.status && x.status.passed), tekst: (x.type && x.type.string ? x.type.string.replace('Short offline', 'Kort').replace('Extended offline', 'Lang') + ': ' : '') + (x.status && x.status.passed ? 'geslaagd' : (x.status && x.status.string) || 'mislukt') + (x.lifetime_hours != null ? ` (bij ${x.lifetime_hours} uur)` : '') }; }
-  const n = j.nvme_self_test_log && j.nvme_self_test_log.table;
-  if (n && n.length) { const x = n[0], ok = x.self_test_result && x.self_test_result.value === 0; return { ok, tekst: ((x.self_test_code && x.self_test_code.string) || 'Zelftest').replace('Short', 'Kort').replace('Extended', 'Lang') + ': ' + (ok ? 'geslaagd' : (x.self_test_result && x.self_test_result.string) || 'mislukt') }; }
-  return null;
-}
-function beoordeel(d) {
-  const c = [], j = d.smart;
-  if (!j) return { status: d.slaapt ? 'slaapt' : 'onbekend', controles: c };
-  const isSsd = d.soort !== 'HDD';
-  if (j.smart_status) c.push({ naam: 'SMART-zelfbeoordeling', waarde: j.smart_status.passed ? 'Geslaagd' : 'Gefaald', status: j.smart_status.passed ? 'goed' : 'fout', uitleg: 'Het eindoordeel van de schijf zelf over zijn gezondheid.' });
-  const temp = j.temperature && j.temperature.current;
-  if (temp != null) { const [w, b] = isSsd ? TEMP.ssd : TEMP.hdd; c.push({ naam: 'Temperatuur', waarde: temp + ' °C', status: temp >= b ? 'fout' : temp >= w ? 'letop' : 'goed', uitleg: `Let op vanaf ${w} °C, te warm vanaf ${b} °C.` }); }
-  for (const a of (j.ata_smart_attributes && j.ata_smart_attributes.table) || []) {
-    const g = GRENZEN[a.id]; if (!g) continue;
-    const raw = a.raw ? a.raw.value : 0, groei = groeiVan(d.id, a.id, raw);
-    let s = g.alleenGroei ? 'goed' : raw >= g.fout ? 'fout' : raw >= g.letop ? 'letop' : 'goed';
-    if (groei > 0 && s === 'goed') s = 'letop';
-    if (g.groeiFout && groei >= g.groeiFout) s = 'fout';
-    if (a.when_failed && a.when_failed !== '') s = 'fout';
-    c.push({ naam: ATA[a.id], id: a.id, waarde: String(raw) + (groei > 0 ? ` (+${groei} deze week)` : ''), status: s, uitleg: UITLEG[a.id] || '' });
-  }
-  const nv = j.nvme_smart_health_information_log;
-  if (nv) {
-    c.push({ naam: 'Kritieke waarschuwing', waarde: nv.critical_warning ? 'Ja (' + nv.critical_warning + ')' : 'Geen', status: nv.critical_warning ? 'fout' : 'goed', uitleg: 'De SSD meldt zelf een ernstig probleem (reserve, temperatuur, betrouwbaarheid of alleen-lezen).' });
-    c.push({ naam: 'Slijtage', waarde: nv.percentage_used + '%', status: nv.percentage_used >= 100 ? 'fout' : nv.percentage_used >= 80 ? 'letop' : 'goed', uitleg: 'Hoeveel van de opgegeven levensduur is verbruikt. Boven 100% werkt de SSD vaak nog, maar zonder garantie.' });
-    c.push({ naam: 'Reservecapaciteit', waarde: nv.available_spare + '%', status: nv.available_spare <= nv.available_spare_threshold ? 'fout' : nv.available_spare < 50 ? 'letop' : 'goed', uitleg: `Reserveblokken om versleten blokken te vervangen. Kritiek onder ${nv.available_spare_threshold}%.` });
-    c.push({ naam: 'Mediafouten', waarde: String(nv.media_errors), status: nv.media_errors > 0 ? 'letop' : 'goed', uitleg: 'Fouten bij het lezen of schrijven van gegevens die niet konden worden hersteld.' });
-    c.push({ naam: 'Onveilig uitgeschakeld', waarde: String(nv.unsafe_shutdowns), status: 'info', uitleg: 'Aantal keren dat de stroom wegviel zonder nette afsluiting.' });
-  }
-  const zt = laatsteZelftest(j);
-  if (zt) c.push({ naam: 'Laatste zelftest', waarde: zt.tekst, status: zt.ok ? 'goed' : 'fout', uitleg: 'Resultaat van de meest recente SMART-zelftest.' });
-  for (const p of d.partities || []) {                                      // ruimte telt mee in het oordeel
-    if (!p.totaal) continue;
-    const pct = Math.round((p.totaal - p.vrij) / p.totaal * 100);
-    c.push({ naam: 'Ruimte ' + p.naam, waarde: pct + '% gebruikt', status: pct >= RUIMTE[1] ? 'fout' : pct >= RUIMTE[0] ? 'letop' : 'goed', uitleg: `Let op vanaf ${RUIMTE[0]}%, vol vanaf ${RUIMTE[1]}%.` });
-  }
-  return { status: c.some(x => x.status === 'fout') ? 'fout' : c.some(x => x.status === 'letop') ? 'letop' : 'goed', controles: c };
-}
-// welke partitie hoort bij welke map, via mountinfo (bind-mounts en subvolumes tellen niet dubbel)
-function ouderSchijf(bron) {
-  const n = path.basename(bron);
-  if (/^nvme\d+n\d+p\d+$/.test(n) || /^mmcblk\d+p\d+$/.test(n)) return '/dev/' + n.replace(/p\d+$/, '');
-  if (/^[shv]d[a-z]+\d+$/.test(n)) return '/dev/' + n.replace(/\d+$/, '');
-  try { const s = fs.readdirSync(`/sys/class/block/${n}/slaves`); if (s.length) return ouderSchijf('/dev/' + s[0]); } catch {}
-  return bron;
-}
-function koppelpunten() {
-  const tekst = leesTekst(CFG.mountinfo); if (!tekst) return [];
-  const uit = [];
-  for (const regel of tekst.split('\n')) {
-    const [links, rechts] = regel.split(' - '); if (!rechts) continue;
-    const l = links.split(' '), r = rechts.split(' '), map = l[4].replace(/\\040/g, ' '), bron = r[1];
-    if (!bron || !bron.startsWith('/dev/')) continue;
-    if (!CFG.mappen.some(m => map === m || map.startsWith(m + '/'))) continue;
-    if (CFG.mappen.includes(map) && map !== '/DATA') continue;           // /media zelf is geen schijf
-    uit.push({ map, bron, schijf: ouderSchijf(bron) });
-  }
-  const zonderGenest = uit.filter(k => !uit.some(a => a !== k && a.bron === k.bron && k.map.startsWith(a.map + '/')));
-  const perBron = new Map();
-  for (const k of zonderGenest) { const e = perBron.get(k.bron); if (!e || (k.map === '/DATA' && e.map !== '/DATA') || (e.map !== '/DATA' && k.map.length < e.map.length)) perBron.set(k.bron, k); }
-  return [...perBron.values()];
-}
-let schijvenBezig = false;
-async function controleerSchijven() {
-  if (CFG.demo || schijvenBezig) return;   // nooit twee rondes tegelijk
-  schijvenBezig = true;
-  try {
-    const scan = await draai(CFG.smartctl, ['--scan-open', '-j']);
-    if (scan.code === -1 && /ENOENT/.test(scan.fout)) { gezond = { bron: 'geen-smartctl', tijd: null, lijst: [] }; return; }
-    let apparaten = []; try { apparaten = JSON.parse(scan.uit).devices || []; } catch {}
-    if (!apparaten.length) { gezond = { bron: 'geen-toegang', tijd: null, lijst: [] }; return; }
-    const kp = koppelpunten(), lijst = [], dag = new Date().toISOString().slice(0, 10);
-    for (const dev of apparaten) {
-      const args = ['-a', '-j']; if (dev.type && dev.type !== 'scsi') args.push('-d', dev.type); args.push('-n', 'standby', dev.name);   // -n standby: een slapende schijf niet wekken
-      const r = await draai(CFG.smartctl, args); let j = null; try { j = JSON.parse(r.uit); } catch {}
-      if (!j) continue;
-      const slaapt = !!((j.smartctl && j.smartctl.messages) || []).find(m => /STANDBY|SLEEP/i.test(m.string || '')) || (r.code & 2 && !j.model_name && !j.model_family);
-      const sleutel = path.basename(dev.name), oud = bekend[sleutel] || {};
-      const id = (j.serial_number || oud.id || dev.name).replace(/[^A-Za-z0-9_-]/g, '');
-      const partities = [];
-      for (const k of kp.filter(k => k.schijf === dev.name || k.schijf.replace(/n\d+$/, '') === dev.name)) {
-        try { const s = await fsp.statfs(k.map); partities.push({ naam: k.map === '/DATA' ? 'ZimaOS' : path.basename(k.map), totaal: s.blocks * s.bsize, vrij: s.bavail * s.bsize }); } catch {}
-      }
-      const d = { id, slaapt, partities: partities.length ? partities : (oud.partities || []), smart: slaapt ? oud.smart : j, gemeten: slaapt ? oud.gemeten : Date.now() };
-      const s = d.smart || {};
-      d.model = s.model_name || oud.model || dev.name; d.serie = s.serial_number || oud.serie || null; d.firmware = s.firmware_version || oud.firmware || null;
-      d.soort = d.smart ? soortVan(s) : (oud.soort || 'Schijf'); d.uren = s.power_on_time ? s.power_on_time.hours : (oud.uren ?? null); d.temp = s.temperature ? s.temperature.current : null;
-      if (!slaapt) {   // ruwe foutentellers van vandaag onthouden: dat is de basis voor "gestegen deze week"
-        const at = (s.ata_smart_attributes && s.ata_smart_attributes.table) || [], h = smartHist[id] || (smartHist[id] = {});
-        if (at.length && !h[dag]) h[dag] = Object.fromEntries(at.filter(a => GRENZEN[a.id]).map(a => [a.id, a.raw ? a.raw.value : 0]));
-        for (const x of Object.keys(h)) if (x < new Date(Date.now() - 40 * 86400000).toISOString().slice(0, 10)) delete h[x];
-      }
-      const b = beoordeel(d);
-      bekend[sleutel] = { id, partities: d.partities, smart: d.smart, gemeten: d.gemeten, model: d.model, serie: d.serie, firmware: d.firmware, soort: d.soort, uren: d.uren };
-      lijst.push({ sleutel, id, status: b.status, slaapt, model: d.model, serie: d.serie, firmware: d.firmware, uren: d.uren, temp: slaapt ? null : d.temp, gemeten: d.gemeten,
-        controles: b.controles.filter(c => !/^Ruimte /.test(c.naam)), partities: d.partities });
-    }
-    gezond = { bron: 'ok', tijd: Date.now(), lijst };
-    schrijfSync('smart-geschiedenis.json', smartHist);
-  } catch (e) { log('Schijven uitlezen mislukt:', e.message); gezond = { bron: 'fout', tijd: gezond.tijd, lijst: gezond.lijst || [] }; }
-  finally { schijvenBezig = false; }
-}
-function demoGezond() {
-  const nu = Date.now(), c = (naam, waarde, status = 'goed', uitleg) => ({ naam, waarde, status, uitleg });
-  const ata = (temp, extra = []) => [c('SMART-zelfbeoordeling', 'Geslaagd', 'goed', 'Het eindoordeel van de schijf zelf over zijn gezondheid.'), c('Temperatuur', temp + ' °C', 'goed', 'Let op vanaf 45 °C, te warm vanaf 55 °C.'),
-    c('Reallocated Sectors', '0', 'goed', 'Beschadigde sectoren die de schijf heeft vervangen door reservesectoren.'), c('Pending Sectors', '0', 'goed', 'Sectoren die de schijf nog moet beoordelen.'), ...extra,
-    c('Laatste zelftest', 'Voltooid zonder fouten (3 dagen geleden)', 'goed', 'Resultaat van de meest recente SMART-zelftest.')];
-  return { bron: 'ok', tijd: nu, laatsteControle: nu - 7 * 60000, lijst: [
-    { sleutel: 'nvme0', id: 'S5GXNX0T', status: 'goed', slaapt: false, model: 'Samsung SSD 980 500GB', serie: 'S5GXNX0T123456', firmware: '2B4QFXO7', uren: 6120, temp: 39, gemeten: nu - 7 * 60000,
-      controles: [c('SMART-zelfbeoordeling', 'Geslaagd', 'goed', 'Het eindoordeel van de schijf zelf.'), c('Temperatuur', '39 °C', 'goed', 'Let op vanaf 60 °C.'), c('Kritieke waarschuwing', 'Geen'), c('Slijtage', '3%', 'goed', 'Hoeveel van de opgegeven levensduur is verbruikt.'),
-        c('Reservecapaciteit', '100%'), c('Mediafouten', '0'), c('Onveilig uitgeschakeld', '14', 'info', 'Aantal keren dat de stroom wegviel zonder nette afsluiting.')],
-      partities: [{ naam: 'ZimaOS', totaal: 491e9, vrij: 402e9 }] },
-    { sleutel: 'sda', id: 'WDCA1', status: 'goed', slaapt: false, model: 'WDC WD40EFAX-68JH4N1', serie: 'WD-WX12D1234567', firmware: '82.00A82', uren: 21480, temp: 37, gemeten: nu - 7 * 60000, controles: ata(37, [c('Power-On Hours', '21480', 'info')]), partities: [{ naam: 'Data', totaal: 4e12, vrij: 1.4e12 }] },
-    { sleutel: 'sdb', id: 'WDCB1', status: 'letop', slaapt: false, model: 'WDC WD40EFAX-68JH4N1', serie: 'WD-WX12D7654321', firmware: '82.00A82', uren: 30210, temp: 41, gemeten: nu - 7 * 60000,
-      controles: [c('SMART-zelfbeoordeling', 'Geslaagd'), c('Temperatuur', '41 °C'), c('Reallocated Sectors', '8 (+2 deze week)', 'letop', 'Beschadigde sectoren die de schijf heeft vervangen door reservesectoren. Een stijgend aantal is een vroeg teken van slijtage.'), c('Pending Sectors', '0'),
-        c('Laatste zelftest', 'Voltooid zonder fouten (3 dagen geleden)')], partities: [{ naam: 'Backup', totaal: 4e12, vrij: 0.9e12 }] },
-    { sleutel: 'sdc', id: 'STC1', status: 'goed', slaapt: true, model: 'ST8000VN004-3CP101', serie: 'WWZ12345', firmware: 'SC60', uren: 9800, temp: null, gemeten: nu - 5 * 3600000, controles: ata(34), partities: [{ naam: 'Archief', totaal: 8e12, vrij: 5.1e12 }] },
-  ] };
-}
-
 /* ---------- systeem en hardware (verandert niet, dus één keer lezen; uptime elke meting) ---------- */
 function leesSysteem() {
   const cpuinfo = leesTekst(path.join(CFG.proc, 'cpuinfo')) || '';
@@ -565,7 +411,6 @@ function dunUit(punten, stap) {
   if (groep.length) uit.push(samen(groep));
   return uit;
 }
-const schijfTemp = naam => { const h = ((CFG.demo ? demoGezond() : gezond).lijst || []).find(x => x.sleutel === naam || x.sleutel === naam.replace(/n\d+$/, '')); return h && !h.slaapt ? h.temp : null; };
 function puntVan(m, t) {
   const c = m.cpu, r = m.ram, g = m.gpu, n = m.net, s = m.schijven, d = m.druk, sens = m.sensoren;
   const alsGroep = l => l && l.length ? Object.fromEntries(l.map(x => [x.naam, x.waarde])) : null;
@@ -575,7 +420,7 @@ function puntVan(m, t) {
     rgb: r && rond(r.gebruikt / 1024 ** 3, 2), rcache: r && rond(r.cache / 1024 ** 3, 2), swap: r && rond(r.swapGebruikt / 1024 ** 3, 2),
     vram: g && g.vramGebruikt != null ? rond(g.vramGebruikt / 1024 ** 2, 0) : null, gtt: g && g.gttGebruikt != null ? rond(g.gttGebruikt / 1024 ** 2, 0) : null, gw: g && g.watt, gf: g && g.mhz,
     tcp: n && n.tcp, pc: d && d.cpu, pm: d && d.geheugen, pio: d && d.schijf,
-    sch: s ? Object.fromEntries(s.lijst.map(x => [x.naam, { r: x.lezen, w: x.schrijven, b: x.bezet, io: x.iops, ms: x.ms, temp: schijfTemp(x.naam) }])) : null,
+    sch: s ? Object.fromEntries(s.lijst.map(x => [x.naam, { r: x.lezen, w: x.schrijven, b: x.bezet, io: x.iops, ms: x.ms }])) : null,
     st: sens && alsGroep(sens.temp), sf: sens && alsGroep(sens.fan) };
 }
 function bewaarPunt(punt, uurPunt) {
@@ -652,7 +497,6 @@ if (CFG.demo) {   // demo: verzonnen geschiedenis, zodat de grafieken meteen iet
 }
 try { meet(); } catch (e) { log('Eerste meting mislukt:', e.message); }
 setInterval(() => { try { meet(); } catch (e) { log('Meting mislukt:', e.stack || e.message); } }, METING_MS).unref();   // een fout in één meting mag de server nooit stoppen
-setTimeout(controleerSchijven, 3000); setInterval(controleerSchijven, 10 * 60000).unref();   // elke 10 minuten; een slapende schijf blijft slapen
 function bewaarGeschiedenis() {
   if (CFG.demo) return;
   schrijfSync('geschiedenis.json', geschiedenis);
@@ -676,8 +520,6 @@ function pushProblemen() {
   if (c && c.temp != null && c.temp >= 90) l.push({ key: 'cputemp', tekst: `Processor te heet (${c.temp.toFixed(0)} °C)`, min: 5 * MIN });
   if (r && r.pct >= 95) l.push({ key: 'ram', tekst: `Geheugen bijna vol (${r.pct.toFixed(0)}%)`, min: 10 * MIN });
   if (g && g.temp != null && g.temp >= 95) l.push({ key: 'gputemp', tekst: `GPU te heet (${g.temp.toFixed(0)} °C)`, min: 5 * MIN });
-  if (motor.SOCKET) return l;   // schijven meldt het onderdeel Schijven, apps het onderdeel Containers: geen dubbele berichten
-  for (const h of gezond.lijst || []) if (h.status === 'fout') l.push({ key: 'schijf:' + h.id, tekst: `Schijf ${h.model || h.sleutel} heeft een probleem`, min: 0 });
   for (const a of apps || []) {
     if (!a || a.naam === 'cockpit') continue;
     if (a.staat === 'running' && a.gezondheid === 'unhealthy') l.push({ key: 'app:' + a.naam, tekst: `${a.naam} is niet gezond`, min: 3 * MIN });
@@ -759,7 +601,6 @@ const server = http.createServer(async (req, res) => {
     if (!sessie) throw fout(401, 'Niet ingelogd');
     if (sleutel === 'POST /api/uitloggen') { sessies.delete(sessie); bewaarSessies(); res.setHeader('Set-Cookie', 'cockpit_sessie=; Path=/; Max-Age=0'); return stuurJson(req, res, 200, { ok: true }); }
     if (sleutel === 'GET /api/nu') return stuurJson(req, res, 200, { versie: VERSIE, demo: CFG.demo, systeem, ...nu, apps, appsFout, punt: kort[kort.length - 1] || null });
-    if (sleutel === 'GET /api/gezondheid') return stuurJson(req, res, 200, CFG.demo ? demoGezond() : gezond);
     if (sleutel === 'GET /api/geschiedenis') {
       if (url.searchParams.get('bereik') === 'dag') return stuurJson(req, res, 200, { stap: DAG_UIT_MS, punten: dagUit(dagEmmer.length ? dag.concat(samen(dagEmmer)) : dag) });
       return stuurJson(req, res, 200, { stap: GESCH_MS, punten: geschiedenis, kort });
@@ -802,6 +643,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 motor.luister(server, CFG.poort, () => log(`Metingen ${VERSIE} gestart, gegevens in ${CFG.data}${CFG.demo ? ' (DEMO)' : ''}`));
-const stop = () => { bewaarGeschiedenis(); schrijfSync('smart-geschiedenis.json', smartHist); process.exit(0); };
+const stop = () => { bewaarGeschiedenis(); process.exit(0); };
 process.on('unhandledRejection', e => log('Onverwachte belofte-fout:', e && e.stack || e));
 process.on('SIGTERM', stop); process.on('SIGINT', stop);

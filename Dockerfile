@@ -2,7 +2,7 @@
 FROM node:22-alpine
 ARG BOUWDATUM=onbekend
 ARG VERSIE=onbekend
-RUN echo "bouw $BOUWDATUM" && apk upgrade --no-cache && apk add --no-cache tini tzdata smartmontools openssh-client
+RUN echo "bouw $BOUWDATUM" && apk upgrade --no-cache && apk add --no-cache tini tzdata openssh-client
 WORKDIR /app
 COPY gemeen/ /app/gemeen/
 COPY web/ /app/web/

@@ -9,55 +9,21 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.5.2">
-<script src="/schil.js?v=3.5.2"></script>
+<link rel="stylesheet" href="/schil.css?v=3.6.0">
+<script src="/schil.js?v=3.6.0"></script>
 <style>
-  .spring { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
-  .spring a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: .9rem; padding: 7px 14px; border: 1px solid var(--line); border-radius: 6px; }
-  .spring a:hover { color: var(--text); background: var(--hover); }
-  .c3-kaart { scroll-margin-top: 76px; }
-  .c3-kaart p { margin: 0 0 8px; } .c3-kaart a { color: var(--accent); }
-  h3 { font-size: .95rem; margin: 20px 0 8px; }
-  .velden { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px 16px; align-items: end; }
-  .veld { display: block; font-size: .85rem; color: var(--muted); }
-  .veld :is(input, select) { display: block; width: 100%; box-sizing: border-box; margin-top: 5px; background: var(--field); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; font-size: 16px; min-height: 42px; }
-  .veld small { display: block; margin-top: 4px; }
-  :is(input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .vink { display: flex; align-items: center; gap: 10px; min-height: 34px; cursor: pointer; overflow-wrap: anywhere; }
-  .vink input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--accent); }
-  .vinken { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 2px 16px; margin-top: 8px; }
-  .tabel { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); column-gap: 28px; }
-  .regel { display: grid; grid-template-columns: minmax(0, 1fr) 90px 100px; gap: 8px; align-items: center; border-top: 1px solid var(--line); }
-  .regel > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .regel .vink { font-size: .85rem; gap: 7px; }
-  .groepkop { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
-  .groepkop b { flex: 1; }
-  .voet { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
-  .voet .staat { flex: 1; min-width: 180px; margin: 0; font-size: .88rem; color: var(--muted); }
-  .voet .staat.open { color: var(--warn); font-weight: 600; } .voet .staat.goed { color: var(--ok); } .voet .staat.fout { color: var(--bad); }
+  .c3-kaart p { margin: 0 0 8px; }
   .acties { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  .klein { padding: 6px 12px; font-size: .84rem; }
-  @media (max-width: 500px) { .regel { grid-template-columns: minmax(0, 1fr) 62px 96px; } .regel > span:first-child { white-space: normal; overflow-wrap: anywhere; } }
-  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 </style>
 </head>
 <body>
 <main class="c3-pagina">
   <div class="c3-kop"><h1>Instellingen</h1><p class="c3-sub" id="versie">&nbsp;</p></div>
-  <nav class="spring" aria-label="Secties"><a href="#algemeen">Algemeen</a><a href="#schijven">Schijven</a><a href="#backup">Back-up</a></nav>
-
   <section class="c3-kaart" id="algemeen"><h2>Meldingen op dit apparaat</h2>
     <p class="c3-sub" id="uitleg" style="margin:0"></p>
     <div class="acties"><button class="c3-knop prim" id="aanuit" disabled>Meldingen aanzetten</button><button class="c3-knop" id="test" hidden>Testmelding sturen</button></div>
   </section>
-  <section class="c3-kaart" id="schijven"><h2>Schijven</h2></section>
-  <section class="c3-kaart" id="backup"><h2>Back-up van instellingen</h2>
-    <p>Wachtwoorden en tokens zitten niet in de back-up.</p>
-    <div class="acties"><button type="button" class="c3-knop prim" id="exporteer">Instellingen downloaden</button><button type="button" class="c3-knop" id="kies">Bestand terugzetten…</button><input type="file" id="bestand" accept=".json,application/json" hidden></div>
-    <div id="terug" hidden></div>
-    <p class="c3-sub" id="bstaat" role="status" style="margin:12px 0 0"></p>
-  </section>
 </main>
-<script src="/instellingen.js?v=3.5.2"></script>
+<script src="/instellingen.js?v=3.6.0"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
-// Cockpit: de weergave "Kolommen" (sinds 2.2.0 in dezelfde stijl als Onder elkaar). Boven: Systeem, CPU, GPU, RAM. Onder: links Netwerk, Disk I/O, Sensoren en SMART, rechts Containers (even hoog, één lijst).
+// Cockpit: de weergave "Kolommen" (sinds 2.2.0 in dezelfde stijl als Onder elkaar). Boven: Systeem, CPU, GPU, RAM. Onder: links Netwerk, Disk I/O en Sensoren, rechts Containers (even hoog, één lijst).
 // Gebruikt de hulpjes uit index.html en stapel.js (nl, esc, lijnG, bits, seg, appToestand, ...).
 'use strict';
 const BOVEN = ['sys', 'cpu', 'gpu', 'ram'];
-const LINKS = ['net', 'io', 'temp', 'smart'];                             // het blok linksonder, even hoog als Containers
+const LINKS = ['net', 'io', 'temp'];                             // het blok linksonder, even hoog als Containers
 const VAKKEN = [...BOVEN, ...LINKS, 'apps'];
-const OPENT = { cpu: 'cpu', gpu: 'gpu', ram: 'ram', net: 'net', io: 'schijven', smart: 'schijven', sys: 'systeem' };
+const OPENT = { cpu: 'cpu', gpu: 'gpu', ram: 'ram', net: 'net', io: 'schijven', sys: 'systeem' };
 let kRij = 340, kRij2 = 340, kHov = null;
 
 function bouwKolommen() {
@@ -20,8 +20,8 @@ function kMaten() {   // lage vakken (sinds 2.2.4): de hoogte loopt iets mee met
   kRij2 = Math.max(kRij, Math.ceil((APPS_KOP + n * APPS_RIJ - 14) / 2));    // bij veel containers groeien de vakken ernaast mee
   $('kgrid').style.setProperty('--rij', kRij + 'px');
 }
-function kGrafiek(id, reeksen, max, fmt, as, rij = kRij) {
-  const n = kAantal(), w = Math.max(200, Math.floor(($('kgrid').clientWidth - (n - 1) * 14) / n) - 34);
+function kGrafiek(id, reeksen, max, fmt, as, rij = kRij, breed = false) {   // breed: het vak loopt over twee kolommen (het oneven vak onderaan links)
+  const n = kAantal(), vakW = Math.floor(($('kgrid').clientWidth - (n - 1) * 14) / n), w = Math.max(200, (breed && n > 1 ? 2 * vakW + 14 : vakW) - 34);
   const m = typeof max === 'number' ? max : mooi(maxVan(bronVan(geschiedenis, kort, dagP), reeksen.map(r => p => waardeVan(r, p))));
   return lijnG('kol-' + id, id, '', reeksen, m, fmt, { w, h: n === 1 ? 128 : Math.max(96, rij - 196), kaal: true, as });
 }
@@ -69,43 +69,29 @@ const KVAK = {
   io(d) {
     const s = d.schijven, c = d.cpu, dr = d.druk || {}, l = (s && s.lijst) || [];
     const druk = l.length ? l.reduce((a, x) => (x.bezet || 0) > (a.bezet || 0) ? x : a) : null, som = l.reduce((t, x) => t + (x.iops || 0), 0), ms = Math.max(0, ...l.map(x => x.ms || 0));
-    const naam = x => { const h = gezondVoor(x), p = h && h.partities ? h.partities.filter(y => y.totaal) : []; return p.length === 1 ? p[0].naam : x.naam; };
     return { st: druk ? status(druk.bezet, GRENS.bezet) : '', html: kKop('Disk I/O', s ? 'MB/s' : '')
       + `<div class="kw duo2">${kGroot('R ' + (s ? snel(s.lezen) : '–'), '', 'in')}${kGroot('W ' + (s ? snel(s.schrijven) : '–'), '', 'uit')}</div>`
       + seg(druk ? druk.bezet : null, druk ? status(druk.bezet, GRENS.bezet) || 'neutraal' : '', 36)
       + kGrafiek('io', [{ k: 'dr', naam: 'Read' }, { k: 'dw', naam: 'Write' }], null, v => snel(v) + ' MB/s', asTekst, kRij2)
-      + kFeiten([['iowait', c ? kPct(c.iowait) : null], ['Util', druk ? kPct(druk.bezet) : null], ['Drukste', druk && druk.bezet >= 1 ? esc(naam(druk)) : '–'],
+      + kFeiten([['iowait', c ? kPct(c.iowait) : null], ['Util', druk ? kPct(druk.bezet) : null], ['Drukste', druk && druk.bezet >= 1 ? esc(druk.naam) : '–'],
         ['IOPS', s ? nl(som) : null], ['Latency', s ? nl(ms, 1) + ' ms' : null], ['PSI', dr.schijf != null ? kPct(dr.schijf) : null]]) };
-  },
-  smart(d) {
-    const s = d.schijven, gs = gezondSamenvatting(s), st = gs ? (gs.fout ? 'fout' : gs.letop ? 'letop' : '') : '';
-    if (!s || !s.lijst.length) return { st: '', html: kKop('SMART', '') + '<div class="leeg">Geen schijven gevonden.</div>' };
-    const kop = '<div class="kshead"><span>Schijf</span><span>Bezet</span><span>Temp</span><span>Status</span></div>';
-    return { st, html: kKop('SMART', gs ? gs.tekst : s.lijst.length + ' schijven', st) + `<div class="kschijven">${kop}${s.lijst.map(x => {
-      const h = gezondVoor(x), [tekst, kl] = h ? staatVan(h) : ['', ''], delen = h && h.partities ? h.partities.filter(p => p.totaal) : [];
-      const totaal = delen.reduce((t, p) => t + p.totaal, 0), vrij = delen.reduce((t, p) => t + p.vrij, 0), pct = totaal ? (totaal - vrij) / totaal * 100 : null, vol = pct == null ? '' : status(pct, RUIMTE);
-      const titel = delen.length === 1 ? delen[0].naam : (x.model || x.naam), temp = h && h.temp != null && !h.slaapt ? nl(h.temp) + ' °C' : '–';
-      return `<div class="ksch" data-schijf="${esc(x.naam)}" role="button" tabindex="0" title="${esc(x.model || x.naam)} · klik voor alle schijfgegevens"><b>${esc(titel)}</b><span class="num ${vol}">${pct == null ? '–' : nl(pct) + '%'}</span><span class="num">${temp}</span>${h ? `<span class="chip ${kl}"><i></i><span>${tekst}</span></span>` : '<span class="num">–</span>'}</div>`;
-    }).join('')}</div>` };
   },
   temp(d) {
     const c = d.cpu, g = d.gpu, sens = d.sensoren || { temp: [], fan: [] };
     const kort1 = n => { const [chip, ...rest] = String(n).split(' · '); return rest.join(' · ') || chip; };
-    const schijven = ((gez && gez.lijst) || []).filter(h => h.temp != null && !h.slaapt).map(h => {
-      const p = h.partities ? h.partities.filter(y => y.totaal) : []; return [p.length === 1 ? p[0].naam : h.model || h.sleutel, h.temp]; }).sort((x, y) => y[1] - x[1]).map(([n, t]) => [esc(n), nl(t) + ' °C']);
     const overig = (sens.temp || []).filter(x => !/^(k10temp|amdgpu|coretemp)/.test(x.naam)).map(x => [esc(kort1(x.naam)), nl(x.waarde) + ' °C']);
     const fans = (sens.fan || []).map(x => [esc(kort1(x.naam).replace('ventilator', 'Fan')), nl(x.waarde) + ' rpm']);
     const rest = [...fans.slice(0, 2), ...overig].slice(0, 3);
-    const feiten = [...schijven.slice(0, 6 - rest.length), ...rest];
-    for (const x of [...schijven.slice(6 - rest.length), ...overig, ...fans]) if (feiten.length < 6 && !feiten.some(f => f[0] === x[0])) feiten.push(x);
+    const feiten = [...rest];
+    for (const x of [...overig, ...fans]) if (feiten.length < 6 && !feiten.some(f => f[0] === x[0])) feiten.push(x);
     const bron = bronVan(geschiedenis, kort, dagP), max = k => { const m = maxVan(bron, [k]); return m ? nl(m) + ' °C' : null; };
     for (const x of [['CPU max', max('temp')], ['GPU max', max('gtemp')]]) if (feiten.length < 6) feiten.push(x);
-    const alle = [c && c.temp, g && g.temp, ...(sens.temp || []).map(x => x.waarde), ...((gez && gez.lijst) || []).filter(h => !h.slaapt).map(h => h.temp)].filter(v => v != null);
+    const alle = [c && c.temp, g && g.temp, ...(sens.temp || []).map(x => x.waarde)].filter(v => v != null);
     const hoogste = alle.length ? Math.max(...alle) : null, st = ergste(c ? status(c.temp, GRENS.temp) : '', g ? status(g.temp, GRENS.gtemp) : '');
     return { st, html: kKop('Sensoren', hoogste != null ? 'hoogste ' + nl(hoogste) + ' °C' : '')
       + `<div class="kw duo2">${kGroot('CPU ' + (c && c.temp != null ? nl(c.temp) + '°' : '–'), '', 'in')}${kGroot('GPU ' + (g && g.temp != null ? nl(g.temp) + '°' : '–'), '', 'uit')}</div>`
       + seg(hoogste, st || 'neutraal', 36)
-      + kGrafiek('temp', [{ k: 'temp', naam: 'CPU' }, { k: 'gtemp', naam: 'GPU' }], 100, v => nl(v) + ' °C', v => nl(v) + '°', kRij2)
+      + kGrafiek('temp', [{ k: 'temp', naam: 'CPU' }, { k: 'gtemp', naam: 'GPU' }], 100, v => nl(v) + ' °C', v => nl(v) + '°', kRij2, true)
       + kFeiten(feiten) };
   },
   sys(d) {
@@ -153,16 +139,15 @@ function tekenKolommen(alles) {
 }
 function zetKaart(el, html) {   // alleen tekenen als er iets verandert; toetsenbordfocus binnen het vak blijft staan
   if (html === el.dataset.html) return;
-  const ae = document.activeElement, fk = ae && el.contains(ae) && ae !== el ? ['schijf', 'sort', 'app'].find(k => ae.dataset[k] != null) : null, fv = fk ? ae.dataset[fk] : null;
+  const ae = document.activeElement, fk = ae && el.contains(ae) && ae !== el ? ['sort', 'app'].find(k => ae.dataset[k] != null) : null, fv = fk ? ae.dataset[fk] : null;
   el.innerHTML = html; el.dataset.html = html;
   if (fk) { const f = el.querySelector(`[data-${fk}="${CSS.escape(fv)}"]`); if (f) f.focus({ preventScroll: true }); }
 }
 function kKlik(e) {
-  const so = e.target.closest('[data-sort]'), app = e.target.closest('[data-app]'), sch = e.target.closest('[data-schijf]'), open = e.target.closest('[data-open]');
+  const so = e.target.closest('[data-sort]'), app = e.target.closest('[data-app]'), open = e.target.closest('[data-open]');
   if (e.target.closest('#filter')) { verberg = !verberg; bewaarApps(); tekenKolommen(); }
   else if (so) { sorteer = so.dataset.sort; bewaarApps(); tekenKolommen(); }
   else if (app) openVenster({ soort: 'app', id: app.dataset.app });
-  else if (sch) naarSchijf(sch.dataset.schijf);
   else if (open) openVenster({ soort: open.dataset.open });
 }
 $('kolommen').addEventListener('click', kKlik);

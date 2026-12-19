@@ -1,5 +1,14 @@
 # Wijzigingen in Cockpit
 
+## 3.6.0 (19 december 2026)
+
+- Nieuwe stijl in de lijn van glassOS: zachte kleurenachtergrond, doorzichtige vlakken met ronde hoeken (16 px), een zwevende menubalk zonder lijn eronder en rustiger labels. Geldt voor Gebruik, Terminal, Instellingen, Meldingen en het inlogscherm, in licht en donker.
+- Rustiger bovenkant: op Gebruik staat geen tweede kop meer onder het menu.
+- Schijven is helemaal verwijderd: het tabblad, de meting van SMART en schijfgezondheid, het vak SMART op Gebruik (ook in Onder elkaar), de schijftemperaturen bij Sensoren, de melding bij een schijfprobleem en de sectie Schijven bij Instellingen. Disk I/O (lees- en schrijfsnelheid) blijft. Sensoren loopt nu over de volle breedte onder Netwerk en Disk I/O.
+- Back-up van instellingen is vervallen: er waren geen instellingen meer om te bewaren.
+- Meldingen over containers (gestopt met fout, niet gezond, herstart steeds) werden in deze opzet niet verstuurd; dat is hersteld.
+- De compose heeft de koppelingen met `/media` en `/DATA` niet meer nodig. De map `/DATA/AppData/cockpit3/metingen` bevat nog oude SMART-gegevens die niet meer worden gebruikt.
+
 ## 3.5.2 (13 december 2026)
 
 - Alle teksten nagelopen: korter, zakelijker en neutraal geformuleerd (geen aanspreekvorm), met behoud van de inhoud. Betreft meldingen, terugzetten van instellingen, foutmeldingen en uitleg bij Gebruik, Schijven, Instellingen en Meldingen.

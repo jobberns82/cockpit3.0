@@ -41,7 +41,6 @@ jobs:
       - name: Testen met de compose
         run: |
           set -e
-          sudo mkdir -p /DATA /media
           sed 's/JOUW-GEBRUIKERSNAAM/test/; s/VERANDER-DIT-WACHTWOORD/alleen-voor-de-test/' deploy/docker-compose.yml > /tmp/compose.yml
           docker compose -f /tmp/compose.yml up -d --pull never
           B=http://127.0.0.1:5599
@@ -53,7 +52,7 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Origin: '$B -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' $B/api/terminal)" = 401
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Forwarded-For: 8.8.8.8' $B/)" = 403
           curl -sf -c /tmp/k -H 'Content-Type: application/json' -d '{"gebruiker":"test","wachtwoord":"alleen-voor-de-test"}' $B/api/login
-          for p in /gebruik/ /instellingen /meldingen /terminal /api/meldingen /schijven/ /gebruik/api/nu /schijven/api/status; do
+          for p in /gebruik/ /instellingen /meldingen /terminal /api/meldingen /gebruik/api/nu; do
             echo "$p"; curl -sf -b /tmp/k -o /dev/null $B$p
           done
           test "$(curl -s -o /dev/null -w '%{http_code}' -b /tmp/k $B/)" = 302

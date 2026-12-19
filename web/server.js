@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const net = require('net');
 const push = require('./push');
 
-const VERSIE = '3.5.2';
+const VERSIE = '3.6.0';
 const CFG = {
   poort: +process.env.C3_PORT || 5598,
   data: process.env.C3_DATA || '/data',
@@ -33,7 +33,7 @@ function schrijf(naam, data) {
 }
 
 // de onderdelen: adres in de browser -> motor
-const DELEN = { gebruik: 'cockpit', schijven: 'schijven' };
+const DELEN = { gebruik: 'cockpit' };
 const socketVan = (motor) => path.join(CFG.sockets, motor + '.sock');
 
 /* ---------- alleen thuis ---------- */
@@ -157,7 +157,7 @@ const meldServer = http.createServer(async (req, res) => {
     if (req.method !== 'POST' || req.url !== '/melding') throw fout(404, 'Onbekend');
     const b = await body(req);
     const kort = (v, n) => String(v || '').slice(0, n);
-    const url = /^\/(gebruik|schijven)\//.test(b.url || '') ? kort(b.url, 200) : '/';
+    const url = /^\/gebruik\//.test(b.url || '') ? kort(b.url, 200) : '/';
     log('Melding:', kort(b.titel, 100), '-', kort(b.tekst, 300));
     const bericht = { titel: kort(b.titel, 100) || 'Cockpit', tekst: kort(b.tekst, 500), url };
     onthoud(bericht);
@@ -244,7 +244,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { ok: true });
     }
 
-    const m = /^\/(gebruik|schijven)(\/.*)?$/.exec(p);
+    const m = /^\/(gebruik)(\/.*)?$/.exec(p);
     if (m) {
       if (!m[2]) return naar(res, `/${m[1]}/`);
       return doorgeven(req, res, DELEN[m[1]], m[2] + url.search);

@@ -1,16 +1,23 @@
 /* Eén stijl voor alle pagina's: zakelijk donker blauwgrijs en lichtgrijs, de menubalk, en wat per onderdeel dubbel was verborgen. */
+/* Glasstijl zoals glassOS: een zachte kleurenachtergrond met doorzichtig glas erboven. Eén set kleuren voor dag en nacht. */
 html.c3.c3 { color-scheme: dark;
-  --bg: #0a0e15; --card: #121824; --text: #e6eaf2; --muted: #8a94a8; --line: rgba(150,175,220,.11); --accent: #6b95dc; --accent2: #b3c8ec;
-  --ok: #7fc4a0; --warn: #ffb547; --bad: #ff6b7e; --track: #232c3d; --hover: rgba(150,175,220,.06); --seg-on: #222c40; --schaduw: 0 12px 32px rgba(0,0,0,.5);
-  --field: #19212f; --btn: #1b2332; --zebra: rgba(150,175,220,.03); --balk: #6b95dc; --chip: rgba(107,149,220,.16); --grp: rgba(150,175,220,.04); --pillbg: rgba(150,175,220,.1); --navy-2: #6b95dc; }
+  --bg: #0c101b; --card: rgba(24,30,46,.55); --edge: rgba(255,255,255,.09); --text: #e7ecf5; --muted: #93a0b6; --line: rgba(255,255,255,.08);
+  --accent: #8b9bff; --accent2: #b9c4ff; --ok: #4fd39a; --warn: #f0b44c; --bad: #ff6b78; --track: rgba(255,255,255,.09); --hover: rgba(255,255,255,.06);
+  --seg-on: rgba(255,255,255,.12); --schaduw: 0 10px 34px rgba(0,0,0,.35); --field: rgba(8,12,22,.45); --btn: rgba(255,255,255,.07); --zebra: rgba(255,255,255,.03);
+  --balk: #8b9bff; --chip: rgba(139,155,255,.16); --grp: rgba(255,255,255,.04); --pillbg: rgba(255,255,255,.08); --menu: rgba(26,32,48,.72); --lijn2: #4fd3c4;
+  --blob1: #173d66; --blob2: #35266b; --blob3: #0f4a45; --opacc: #0c101b; }
 @media (prefers-color-scheme: light) { html.c3.c3:not([data-theme="dark"]) { color-scheme: light;
-  --bg: #f7f8fa; --card: #fff; --text: #16191e; --muted: #5f6772; --line: rgba(16,24,40,.11); --accent: #2757ad; --accent2: #6f93d1;
-  --ok: #4f9a72; --warn: #a15c00; --bad: #c8304a; --track: #e3e6ea; --hover: rgba(16,24,40,.04); --seg-on: #fff; --schaduw: 0 12px 32px rgba(16,24,40,.1);
-  --field: #f2f3f5; --btn: #eceef1; --zebra: rgba(16,24,40,.02); --balk: #2757ad; --chip: #e8edf6; --grp: #fafbfc; --pillbg: #eef0f3; --navy-2: #244a85; } }
+  --bg: #e9edf6; --card: rgba(255,255,255,.55); --edge: rgba(255,255,255,.75); --text: #17202e; --muted: #5d6b80; --line: rgba(23,32,46,.09);
+  --accent: #4f62e8; --accent2: #8a98f0; --ok: #1f9d68; --warn: #a86a00; --bad: #d33a4a; --track: rgba(23,32,46,.09); --hover: rgba(23,32,46,.05);
+  --seg-on: rgba(255,255,255,.9); --schaduw: 0 8px 30px rgba(31,45,80,.09); --field: rgba(255,255,255,.7); --btn: rgba(255,255,255,.6); --zebra: rgba(23,32,46,.025);
+  --balk: #4f62e8; --chip: rgba(79,98,232,.12); --grp: rgba(255,255,255,.4); --pillbg: rgba(23,32,46,.06); --menu: rgba(250,251,255,.78); --lijn2: #0f8f86;
+  --blob1: #a8d8ff; --blob2: #cdbcff; --blob3: #b9efdc; --opacc: #fff; } }
 html.c3.c3[data-theme="light"] { color-scheme: light;
-  --bg: #f7f8fa; --card: #fff; --text: #16191e; --muted: #5f6772; --line: rgba(16,24,40,.11); --accent: #2757ad; --accent2: #6f93d1;
-  --ok: #4f9a72; --warn: #a15c00; --bad: #c8304a; --track: #e3e6ea; --hover: rgba(16,24,40,.04); --seg-on: #fff; --schaduw: 0 12px 32px rgba(16,24,40,.1);
-  --field: #f2f3f5; --btn: #eceef1; --zebra: rgba(16,24,40,.02); --balk: #2757ad; --chip: #e8edf6; --grp: #fafbfc; --pillbg: #eef0f3; --navy-2: #244a85; }
+  --bg: #e9edf6; --card: rgba(255,255,255,.55); --edge: rgba(255,255,255,.75); --text: #17202e; --muted: #5d6b80; --line: rgba(23,32,46,.09);
+  --accent: #4f62e8; --accent2: #8a98f0; --ok: #1f9d68; --warn: #a86a00; --bad: #d33a4a; --track: rgba(23,32,46,.09); --hover: rgba(23,32,46,.05);
+  --seg-on: rgba(255,255,255,.9); --schaduw: 0 8px 30px rgba(31,45,80,.09); --field: rgba(255,255,255,.7); --btn: rgba(255,255,255,.6); --zebra: rgba(23,32,46,.025);
+  --balk: #4f62e8; --chip: rgba(79,98,232,.12); --grp: rgba(255,255,255,.4); --pillbg: rgba(23,32,46,.06); --menu: rgba(250,251,255,.78); --lijn2: #0f8f86;
+  --blob1: #a8d8ff; --blob2: #cdbcff; --blob3: #b9efdc; --opacc: #fff; }
 
 /* Op elke pagina dezelfde breedte, hetzelfde lettertype en dezelfde kop */
 :root { --c3-breed: 1600px; --c3-letter: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -22,32 +29,32 @@ html.c3.c3 :is(.wrap, .c3-pagina, #app > .wrap) { max-width: var(--c3-breed); ma
 html.c3.c3 :is(.c3-kop, #app > .kop, #appView > .kop, .wrap > .kop, .wrap > header, body > header) { min-height: 48px; margin: 0 0 16px; padding: 0; }
 /* de titel staat op elke pagina op dezelfde plek, ook als er knoppen of een ondertitel naast staan */
 html.c3.c3 :is(.kop > .titel, .wrap > header > h1, body > header > .title) { align-self: flex-start; min-height: 27px; }
-html.c3.c3 h1 { font-size: 1.35rem; font-weight: 650; letter-spacing: -.01em; text-transform: none; line-height: 1.2; margin: 0; }
+html.c3.c3 h1 { font-size: 1.3rem; font-weight: 650; letter-spacing: -.01em; text-transform: none; line-height: 1.2; margin: 0; }
 html.c3.c3 main { margin-top: 0; }
 .c3-kop { display: flex; flex-direction: column; justify-content: flex-start; }
 
-html.c3 body { background: var(--bg); color: var(--text); margin: 0; padding: 0 max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
-.c3-menu { position: sticky; top: 0; z-index: 30; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left))) 18px; padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); background: var(--bg); border-bottom: 1px solid var(--line); font: 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
+html.c3 body { background: transparent; color: var(--text); margin: 0; padding: 0 max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.c3-menu { position: sticky; top: 10px; z-index: 30; max-width: var(--c3-breed); margin: 10px auto 20px; padding: 0 14px; background: var(--menu); border: 1px solid var(--edge); border-radius: 18px; box-shadow: var(--schaduw); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); font: 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
 html.c3.ios-app .c3-menu { padding-top: max(env(safe-area-inset-top, 0px), 47px); }
 html.c3.ios-app body::before, html.c3.ios-app::before { display: none; }
-.c3-in { display: flex; align-items: center; gap: 22px; min-height: 58px; max-width: var(--c3-breed); margin: 0 auto; }
-.c3-merk { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-size: 1.05rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.c3-in { display: flex; align-items: center; gap: 22px; min-height: 54px; }
+.c3-merk { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-size: 1.02rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .c3-merk svg { width: 30px; height: 30px; margin: 0 -3px; } /* de witruimte in het logo telt niet mee bij het uitlijnen */ .c3-merk b { color: var(--accent); }
 .c3-tabs { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; position: relative; }
 .c3-tabs::-webkit-scrollbar { display: none; }
-.c3-tabs a { color: var(--muted); text-decoration: none; padding: 8px 13px; border-radius: 6px; font-weight: 600; white-space: nowrap; }
+.c3-tabs a { color: var(--muted); text-decoration: none; padding: 8px 13px; border-radius: 10px; font-weight: 600; white-space: nowrap; }
 .c3-tabs a:hover { color: var(--text); background: var(--hover); }
 .c3-tabs a.on { color: var(--text); background: var(--seg-on); box-shadow: inset 0 0 0 1px var(--line); }
 .c3-rechts { display: flex; align-items: center; gap: 8px; }
-.c3-menu .c3-thema { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 3px; }
-.c3-menu .c3-thema button { border: 0; background: transparent; border-radius: 6px; padding: 5px 9px; font: inherit; font-size: .78rem; color: var(--muted); cursor: pointer; }
+.c3-menu .c3-thema { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+.c3-menu .c3-thema button { border: 0; background: transparent; border-radius: 10px; padding: 5px 9px; font: inherit; font-size: .78rem; color: var(--muted); cursor: pointer; }
 .c3-menu .c3-thema button.on { background: var(--seg-on); color: var(--text); }
-.c3-menu .c3-tand { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 6px; color: var(--muted); }
+.c3-menu .c3-tand { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: var(--muted); }
 .c3-menu .c3-tand:hover, .c3-menu .c3-tand.on { color: var(--text); background: var(--hover); } .c3-menu .c3-tand svg { width: 19px; height: 19px; }
 .c3-menu .c3-rechts .c3-uit { margin-right: -9px; }
 .c3-menu .c3-bel { position: relative; margin-right: -4px; }
 .c3-menu .c3-bel.nieuw::after { content: ""; position: absolute; top: 6px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
-.c3-menu .c3-uit { width: 34px; height: 34px; display: grid; place-items: center; background: transparent; border: 0; border-radius: 6px; color: var(--muted); cursor: pointer; padding: 0; }
+.c3-menu .c3-uit { width: 34px; height: 34px; display: grid; place-items: center; background: transparent; border: 0; border-radius: 10px; color: var(--muted); cursor: pointer; padding: 0; }
 .c3-menu .c3-uit:hover { color: var(--text); background: var(--hover); } .c3-menu .c3-uit svg { width: 19px; height: 19px; }
 .c3-menu .c3-ham, .c3-menu .c3-label { display: none; }
 /* net boven het hamburgermenu: iets dichter op elkaar, zodat alle tabbladen passen */
@@ -55,7 +62,7 @@ html.c3.ios-app body::before, html.c3.ios-app::before { display: none; }
 /* smal scherm: alles achter de menuknop */
 @media (max-width: 960px) {
   .c3-in { flex-wrap: wrap; gap: 0; min-height: 56px; justify-content: space-between; }
-  .c3-menu .c3-ham { display: grid; place-items: center; position: relative; width: 40px; height: 40px; margin-right: -9px; padding: 0; background: transparent; border: 0; border-radius: 6px; color: var(--text); cursor: pointer; }
+  .c3-menu .c3-ham { display: grid; place-items: center; position: relative; width: 40px; height: 40px; margin-right: -9px; padding: 0; background: transparent; border: 0; border-radius: 10px; color: var(--text); cursor: pointer; }
   .c3-menu .c3-ham svg { width: 24px; height: 24px; } .c3-menu .c3-ham .open, .c3-menu.open .c3-ham .dicht { display: none; } .c3-menu.open .c3-ham .open { display: inline; }
   .c3-menu.c3-heeft-melding:not(.open) .c3-ham::after { content: ""; position: absolute; top: 7px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
   .c3-menu .c3-tabs, .c3-menu .c3-rechts { display: none; }
@@ -74,13 +81,31 @@ html.c3.ios-app body::before, html.c3.ios-app::before { display: none; }
 /* Gebruik: eigen logo, themaknop, bel en uitloggen staan nu in de menubalk of bij Instellingen */
 html.c3-gebruik #app .kop .logo, html.c3-gebruik #app .kop #thema, html.c3-gebruik #bel, html.c3-gebruik #uitloggen, html.c3-gebruik #inlog, html.c3-gebruik #inlogVersie { display: none !important; }
 /* Schijven */
-html.c3-schijven #loginView, html.c3-schijven #logo2, html.c3-schijven #uitlogKnop, html.c3-schijven .voet #thema, html.c3-schijven #instKnop { display: none !important; }
+
 /* eigen pagina's van het dashboard */
 .c3-pagina { max-width: var(--c3-breed); margin: 0 auto; font-size: 15px; line-height: 1.45; }
 .c3-pagina h2 { font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
 .c3-sub { color: var(--muted); font-size: .85rem; margin: 0; }
-.c3-kaart { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; margin-bottom: 14px; color: var(--text); text-decoration: none; min-width: 0; }
+.c3-kaart { display: block; background: var(--card); border: 1px solid var(--edge); border-radius: 16px; padding: 18px 20px; margin-bottom: 14px; color: var(--text); text-decoration: none; min-width: 0; }
 a.c3-kaart:hover { border-color: var(--accent); }
-.c3-knop { font: inherit; font-size: .9rem; border: 1px solid var(--line); background: var(--btn); color: var(--text); border-radius: 6px; padding: 9px 16px; cursor: pointer; }
+.c3-knop { font: inherit; font-size: .9rem; border: 1px solid var(--line); background: var(--btn); color: var(--text); border-radius: 10px; padding: 9px 16px; cursor: pointer; }
 .c3-knop.prim { background: var(--accent); border-color: transparent; color: #fff; }
 .c3-knop:disabled { opacity: .5; cursor: default; }
+
+/* Glas: de vlakken van alle pagina's, ronder en doorzichtig boven de achtergrond */
+html.c3.c3 { background: radial-gradient(46vmax 40vmax at 8% 6%, var(--blob1), transparent 70%), radial-gradient(52vmax 44vmax at 96% 18%, var(--blob2), transparent 70%), radial-gradient(48vmax 40vmax at 55% 108%, var(--blob3), transparent 70%), var(--bg); background-attachment: fixed; }
+html.c3.c3 :is(.card, .venster, .doos, .schijf, .meldingen, .inlog, .login, .statlijst, .gtip, .boven, .c3-kaart) { background: var(--card); border: 1px solid var(--edge); border-radius: 16px; box-shadow: var(--schaduw); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); }
+html.c3.c3 :is(.statlijst, .gtip) { border-radius: 12px; background: var(--menu); }
+html.c3.c3 :is(.kf > div, .gg > div, .nu, .gezond, .melding, .testlive, .schijflijst) { border-radius: 12px; }
+html.c3.c3 :is(.thema, .bereik, .schakel, .knop, .c3-knop, .icoknop, .schijf .ico) { border-radius: 10px; }
+html.c3.c3 :is(.bereik button, .thema button) { border-radius: 8px; }
+html.c3.c3 .thema, html.c3.c3 .bereik, html.c3.c3 .kbalk .bereik { background: var(--pillbg); border-color: transparent; }
+html.c3.c3 :is(.bereik button.aan, .thema button.aan) { box-shadow: 0 1px 4px rgba(0,0,0,.14); }
+html.c3.c3 .card h2, html.c3.c3 .kk h2 { letter-spacing: .05em; }
+html.c3.c3 .kt[role="button"]:hover, html.c3.c3 a.c3-kaart:hover { border-color: var(--accent); }
+html.c3.c3 :is(input, select, textarea) { border-radius: 10px; }
+/* Rustiger bovenkant: de naam van de pagina staat al in het menu, dus geen tweede kop op Gebruik en Schijven */
+html.c3-gebruik #app .kop h1 { display: none; }
+html.c3-gebruik #app .kop .sub { margin-top: 0; font-size: .82rem; }
+html.c3.c3 .live { color: var(--muted); }
+html.c3.c3 :is(.c3-knop.prim, .go, .knop.prim, .bereik button.aan, .thema button.aan) { color: var(--opacc); }

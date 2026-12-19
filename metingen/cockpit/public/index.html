@@ -87,11 +87,12 @@
   .kgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
   .kt { display: flex; flex-direction: column; gap: 7px; padding: 11px 14px; text-align: left; transition: border-color 0.15s; }
   .kt[role="button"] { cursor: pointer; } .kt[role="button"]:hover { border-color: var(--accent); }
-  .kt:focus-visible, .ksch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .kt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .kt-apps { grid-column: span 2; }
   .kgrid > .kt:not(.kt-apps) { min-height: var(--rij, 340px); }
   /* linksonder vier vierkante vakken, rechts de containers: beide helften eindigen op dezelfde hoogte */
   .klinks { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(var(--rij, 340px), 1fr); gap: 14px; min-width: 0; }
+  .klinks > :last-child:nth-child(odd) { grid-column: 1 / -1; }   /* een oneven vak onderaan loopt over de volle breedte */
   .ksys { flex: 1; display: flex; flex-direction: column; }
   .ksys > div { flex: 1; display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); min-height: 22px; min-width: 0; }
   .ksys > div:first-child { border-top: 0; }
@@ -115,16 +116,6 @@
   .kf > div { border: 1px solid var(--line); border-radius: 5px; padding: 3px 8px 4px; background: color-mix(in srgb, var(--bg) 45%, transparent); min-width: 0; }
   .kf dt { font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kf dd { font-size: 0.86rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* schijven in kolommen: één regel per schijf; ruimte en meer staat in het venster en in Onder elkaar */
-  .kschijven { display: flex; flex-direction: column; }
-  .kshead, .ksch { display: grid; grid-template-columns: minmax(0, 1fr) 44px 48px 82px; align-items: center; column-gap: 8px; white-space: nowrap; }
-  .kshead { font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding-bottom: 4px; }
-  .kshead span:nth-child(2), .kshead span:nth-child(3), .ksch .num { text-align: right; }
-  .kshead span:nth-child(4), .ksch > :nth-child(4) { justify-self: end; }
-  .ksch { min-height: 24px; border-top: 1px solid var(--line); font-size: 0.8rem; font-variant-numeric: tabular-nums; cursor: pointer; }
-  .ksch:hover b { color: var(--accent); }
-  .ksch b { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
-  .ksch .chip { font-size: 0.76rem; } .ksch .num.letop { color: var(--warn); } .ksch .num.fout { color: var(--bad); }
   .ktabel table { font-size: 0.8rem; line-height: 1.2; table-layout: fixed; }
   .ktabel th { padding-bottom: 4px; font-size: 0.66rem; } .ktabel td { height: var(--rh, 20px); padding: 0 0 0 8px; overflow: hidden; text-overflow: ellipsis; }
   .ktabel td:first-child { padding-left: 0; }
@@ -192,13 +183,7 @@
   .gezond { margin: 8px 0 2px; padding: 11px 13px; border-radius: 6px; background: var(--hover); font-size: 0.82rem; }
   .gezond .meta { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 0.76rem; margin-bottom: 8px; }
   .gezond .meta b { color: var(--text); font-weight: 600; }
-  .ctl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px 9px; align-items: baseline; }
-  .ctl i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); align-self: center; }
-  .ctl i.goed { background: var(--ok); } .ctl i.letop { background: var(--warn); } .ctl i.fout { background: var(--bad); }
-  .ctl span { color: var(--muted); } .ctl em { font-style: normal; font-variant-numeric: tabular-nums; text-align: right; }
   .gezond h4 { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 11px 0 6px; }
-  .ruimte { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; font-size: 0.8rem; margin-bottom: 7px; }
-  .ruimte .seg { grid-column: 1 / -1; }
   .gezond .leeg { padding: 2px 0; }
   .voet { text-align: right; font-size: 0.72rem; color: var(--muted); margin-top: 10px; }
 
@@ -244,7 +229,7 @@
   @media (max-width: 640px) {
     html.ios-app body { padding-top: max(env(safe-area-inset-top, 0px) + 6px, 54px); }
     body { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
-    .kgrid { grid-template-columns: minmax(0, 1fr); } .klinks { grid-column: auto; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; } .ktabel td { height: 24px; } .ksch { min-height: 30px; } .kgrid > .kt:not(.kt-apps) { min-height: 0; } .ksys > div { min-height: 32px; } .ktabel table { font-size: 0.74rem; } .ktabel td { padding-left: 4px; } .ktabel th:nth-child(2) { width: 42px; } .ktabel th:nth-child(3) { width: 54px; } .ktabel th:nth-child(n+4) { width: 66px; } .ktabel th:nth-child(n+6), .ktabel td.rw { display: none; } .kt-apps { grid-column: auto; } .kt .schakel { font-size: 0; gap: 0; padding: 7px; }
+    .kgrid { grid-template-columns: minmax(0, 1fr); } .klinks { grid-column: auto; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; } .klinks > :last-child:nth-child(odd) { grid-column: auto; } .ktabel td { height: 24px; } .kgrid > .kt:not(.kt-apps) { min-height: 0; } .ksys > div { min-height: 32px; } .ktabel table { font-size: 0.74rem; } .ktabel td { padding-left: 4px; } .ktabel th:nth-child(2) { width: 42px; } .ktabel th:nth-child(3) { width: 54px; } .ktabel th:nth-child(n+4) { width: 66px; } .ktabel th:nth-child(n+6), .ktabel td.rw { display: none; } .kt-apps { grid-column: auto; } .kt .schakel { font-size: 0; gap: 0; padding: 7px; }
     h1 { font-size: 1.05rem; letter-spacing: 0.03em; } .logo { width: 28px; height: 28px; } .titel { gap: 7px; } .kop { gap: 8px; }
     .live:not(.uit) { display: none; } .icoknop { width: 30px; height: 30px; } .icoknop svg { width: 18px; height: 18px; } .stat { margin-right: 2px; }
     .sub, .live span, .stat span { display: none; } .rechts { gap: 2px; }
@@ -302,11 +287,7 @@
   .vk { display: inline-block; width: 9px; height: 9px; margin-right: 6px; }
   .atabel { margin-top: 18px; overflow-x: auto; }
   .atabel td svg.sp { display: inline-block; width: 90px; height: 22px; vertical-align: middle; margin-right: 10px; }
-  .smartgrid { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 16px; }   /* schijven onder elkaar */
-  .smart + .smart { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
-  @media (min-width: 1000px) { .smart .ctl { grid-template-columns: 7px minmax(0, 1fr) minmax(0, 1.3fr) 37px minmax(0, 1fr) minmax(0, 1.3fr); } .smart .ctl i:nth-of-type(even) { width: 7px; justify-self: end; } }
   .gg > div { min-width: 0; }
-  .smart { min-width: 0; } .smart > .ck b { font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   @media (max-width: 1500px) { .atabel td svg.sp { display: none; } }
   @media (max-width: 1200px) { .nugrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 900px) { .nugrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -329,8 +310,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.5.2">
-<script src="/schil.js?v=3.5.2"></script>
+<link rel="stylesheet" href="/schil.css?v=3.6.0">
+<script src="/schil.js?v=3.6.0"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -414,20 +395,17 @@ function spark(reeksen, max, cls = '') {
 }
 const reeks = k => geschiedenis.map(p => p[k]).filter(v => v != null);
 let geschiedenis = [], laatste = null, openV = null;
-let gez = null;
 let sorteer = 'cpu', verberg = false;   // standaard staan alle apps erin
 try { const s = JSON.parse(localStorage.getItem('cockpit_apps2')); if (s) { sorteer = s.sorteer || 'cpu'; verberg = s.verberg === true; } } catch {}
 
 const ergste = (...s) => s.includes('fout') ? 'fout' : s.includes('letop') ? 'letop' : '';
 function zetHtml(el, html) {
   if (html === el.dataset.html) return;                                  // niets veranderd: niet opnieuw tekenen
-  const ae = document.activeElement, fk = ae && ae.dataset ? (ae.dataset.open ? 'open' : ae.dataset.schijf ? 'schijf' : null) : null, fv = fk ? ae.dataset[fk] : null;
+  const ae = document.activeElement, fk = ae && ae.dataset ? (ae.dataset.open ? 'open' : null) : null, fv = fk ? ae.dataset[fk] : null;
   el.innerHTML = html; el.dataset.html = html;
   if (fk) { const f = el.querySelector(`[data-${fk}="${fv}"]`); if (f) f.focus({ preventScroll: true }); }   // toetsenbordfocus blijft staan
 }
 
-/* ---------- schijfruimte ---------- */
-const RUIMTE = [90, 97];                                                 // let op / vol vanaf dit percentage gebruikt, gelijk aan de server
 /* ---------- systeem en hardware ---------- */
 const IC = {
   server: '<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/>',
@@ -480,19 +458,12 @@ function appsProbleem(a) {
   return { fout, letop };
 }
 const geledenTekst = ms => { const s = Math.max(0, ms) / 1000; return s < 90 ? 'zojuist' : s < 3600 ? Math.round(s / 60) + ' min geleden' : s < 86400 ? Math.round(s / 3600) + ' u geleden' : Math.round(s / 86400) + ' d geleden'; };
-function schijfErnst(s, druk) {
-  const g = gezondSamenvatting(s);
-  return ergste(g ? (g.fout ? 'fout' : g.letop ? 'letop' : '') : '', status(druk, GRENS.bezet));
-}
 function tekenStatusregel(d) {
   const items = [], c = d.cpu, r = d.ram, g = d.gpu;
   const zet = (st, tekst) => { if (st) items.push({ e: st === 'fout' ? 2 : 1, tekst }); };
   if (c) { zet(status(c.totaal, GRENS.cpu), status(c.totaal, GRENS.cpu) === 'fout' ? 'CPU zwaar belast' : 'CPU druk'); zet(status(c.temp, GRENS.temp), status(c.temp, GRENS.temp) === 'fout' ? 'CPU te heet' : 'CPU warm'); }
   if (r) zet(status(r.pct, GRENS.ram), status(r.pct, GRENS.ram) === 'fout' ? 'geheugen vol' : 'geheugen bijna vol');
   if (g) zet(status(g.temp, GRENS.gtemp), 'GPU warm');
-  const gs = gezondSamenvatting(d.schijven);
-  if (gs && gs.fout) items.push({ e: 2, tekst: `${gs.fout} schijf${gs.fout > 1 ? 'ven' : ''} met een probleem` });
-  if (gs && gs.letop) items.push({ e: 1, tekst: `${gs.letop} schijf${gs.letop > 1 ? 'ven' : ''}: let op` });
   if (d.apps) { const p = appsProbleem(d.apps);
     if (p.fout.length) items.push({ e: 2, tekst: p.fout.length === 1 ? `${p.fout[0].naam} ${p.fout[0].staat === 'running' ? 'niet gezond' : 'gestopt'}` : `${p.fout.length} containers met een probleem` });
     if (p.letop.length) items.push({ e: 1, tekst: p.letop.length === 1 ? `${p.letop[0].naam} herstart` : `${p.letop.length} containers herstarten` }); }
@@ -512,34 +483,8 @@ document.addEventListener('click', () => { $('statLijst').hidden = true; });
 const KLEIN = { cpu: 0.5, in: 0.05, uit: 0.05, lezen: 0.05, schrijven: 0.05 };
 const bezig = a => Object.keys(KLEIN).some(k => (a[k] || 0) >= KLEIN[k]);
 
-/* ---------- netwerk en schijven ---------- */
+/* ---------- netwerk en schijfsnelheid ---------- */
 const bytesTekst = b => b == null ? '–' : b >= 1e12 ? nl(b / 1e12, 2) + ' TB' : b >= 1e9 ? nl(b / 1e9, 1) + ' GB' : nl(b / 1e6, 0) + ' MB';
-const STAAT = { goed: ['Goed', 'ok'], letop: ['Let op', 'warn'], fout: ['Probleem', 'bad'], slaapt: ['Slaapt', ''], onbekend: ['Onbekend', ''] };
-const gezondVoor = x => gez && gez.lijst ? gez.lijst.find(h => h.sleutel === x.naam || h.sleutel === x.naam.replace(/n\d+$/, '')) || null : null;
-const staatVan = h => STAAT[h.slaapt ? 'slaapt' : h.status] || STAAT.onbekend;
-const wanneer = ms => ms ? new Date(ms).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
-function gezondSamenvatting(s) {
-  if (!gez || gez.bron !== 'ok' || !s) return null;
-  const h = s.lijst.map(gezondVoor).filter(Boolean);
-  if (!h.length) return null;
-  const fout = h.filter(x => x.status === 'fout').length, letop = h.filter(x => x.status === 'letop').length;
-  return { fout, letop, tekst: fout ? `${fout} schijf${fout > 1 ? 'ven' : ''} met een probleem` : letop ? `${letop} schijf${letop > 1 ? 'ven' : ''}: let op` : 'Alle schijven gezond' };
-}
-function gezondPaneel(x) {
-  const h = gezondVoor(x);
-  if (!h) {
-    const b = gez && gez.bron;
-    return `<div class="gezond"><div class="leeg">${b === 'geen-smartctl' ? 'smartctl ontbreekt in de app. Werk Cockpit bij naar de nieuwste versie.'
-      : b === 'geen-toegang' ? 'Geen toegang tot de schijven. Zet <code>privileged: true</code> in de compose.'
-      : b === 'fout' ? 'Het uitlezen van de schijven is niet gelukt. Er wordt over een paar minuten opnieuw geprobeerd.' : b === 'ok' ? 'Van deze schijf zijn geen SMART-gegevens beschikbaar.' : 'De schijven worden uitgelezen…'}</div></div>`;
-  }
-  const meta = [['Model', h.model], ['Serienummer', h.serie], ['Firmware', h.firmware], ['Aan', h.uren != null ? duur(h.uren * 3600) : null], ['Temperatuur', h.temp != null ? nl(h.temp) + ' °C' : null], ['Gemeten', wanneer(h.gemeten)]]
-    .filter(m => m[1]).map(([a, b]) => `<span>${a} <b>${esc(b)}</b></span>`).join('');
-  return `<div class="gezond"><div class="meta">${meta}</div>
-    ${h.slaapt ? '<div class="leeg">Schijf in slaapstand, laatst gemeten waarden.</div>' : ''}
-    <div class="ctl">${h.controles.map(c => `<i class="${esc(c.status)}"></i><span title="${esc(c.uitleg)}">${esc(c.naam)}</span><em title="${esc(c.uitleg)}">${esc(c.waarde)}</em>`).join('')}</div>
-    ${h.partities.length ? '<h4>Ruimte</h4>' + h.partities.map(p => { const pct = (p.totaal - p.vrij) / p.totaal * 100; return `<div class="ruimte"><span>${esc(p.naam)}</span><span class="num">${nl(pct)}% van ${schijfGrootte(p.totaal)} · ${schijfGrootte(p.vrij)} vrij</span>${seg(pct, 'dun ' + status(pct, RUIMTE), 40)}</div>`; }).join('') : ''}</div>`;
-}
 /* ---------- grote grafieken in het detailvenster ---------- */
 const BEREIK = { kort: 300e3, uur: 3600e3, dag: 86400e3 };
 const STAP = { kort: 2000, uur: 10000, dag: 180000 };                    // tijd tussen twee punten
@@ -636,7 +581,7 @@ function vensterInhoud(d) {
     ['Download nu', snel(n.in) + ' Mbps'], ['Upload nu', snel(n.uit) + ' Mbps'], ['Actieve netwerkkaart', nic ? esc(nic.naam) + (nic.draadloos ? ' (wifi)' : '') : 'niet gevonden'],
     ['Maximale snelheid', nic ? link(nic.snelheid) : null],  ['Duplex', nic && /full|half/.test(nic.duplex || '') ? nic.duplex : null], ['Verbinding', nic && nic.status]] : []); }
   if (openV.soort === 'schijven') return kop('Schijven') + bk + grafiek('Snelheid', 'MB/s', [{ k: 'dr', naam: 'Lezen' }, { k: 'dw', naam: 'Schrijven' }], bron, mooi(maxVan(bron, ['dr', 'dw']))) + dl(s ? s.lijst.map(x =>
-    [esc(x.model || x.naam) + ` <span style="opacity:.7">(${esc(x.naam)})</span>`, `${esc(x.soort)} · ${schijfGrootte(x.grootte)} · lezen ${snel(x.lezen)} · schrijven ${snel(x.schrijven)} MB/s · ${nl(x.bezet)} % bezet` + (gezondVoor(x) ? ` · gezondheid: ${staatVan(gezondVoor(x))[0].toLowerCase()}` : '')]) : []);
+    [esc(x.model || x.naam) + ` <span style="opacity:.7">(${esc(x.naam)})</span>`, `${esc(x.soort)} · ${schijfGrootte(x.grootte)} · lezen ${snel(x.lezen)} · schrijven ${snel(x.schrijven)} MB/s · ${nl(x.bezet)} % bezet`]) : []);
   if (openV.soort === 'systeem') return systeemInhoud(kop, d);
   if (openV.soort === 'app') { const x = (d.apps || []).find(y => y.id === openV.id); if (!x) return kop('App') + '<div class="leeg">Deze app draait niet.</div>';
     let gr = bk;
@@ -660,14 +605,8 @@ function vensterInhoud(d) {
 }
 function tekenVenster() { if (!openV || !laatste) return; const v = $('venster'), b = v.scrollTop; v.innerHTML = vensterInhoud(laatste); v.scrollTop = b; }
 let terugNaar = null;
-// een schijf openen we op de pagina Schijven: daar staan alle gegevens, de zelftests en de geschiedenis
-function naarSchijf(naam) {
-  const l = laatste && laatste.schijven ? laatste.schijven.lijst : [];
-  const s = l.find(y => y.naam === naam), h = s ? gezondVoor(s) : null;
-  location.href = '/schijven/' + (h && h.id ? '#/schijf/' + h.id : '');
-}
 function openVenster(o) {
-  if (!openV) { const e = document.activeElement, k = e && e.dataset ? (e.dataset.open ? 'open' : e.dataset.schijf ? 'schijf' : null) : null; terugNaar = k ? { k, v: e.dataset[k] } : null; }   // de tegel wordt steeds opnieuw getekend: onthoud welke, niet het element
+  if (!openV) { const e = document.activeElement, k = e && e.dataset ? (e.dataset.open ? 'open' : null) : null; terugNaar = k ? { k, v: e.dataset[k] } : null; }   // de tegel wordt steeds opnieuw getekend: onthoud welke, niet het element
   openV = o; hover = null;
   if (o.soort === 'app') { if (appG && appG.id !== o.id) appG = null; haalAppG(); }
   $('achter').hidden = false; document.body.style.overflow = 'hidden'; tekenVenster(); $('venster').focus({ preventScroll: true });   // de pagina erachter scrolt niet mee
@@ -740,7 +679,7 @@ function meldingenInhoud(kop) {
     : `<button class="knop prim" data-push="aan" ${pushS.bezig || !pushS.publiek ? 'disabled' : ''}>Meldingen aanzetten op dit apparaat</button>`;
   return kop('Meldingen') + `<div class="schijfstaat"><span class="chip ${pushS.aan ? 'ok' : ''}"><i></i><span>${pushS.aan ? 'Aan op dit apparaat' : 'Uit op dit apparaat'}</span></span></div>
     <div class="uitleg" style="margin-top:6px">Alleen bij echte problemen, niet bij een korte piek:</div>
-    <ul class="lijstje"><li>een schijf meldt een probleem</li><li>een app is gestopt met een fout, niet gezond of herstart steeds</li><li>de processor zit langdurig boven 95%, of is te heet (90 °C)</li><li>het geheugen zit langdurig boven 95%</li><li>de GPU is te heet (95 °C)</li><li>als alles weer rustig is, één melding dat het opgelost is</li></ul>
+    <ul class="lijstje"><li>een app is gestopt met een fout, niet gezond of herstart steeds</li><li>de processor zit langdurig boven 95%, of is te heet (90 °C)</li><li>het geheugen zit langdurig boven 95%</li><li>de GPU is te heet (95 °C)</li><li>als alles weer rustig is, één melding dat het opgelost is</li></ul>
     <div class="uitleg">Gebundeld, hooguit één bericht per kwartier en stil tussen ${uur(pushS.stil.van)} en ${uur(pushS.stil.tot)}.</div>
     ${pushS.abonnees ? `<div class="uitleg">${pushS.abonnees} ${pushS.abonnees === 1 ? 'apparaat is' : 'apparaten zijn'} aangemeld.</div>` : ''}
     ${uitleg ? `<div class="melding">${esc(uitleg)}</div>` : ''}${pushS.fout ? `<div class="melding bad">${esc(pushS.fout)}</div>` : ''}${pushS.test ? `<div class="melding">${esc(pushS.test)}</div>` : ''}
@@ -779,15 +718,14 @@ async function ververs() {
   finally { ophalen = false; }
 }
 async function haalGeschiedenis() { try { const j = await api('geschiedenis'); geschiedenis = j.punten; if (j.kort) kort = j.kort; } catch {} }
-async function haalGezondheid() { try { gez = await api('gezondheid'); if (laatste) { tekenKolommen(); if (weergave === 'stapel') tekenStapel(); } } catch {} }
 function start() {
   $('inlog').hidden = true; $('app').hidden = false;
   clearInterval(timer); clearInterval(timer2);
-  haalGeschiedenis().then(ververs); haalGezondheid(); pushLaad(); haalDag(); stapelBereik();
+  haalGeschiedenis().then(ververs); pushLaad(); haalDag(); stapelBereik();
   timer = setInterval(ververs, 2000);
-  timer2 = setInterval(() => { haalGeschiedenis(); haalGezondheid(); haalAppG(); if (Date.now() - dagGehaald > 55000) { dagGehaald = Date.now(); haalDag(); } stapelApps(); }, 15000);
+  timer2 = setInterval(() => { haalGeschiedenis(); haalAppG(); if (Date.now() - dagGehaald > 55000) { dagGehaald = Date.now(); haalDag(); } stapelApps(); }, 15000);
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) { haalGeschiedenis().then(ververs); haalGezondheid(); } });   // weer zichtbaar: meteen bijwerken
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) { haalGeschiedenis().then(ververs); } });   // weer zichtbaar: meteen bijwerken
 function toonInlog() { clearInterval(timer); clearInterval(timer2); sluitVenster(); $('app').hidden = true; $('inlog').hidden = false; $('gebruiker').focus(); }
 
 $('inlogForm').addEventListener('submit', async e => {
@@ -809,7 +747,7 @@ zetThema(thema());
 
 addEventListener('DOMContentLoaded', () => fetch('api/ik', { cache: 'no-store' }).then(r => { r.clone().json().then(j => { if (j && j.versie) $('inlogVersie').textContent = 'Cockpit ' + j.versie; }).catch(() => {}); return r.ok ? start() : toonInlog(); }).catch(toonInlog));   // pas nadat stapel.js geladen is
 </script>
-<script src="kolommen.js?v=3.5.2"></script>
-<script src="stapel.js?v=3.5.2"></script>
+<script src="kolommen.js?v=3.6.0"></script>
+<script src="stapel.js?v=3.6.0"></script>
 </body>
 </html>

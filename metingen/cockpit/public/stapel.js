@@ -5,7 +5,7 @@ var weergave = 'kolommen';
 try { if (localStorage.getItem('cockpit_weergave') === 'stapel') weergave = 'stapel'; } catch {}
 let appsH = null, appsGehaald = 0, getekend = 0, hovId = null, hovF = null;
 
-const SECTIES = [['nu', 'Status'], ['cpu', 'CPU'], ['gpu', 'GPU'], ['ram', 'RAM'], ['net', 'Netwerk'], ['io', 'Disk I/O'], ['temp', 'Sensoren'], ['apps', 'Containers'], ['smart', 'SMART']];
+const SECTIES = [['nu', 'Status'], ['cpu', 'CPU'], ['gpu', 'GPU'], ['ram', 'RAM'], ['net', 'Netwerk'], ['io', 'Disk I/O'], ['temp', 'Sensoren'], ['apps', 'Containers']];
 let dicht = new Set(SECTIES.map(x => x[0]).filter(k => k !== 'nu'));     // bij het openen is alleen Status open
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const procent = v => v == null ? '–' : nl(v, v < 10 ? 1 : 0) + '%';
@@ -48,10 +48,9 @@ function nuInhoud(d) {
   const c = d.cpu, r = d.ram, g = d.gpu, n = d.net, s = d.schijven, a = d.apps, sys = d.systeem || {};
   const blok = (naar, titel, groot, onder, st = '') => `<button class="nu ${st}" data-naar="${naar}"><span>${titel}</span><b>${groot}</b><em>${onder || '&nbsp;'}</em></button>`;
   const stat = $('stat'), hoogste = stat.classList.contains('fout') ? 'fout' : stat.classList.contains('letop') ? 'letop' : '';
-  const gs = gezondSamenvatting(s), temps = ((gez && gez.lijst) || []).filter(h => h.temp != null && !h.slaapt);
-  const warmst = temps.sort((x, y) => y.temp - x.temp)[0], draaien = a ? a.filter(x => x.staat === 'running').length : null, p = a ? appsProbleem(a) : null;
+  const draaien = a ? a.filter(x => x.staat === 'running').length : null, p = a ? appsProbleem(a) : null;
   return `<div class="nugrid">${[
-    blok(hoogste ? 'apps' : 'smart', 'Status', hoogste ? 'Let op' : 'Alles in orde', hoogste ? esc($('statTekst').textContent) : 'geen bijzonderheden', hoogste),
+    blok(hoogste ? 'apps' : 'cpu', 'Status', hoogste ? 'Let op' : 'Alles in orde', hoogste ? esc($('statTekst').textContent) : 'geen bijzonderheden', hoogste),
     blok('cpu', 'Uptime', sys.uptime != null ? duur(sys.uptime) : '–', esc(sys.host || '')),
     blok('cpu', 'CPU', c ? `${nl(c.totaal)}<small>%</small>` : '–', c ? [c.temp != null ? nl(c.temp) + ' °C' : '', c.load ? 'load ' + nl(c.load[0], 2) : ''].filter(Boolean).join(' · ') : '', c ? ergste(status(c.totaal, GRENS.cpu), status(c.temp, GRENS.temp)) : ''),
     blok('gpu', 'GPU', g && g.pct != null ? `${nl(g.pct)}<small>%</small>` : '–', g ? [g.temp != null ? nl(g.temp) + ' °C' : '', g.watt != null ? nl(g.watt, 1) + ' W' : ''].filter(Boolean).join(' · ') : 'geen GPU gevonden', g ? status(g.temp, GRENS.gtemp) : ''),
@@ -61,8 +60,6 @@ function nuInhoud(d) {
     blok('io', 'Disk read', s ? `${snel(s.lezen)}<small>MB/s</small>` : '–', c && c.iowait != null ? `iowait ${procent(c.iowait)}` : ''),
     blok('io', 'Disk write', s ? `${snel(s.schrijven)}<small>MB/s</small>` : '–', s ? `drukste schijf ${nl(Math.max(0, ...s.lijst.map(x => x.bezet || 0)))}% util` : ''),
     blok('apps', 'Containers', a ? `${draaien}<small>van ${a.length} running</small>` : '–', p && p.fout.length + p.letop.length ? esc([...p.fout, ...p.letop].map(x => x.naam).join(', ')) : 'geen problemen', p ? (p.fout.length ? 'fout' : p.letop.length ? 'letop' : '') : ''),
-    blok('smart', 'SMART', gs ? (gs.fout ? 'Probleem' : gs.letop ? 'Let op' : 'Gezond') : '–', gs ? gs.tekst : '', gs ? (gs.fout ? 'fout' : gs.letop ? 'letop' : '') : ''),
-    blok('temp', 'Hoogste disk temp', warmst ? `${nl(warmst.temp)}<small>°C</small>` : '–', warmst ? esc(warmst.model) : ''),
   ].join('')}</div>`;
 }
 
@@ -122,8 +119,8 @@ function ioInhoud(d) {
   if (l.length < 4) l.splice(2, 1);
   let h = raster(l);
   for (const x of s.lijst) {
-    const w = k => p => p.sch && p.sch[x.naam] ? p.sch[x.naam][k] : null, hz = gezondVoor(x), delen = hz && hz.partities ? hz.partities.filter(p => p.totaal) : [];
-    const naam = delen.length === 1 ? delen[0].naam : x.naam;
+    const w = k => p => p.sch && p.sch[x.naam] ? p.sch[x.naam][k] : null;
+    const naam = x.naam;
     h += `<div class="sh"><span>${esc(naam)}</span><small>${esc(x.model || x.naam)} · ${esc(x.naam)} · ${esc(x.soort)} ${schijfGrootte(x.grootte)}</small></div>` + raster([
       lijnG('s' + x.naam, 'Read / write', 'MB/s', [{ get: w('r'), naam: 'Read' }, { get: w('w'), naam: 'Write' }], null),
       lijnG('b' + x.naam, 'Utilization', '%', [{ get: w('b') }], 100),
@@ -200,13 +197,6 @@ function appsInhoud(d) {
     return `<tr data-app="${esc(x.id)}" class="${x.staat === 'running' ? '' : 'gestopt'}"><td class="naam" title="${esc(x.naam)} · ${esc(ts.tekst)}"><span class="cdot ${ts.kl}"></span>${esc(x.naam)}</td><td>${lijntje(x.naam, 'cpu')}${x.cpu == null ? '–' : nl(x.cpu, 1) + '%'}</td><td>${lijntje(x.naam, 'ram')}${gb(x.ram)}</td>${cel(x, 'in')}${cel(x, 'uit')}${cel(x, 'lezen')}${cel(x, 'schrijven')}<td class="stil kolB">${x.staat === 'running' && x.startte ? duur((tNu - x.startte) / 1000) : '–'}</td></tr>`; }).join('')}</tbody></table></div><div class="voetregel">Klik op een container voor alle grafieken.</div>`;
   return h;
 }
-/* ---------- schijven en SMART ---------- */
-function smartInhoud(d) {
-  const s = d.schijven; if (!s || !s.lijst.length) return '<div class="leeg">Geen schijven gevonden.</div>';
-  return `<div class="smartgrid">${s.lijst.map(x => { const h = gezondVoor(x), [tekst, kl] = h ? staatVan(h) : ['', ''], delen = h && h.partities ? h.partities.filter(p => p.totaal) : [];
-    return `<div class="smart"><div class="ck"><b>${esc(delen.length === 1 ? delen[0].naam : x.model || x.naam)}</b>${h ? `<span class="chip ${kl}"><i></i><span>${tekst}</span></span>` : ''}</div><div class="sub">${esc(x.model || x.naam)} · ${esc(x.naam)} · ${esc(x.soort)} ${schijfGrootte(x.grootte)}</div>${gezondPaneel(x)}</div>`; }).join('')}</div>`;
-}
-
 /* ---------- samenvatting in de kop van elk onderdeel (ook als het is ingeklapt) ---------- */
 function samenvatting(k, d) {
   const c = d.cpu, r = d.ram, g = d.gpu, n = d.net, s = d.schijven, a = d.apps, b = t => `<b>${t}</b>`;
@@ -218,9 +208,9 @@ function samenvatting(k, d) {
   if (k === 'io') return s ? `R ${b(snel(s.lezen))} · W ${b(snel(s.schrijven))} MB/s${c && c.iowait != null ? ' · iowait ' + procent(c.iowait) : ''}` : '';
   if (k === 'temp') { const t = d.sensoren && d.sensoren.temp; return t && t.length ? `hoogste ${b(nl(Math.max(...t.map(x => x.waarde))) + ' °C')}` : ''; }
   if (k === 'apps') return a ? `${b(a.filter(x => x.staat === 'running').length)} van ${a.length} running` : '';
-  const gs = gezondSamenvatting(s); return gs ? gs.tekst : s ? s.lijst.length + ' schijven' : '';
+  return '';
 }
-const INHOUD = { nu: nuInhoud, cpu: cpuInhoud, gpu: gpuInhoud, ram: ramInhoud, net: netInhoud, io: ioInhoud, temp: tempInhoud, apps: appsInhoud, smart: smartInhoud };
+const INHOUD = { nu: nuInhoud, cpu: cpuInhoud, gpu: gpuInhoud, ram: ramInhoud, net: netInhoud, io: ioInhoud, temp: tempInhoud, apps: appsInhoud };
 
 function tekenStapel(alles) {
   if (weergave !== 'stapel' || !laatste) return;
