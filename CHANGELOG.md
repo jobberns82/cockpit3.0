@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.7.3 (19 december 2026)
+
+- Naam en menu staan op dezelfde lijn als de inhoud eronder.
+
 ## 3.7.2 (19 december 2026)
 
 - Geen balk meer achter naam en menu.

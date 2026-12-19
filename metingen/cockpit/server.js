@@ -9,7 +9,7 @@ const crypto = require('crypto');
 const zlib = require('zlib');
 const push = require('./push');
 
-const VERSIE = '3.7.2';
+const VERSIE = '3.7.3';
 const motor = require('../../gemeen/motor');
 const CFG = {
   poort: +process.env.COCKPIT_PORT || 5597,
