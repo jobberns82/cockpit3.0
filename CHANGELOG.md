@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.7.4 (19 december 2026)
+
+- Logo en naam in het menu iets groter.
+
 ## 3.7.3 (19 december 2026)
 
 - Naam en menu staan op dezelfde lijn als de inhoud eronder.
