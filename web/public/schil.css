@@ -110,7 +110,7 @@ html.c3-gebruik #app .kop .sub { margin-top: 0; font-size: .82rem; }
 html.c3.c3 .live { color: var(--muted); }
 html.c3.c3 :is(.c3-knop.prim, .go, .knop.prim, .bereik button.aan, .thema button.aan) { color: var(--opacc); }
 
-/* Gebruik: de regel onder het menu netjes op één lijn (sinds 3.7.7) */
+/* Gebruik: de regel onder het menu netjes op één lijn (sinds 3.7.8) */
 html.c3-gebruik #app .kop { align-items: center; min-height: 0; margin: 0 0 16px; }
 html.c3-gebruik #app .kop .titel, html.c3-gebruik #app .kop .titel > div { display: flex; align-items: center; margin: 0; }
 html.c3-gebruik #app .kop .sub { margin: 0; line-height: 1; }
@@ -118,16 +118,16 @@ html.c3-gebruik #app .kop .rechts { align-items: center; }
 html.c3-gebruik #app .kop :is(.thema, .bereik, .stat, .live, .icoknop) { margin-top: 0; margin-bottom: 0; align-self: center; }
 html.c3-gebruik #app .kop .titel { align-self: stretch; }
 html.c3-gebruik #app .kop .titel > div { align-self: stretch; }
-/* geen balk achter naam en menu (sinds 3.7.7) */
+/* geen balk achter naam en menu (sinds 3.7.8) */
 .c3-menu { position: relative; top: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (max-width: 960px) { .c3-menu.open { background: var(--menu); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); } }
-/* naam en menu op dezelfde lijn als de inhoud eronder (sinds 3.7.7) */
+/* naam en menu op dezelfde lijn als de inhoud eronder (sinds 3.7.8) */
 .c3-menu { padding-left: 0; padding-right: 0; }
-/* bereikknoppen breken nooit af op twee regels (sinds 3.7.7) */
+/* bereikknoppen breken nooit af op twee regels (sinds 3.7.8) */
 html.c3-gebruik .bereik button { white-space: nowrap; }
 html.c3-gebruik #app .kop { flex-wrap: wrap; row-gap: 10px; }
 html.c3-gebruik #app .kop .titel { flex: 0 0 auto; } html.c3-gebruik #app .kop .sub { overflow: visible; text-overflow: clip; }
-/* mobiel: compacter menu (sinds 3.7.7) */
+/* mobiel: compacter menu (sinds 3.7.8) */
 @media (max-width: 960px) {
   html.c3.ios-app .c3-menu { padding-top: max(env(safe-area-inset-top, 0px), 47px); margin-top: 0; margin-bottom: 10px; }
   .c3-merk svg { width: 32px; height: 32px; }
@@ -140,4 +140,12 @@ html.c3-gebruik #app .kop .titel { flex: 0 0 auto; } html.c3-gebruik #app .kop .
   html.c3-gebruik #app .kop .titel { display: none; }
   html.c3-gebruik #app .kop .rechts { width: auto; margin-left: auto; flex: 0 0 auto; gap: 8px; }
   html.c3-gebruik #app .kop .rechts .stat { margin: 0; }
+}
+/* laatste uitlijning bovenkant (sinds 3.7.8): iconen rechts op de rand van de kaarten */
+@media (max-width: 960px) { .c3-menu .c3-ham { margin-right: -11px; } }
+.c3-menu { margin-bottom: 14px; }
+html.c3-gebruik #app .kop .rechts #info { margin-right: -7.5px; }
+@media (min-width: 641px) and (max-width: 960px) {
+  html.c3-gebruik #app .kop .rechts { width: 100%; justify-content: flex-end; }
+  html.c3-gebruik #app .kop .rechts .stat { margin-right: auto; }
 }
