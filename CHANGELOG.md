@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.7.7 (19 december 2026)
+
+- Mobiel: bereikknoppen links en weergave rechts op één regel, op één lijn met de kaarten; menu iets compacter.
+
 ## 3.7.6 (19 december 2026)
 
 - Onder elkaar: de balk met bereikknoppen en Alles uitklappen heeft nu dezelfde glasstijl in plaats van een vlak donker vlak.
