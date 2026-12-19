@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.7.1 (19 december 2026)
+
+- Menubalk zonder rand eromheen; de regel onder het menu (servernaam, bereikknoppen, status, weergave) staat netjes op één lijn.
+
 ## 3.7.0 (19 december 2026)
 
 - Nieuwe stijl in de lijn van glassOS: zachte kleurenachtergrond, doorzichtige vlakken met ronde hoeken (16 px), een zwevende menubalk zonder lijn eronder en rustiger labels. Geldt voor Gebruik, Instellingen, Meldingen en het inlogscherm, in licht en donker.
