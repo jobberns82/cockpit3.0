@@ -34,7 +34,7 @@ html.c3.c3 main { margin-top: 0; }
 .c3-kop { display: flex; flex-direction: column; justify-content: flex-start; }
 
 html.c3 body { background: transparent; color: var(--text); margin: 0; padding: 0 max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
-.c3-menu { position: sticky; top: 10px; z-index: 30; max-width: var(--c3-breed); margin: 10px auto 20px; padding: 0 14px; background: var(--menu); border: 1px solid var(--edge); border-radius: 18px; box-shadow: var(--schaduw); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); font: 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.c3-menu { position: sticky; top: 10px; z-index: 30; max-width: var(--c3-breed); margin: 10px auto 20px; padding: 0 14px; background: var(--menu); border: 0; border-radius: 18px; box-shadow: var(--schaduw); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); font: 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
 html.c3.ios-app .c3-menu { padding-top: max(env(safe-area-inset-top, 0px), 47px); }
 html.c3.ios-app body::before, html.c3.ios-app::before { display: none; }
 .c3-in { display: flex; align-items: center; gap: 22px; min-height: 54px; }
@@ -109,3 +109,12 @@ html.c3-gebruik #app .kop h1 { display: none; }
 html.c3-gebruik #app .kop .sub { margin-top: 0; font-size: .82rem; }
 html.c3.c3 .live { color: var(--muted); }
 html.c3.c3 :is(.c3-knop.prim, .go, .knop.prim, .bereik button.aan, .thema button.aan) { color: var(--opacc); }
+
+/* Gebruik: de regel onder het menu netjes op één lijn (sinds 3.7.1) */
+html.c3-gebruik #app .kop { align-items: center; min-height: 0; margin: 0 0 16px; }
+html.c3-gebruik #app .kop .titel, html.c3-gebruik #app .kop .titel > div { display: flex; align-items: center; margin: 0; }
+html.c3-gebruik #app .kop .sub { margin: 0; line-height: 1; }
+html.c3-gebruik #app .kop .rechts { align-items: center; }
+html.c3-gebruik #app .kop :is(.thema, .bereik, .stat, .live, .icoknop) { margin-top: 0; margin-bottom: 0; align-self: center; }
+html.c3-gebruik #app .kop .titel { align-self: stretch; }
+html.c3-gebruik #app .kop .titel > div { align-self: stretch; }
