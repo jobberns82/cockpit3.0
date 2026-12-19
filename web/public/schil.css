@@ -39,7 +39,7 @@ html.c3.ios-app .c3-menu { padding-top: max(env(safe-area-inset-top, 0px), 47px)
 html.c3.ios-app body::before, html.c3.ios-app::before { display: none; }
 .c3-in { display: flex; align-items: center; gap: 22px; min-height: 54px; }
 .c3-merk { display: flex; align-items: center; gap: 11px; color: var(--text); text-decoration: none; font-size: 1.12rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-.c3-merk svg { width: 38px; height: 38px; margin: 0 -4px; } /* de witruimte in het logo telt niet mee bij het uitlijnen */ .c3-merk b { color: var(--accent); }
+.c3-merk svg { width: 38px; height: 38px; margin: 0 -4px 0 -3.5px; } /* de witruimte in het logo telt niet mee bij het uitlijnen */ .c3-merk b { color: var(--accent); }
 .c3-tabs { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; position: relative; }
 .c3-tabs::-webkit-scrollbar { display: none; }
 .c3-tabs a { color: var(--muted); text-decoration: none; padding: 8px 13px; border-radius: 10px; font-weight: 600; white-space: nowrap; }
@@ -110,7 +110,7 @@ html.c3-gebruik #app .kop .sub { margin-top: 0; font-size: .82rem; }
 html.c3.c3 .live { color: var(--muted); }
 html.c3.c3 :is(.c3-knop.prim, .go, .knop.prim, .bereik button.aan, .thema button.aan) { color: var(--opacc); }
 
-/* Gebruik: de regel onder het menu netjes op één lijn (sinds 3.7.4) */
+/* Gebruik: de regel onder het menu netjes op één lijn (sinds 3.7.5) */
 html.c3-gebruik #app .kop { align-items: center; min-height: 0; margin: 0 0 16px; }
 html.c3-gebruik #app .kop .titel, html.c3-gebruik #app .kop .titel > div { display: flex; align-items: center; margin: 0; }
 html.c3-gebruik #app .kop .sub { margin: 0; line-height: 1; }
@@ -118,8 +118,12 @@ html.c3-gebruik #app .kop .rechts { align-items: center; }
 html.c3-gebruik #app .kop :is(.thema, .bereik, .stat, .live, .icoknop) { margin-top: 0; margin-bottom: 0; align-self: center; }
 html.c3-gebruik #app .kop .titel { align-self: stretch; }
 html.c3-gebruik #app .kop .titel > div { align-self: stretch; }
-/* geen balk achter naam en menu (sinds 3.7.4) */
+/* geen balk achter naam en menu (sinds 3.7.5) */
 .c3-menu { position: relative; top: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (max-width: 960px) { .c3-menu.open { background: var(--menu); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); } }
-/* naam en menu op dezelfde lijn als de inhoud eronder (sinds 3.7.4) */
+/* naam en menu op dezelfde lijn als de inhoud eronder (sinds 3.7.5) */
 .c3-menu { padding-left: 0; padding-right: 0; }
+/* bereikknoppen breken nooit af op twee regels (sinds 3.7.5) */
+html.c3-gebruik .bereik button { white-space: nowrap; }
+html.c3-gebruik #app .kop { flex-wrap: wrap; row-gap: 10px; }
+html.c3-gebruik #app .kop .titel { flex: 0 0 auto; } html.c3-gebruik #app .kop .sub { overflow: visible; text-overflow: clip; }
