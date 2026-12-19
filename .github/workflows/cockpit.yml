@@ -49,16 +49,14 @@ jobs:
           done
           test "$(docker ps --filter health=healthy --format '{{.Names}}' | grep -c '^cockpit3')" = 2
           test "$(curl -s -o /dev/null -w '%{http_code}' $B/api/meldingen)" = 401
-          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Origin: '$B -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' $B/api/terminal)" = 401
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Forwarded-For: 8.8.8.8' $B/)" = 403
           curl -sf -c /tmp/k -H 'Content-Type: application/json' -d '{"gebruiker":"test","wachtwoord":"alleen-voor-de-test"}' $B/api/login
-          for p in /gebruik/ /instellingen /meldingen /terminal /api/meldingen /gebruik/api/nu; do
+          for p in /gebruik/ /instellingen /meldingen /api/meldingen /gebruik/api/nu; do
             echo "$p"; curl -sf -b /tmp/k -o /dev/null $B$p
           done
           test "$(curl -s -o /dev/null -w '%{http_code}' -b /tmp/k $B/)" = 302
           curl -sf -b /tmp/k $B/api/versie | grep -q '"versie":"${{ steps.v.outputs.versie }}"'
           docker exec cockpit3-metingen node -e "require('/app/gemeen/motor').meld({titel:'Proef',tekst:'uit de test'}).then((ok)=>process.exit(ok?0:1))"
-          docker exec cockpit3-metingen ssh -V
           curl -sf -b /tmp/k $B/api/meldingen | grep -q '"titel":"Proef"'
           start=$(date +%s); docker compose -f /tmp/compose.yml stop; echo "stoppen duurde $(( $(date +%s) - start )) s"
           echo "TEST OK"

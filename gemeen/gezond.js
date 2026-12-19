@@ -1,4 +1,4 @@
-// Gezondheidscontrole van een container: antwoorden de sockets? Gebruik: node gezond.js cockpit terminal
+// Gezondheidscontrole van een container: antwoorden de sockets? Gebruik: node gezond.js cockpit
 'use strict';
 const net = require('net');
 const path = require('path');

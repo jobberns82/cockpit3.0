@@ -1,13 +1,19 @@
 # Wijzigingen in Cockpit
 
-## 3.6.0 (19 december 2026)
+## 3.7.0 (19 december 2026)
 
-- Nieuwe stijl in de lijn van glassOS: zachte kleurenachtergrond, doorzichtige vlakken met ronde hoeken (16 px), een zwevende menubalk zonder lijn eronder en rustiger labels. Geldt voor Gebruik, Terminal, Instellingen, Meldingen en het inlogscherm, in licht en donker.
+- Nieuwe stijl in de lijn van glassOS: zachte kleurenachtergrond, doorzichtige vlakken met ronde hoeken (16 px), een zwevende menubalk zonder lijn eronder en rustiger labels. Geldt voor Gebruik, Instellingen, Meldingen en het inlogscherm, in licht en donker.
 - Rustiger bovenkant: op Gebruik staat geen tweede kop meer onder het menu.
 - Schijven is helemaal verwijderd: het tabblad, de meting van SMART en schijfgezondheid, het vak SMART op Gebruik (ook in Onder elkaar), de schijftemperaturen bij Sensoren, de melding bij een schijfprobleem en de sectie Schijven bij Instellingen. Disk I/O (lees- en schrijfsnelheid) blijft. Sensoren loopt nu over de volle breedte onder Netwerk en Disk I/O.
 - Back-up van instellingen is vervallen: er waren geen instellingen meer om te bewaren.
 - Meldingen over containers (gestopt met fout, niet gezond, herstart steeds) werden in deze opzet niet verstuurd; dat is hersteld.
 - De compose heeft de koppelingen met `/media` en `/DATA` niet meer nodig. De map `/DATA/AppData/cockpit3/metingen` bevat nog oude SMART-gegevens die niet meer worden gebruikt.
+
+## 3.6.0 (19 december 2026)
+
+- Tabblad Terminal weggehaald, want de terminal zit nu in glassOS. Daarmee is ook `openssh-client` uit het image, `terminal` uit de healthcheck en de bijbehorende Docker-toegang voor de terminal verdwenen.
+- Schijven: een attribuut dat uit meerdere delen bestaat ("23 23 23", zoals Time-outs van opdrachten bij Seagate) wordt nu goed gelezen. Eerder gaf dat ten onrechte "Probleem". Bij Time-outs telt alleen een stijging.
+- De statusregel noemt nu de schijf en de controle waarom die aandacht vraagt.
 
 ## 3.5.2 (13 december 2026)
 

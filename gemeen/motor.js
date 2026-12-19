@@ -6,7 +6,7 @@ const http = require('http');
 
 const SOCKET = process.env.C3_SOCKET_DIR || '';     // leeg = los draaien op een poort (alleen voor testen)
 
-// naam van de socket volgt uit de map waarin de motor staat: cockpit of terminal
+// naam van de socket volgt uit de map waarin de motor staat: cockpit
 function socketVan(server) {
   const naam = server.c3naam || path.basename(path.dirname(require.main.filename));
   return path.join(SOCKET, naam + '.sock');

@@ -134,9 +134,7 @@ function tempInhoud(d) {
   const s = d.sensoren || { temp: [], fan: [] };
   const passend = n => innerWidth <= 640 ? 1 : innerWidth <= 1000 ? 2 : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : n <= 2 ? 2 : n % 2 === 0 ? 4 : 3;   // zo min mogelijk losse grafieken
   const maak = (lst, veld, eenh, max) => { const kol = passend(lst.length); return raster(lst.map(x => lijnG(veld + x.naam, esc(x.naam), eenh, [{ get: p => p[veld] ? p[veld][x.naam] : null }], max, null, { kol, h: 130, kort: true })), kol); };
-  const schijven = ((d.schijven && d.schijven.lijst) || []).filter(x => heeft(p => p.sch && p.sch[x.naam] ? p.sch[x.naam].temp : null));
   let h = s.temp.length ? maak(s.temp, 'st', '°C', 100) : '<div class="leeg">De server meldt geen temperatuursensoren.</div>';
-  if (schijven.length) h += '<div class="sh">Disk temps</div>' + raster(schijven.map(x => lijnG('t' + x.naam, `${esc(x.model || x.naam)} · ${esc(x.naam)}`, '°C', [{ get: p => p.sch && p.sch[x.naam] ? p.sch[x.naam].temp : null }], 80, null, { kol: 1, h: 130, kort: true })), 1);
   if (s.fan.length) h += '<div class="sh">Fans</div>' + maak(s.fan, 'sf', 'rpm', null);
   return h;
 }
