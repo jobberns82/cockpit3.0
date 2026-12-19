@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.8.0 (19 december 2026)
+
+- Mobiel: het vlak Systeem is standaard ingeklapt; tikken klapt het open of dicht. Op de computer verandert er niets.
+
 ## 3.7.8 (19 december 2026)
 
 - Bovenkant nagelopen op computer, tablet en telefoon: menuknop en info-icoon staan op de rand van de kaarten, op een middelbreed scherm staan status en weergave netjes rechts uitgelijnd, iets minder ruimte onder het menu.

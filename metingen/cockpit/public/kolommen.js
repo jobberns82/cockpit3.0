@@ -7,9 +7,11 @@ const VAKKEN = [...BOVEN, ...LINKS, 'apps'];
 const OPENT = { cpu: 'cpu', gpu: 'gpu', ram: 'ram', net: 'net', io: 'schijven', sys: 'systeem' };
 let kRij = 340, kRij2 = 340, kHov = null;
 
+// op een telefoon is het vlak Systeem standaard ingeklapt; tikken klapt het open of dicht (sinds 3.8.0)
+const KSMAL = window.matchMedia('(max-width: 640px)');
 function bouwKolommen() {
   const el = $('kolommen'); if (el.firstChild) return;
-  const vak = k => `<section class="card kt kt-${k}" id="kt-${k}"${OPENT[k] ? ` data-open="${OPENT[k]}" role="button" tabindex="0" title="Klik voor details"` : ''}></section>`;
+  const vak = k => `<section class="card kt kt-${k}${k === 'sys' && KSMAL.matches ? ' dicht' : ''}" id="kt-${k}"${OPENT[k] ? ` data-open="${OPENT[k]}" role="button" tabindex="0" title="Klik voor details"` : ''}></section>`;
   el.innerHTML = '<div class="kgrid" id="kgrid">' + BOVEN.map(vak).join('') + `<div class="klinks">${LINKS.map(vak).join('')}</div>` + vak('apps') + '</div>';
 }
 const kAantal = () => innerWidth > 1250 ? 4 : innerWidth > 640 ? 2 : 1;
@@ -148,6 +150,7 @@ function kKlik(e) {
   if (e.target.closest('#filter')) { verberg = !verberg; bewaarApps(); tekenKolommen(); }
   else if (so) { sorteer = so.dataset.sort; bewaarApps(); tekenKolommen(); }
   else if (app) openVenster({ soort: 'app', id: app.dataset.app });
+  else if (open && open.id === 'kt-sys' && KSMAL.matches) open.classList.toggle('dicht');
   else if (open) openVenster({ soort: open.dataset.open });
 }
 $('kolommen').addEventListener('click', kKlik);

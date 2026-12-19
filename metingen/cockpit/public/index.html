@@ -93,6 +93,7 @@
   /* linksonder vier vierkante vakken, rechts de containers: beide helften eindigen op dezelfde hoogte */
   .klinks { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(var(--rij, 340px), 1fr); gap: 14px; min-width: 0; }
   .klinks > :last-child:nth-child(odd) { grid-column: 1 / -1; }   /* een oneven vak onderaan loopt over de volle breedte */
+  @media (max-width: 640px) { .kt-sys .kk { align-items: center; } .kt-sys .kk::after { content: ''; width: 8px; height: 8px; margin: 0 4px 3px 10px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .2s; flex: none; } .kt-sys.dicht .kk::after { transform: rotate(-45deg); margin-bottom: 0; } .kt-sys.dicht .ksys { display: none; } .kt-sys .kk h2 { flex: 1; } }
   .ksys { flex: 1; display: flex; flex-direction: column; }
   .ksys > div { flex: 1; display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); min-height: 22px; min-width: 0; }
   .ksys > div:first-child { border-top: 0; }
@@ -310,8 +311,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Cockpit">
-<link rel="stylesheet" href="/schil.css?v=3.7.8">
-<script src="/schil.js?v=3.7.8"></script>
+<link rel="stylesheet" href="/schil.css?v=3.8.0">
+<script src="/schil.js?v=3.8.0"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -747,7 +748,7 @@ zetThema(thema());
 
 addEventListener('DOMContentLoaded', () => fetch('api/ik', { cache: 'no-store' }).then(r => { r.clone().json().then(j => { if (j && j.versie) $('inlogVersie').textContent = 'Cockpit ' + j.versie; }).catch(() => {}); return r.ok ? start() : toonInlog(); }).catch(toonInlog));   // pas nadat stapel.js geladen is
 </script>
-<script src="kolommen.js?v=3.7.8"></script>
-<script src="stapel.js?v=3.7.8"></script>
+<script src="kolommen.js?v=3.8.0"></script>
+<script src="stapel.js?v=3.8.0"></script>
 </body>
 </html>
