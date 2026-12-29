@@ -7,7 +7,7 @@ const VAKKEN = [...BOVEN, ...LINKS, 'apps'];
 const OPENT = { cpu: 'cpu', gpu: 'gpu', ram: 'ram', net: 'net', io: 'schijven', sys: 'systeem' };
 let kRij = 340, kRij2 = 340, kHov = null;
 
-// op een telefoon is het vlak Systeem standaard ingeklapt; tikken klapt het open of dicht (sinds 3.8.0)
+// op een telefoon is het vlak Systeem standaard ingeklapt; tikken klapt het open of dicht (sinds 3.8.1)
 const KSMAL = window.matchMedia('(max-width: 640px)');
 function bouwKolommen() {
   const el = $('kolommen'); if (el.firstChild) return;
@@ -129,7 +129,6 @@ const KVAK = {
   },
 };
 
-let kGetekend = 0;
 function tekenKolommen(alles) {
   if (weergave !== 'kolommen' || !laatste) return;
   bouwKolommen(); kMaten();

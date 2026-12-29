@@ -1,5 +1,9 @@
 # Wijzigingen in Cockpit
 
+## 3.8.1 (29 december 2026)
+
+- Opschoning na controle: ongebruikte code verwijderd (een hulpfunctie in het dashboard en twee ongebruikte variabelen op de pagina Gebruik). Geen zichtbare wijzigingen.
+
 ## 3.8.0 (19 december 2026)
 
 - Mobiel: het vlak Systeem is standaard ingeklapt; tikken klapt het open of dicht. Op de computer verandert er niets.

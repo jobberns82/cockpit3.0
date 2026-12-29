@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const net = require('net');
 const push = require('./push');
 
-const VERSIE = '3.8.0';
+const VERSIE = '3.8.1';
 const CFG = {
   poort: +process.env.C3_PORT || 5598,
   data: process.env.C3_DATA || '/data',
@@ -113,17 +113,6 @@ function doorgeven(req, res, motor, pad) {
   res.on('close', () => uit.destroy());                             // ook live-verbindingen netjes sluiten
   req.pipe(uit);
 }
-function vraag(motor, pad, headers = {}) {
-  return new Promise((ok) => {
-    const r = http.request({ socketPath: socketVan(motor), path: pad, headers }, (a) => {
-      let d = ''; a.setEncoding('utf8'); a.on('data', (c) => { d += c; });
-      a.on('end', () => { try { ok(a.statusCode === 200 ? JSON.parse(d) : null); } catch { ok(null); } });
-      a.on('error', () => ok(null));
-    });
-    r.setTimeout(4000, () => r.destroy()); r.on('error', () => ok(null)); r.end();
-  });
-}
-
 /* ---------- geschiedenis van de meldingen: de laatste 200, ook als geen apparaat is aangemeld ---------- */
 const MAX_MELDINGEN = 200;
 const geschiedenis = { volgende: 1, gezien: 0, lijst: [], ...lees('meldingen.json', {}) };
